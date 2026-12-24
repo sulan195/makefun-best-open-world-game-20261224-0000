@@ -6,7 +6,7 @@
 
 **TIDEWALKER — The Drowned Atlas · 5 districts · 10 landmarks · 8 quest
 chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones ·
-18 islanders · day–night & weather**
+18 islanders · sheep, deer, cats, gulls & butterflies · day–night & weather**
 
 You are the atlas courier of a sinking archipelago. Walk the stone roads
 of Port Lampion, sail to Karang Lighthouse, ride the grain cart across
@@ -35,8 +35,16 @@ chain of lit lanterns becomes your fast-travel network.
 - **Discovery systems** — 40 tide pearls, 12 lore stones with island
   history, landmark discovery toasts, fast-travel along lit lanterns.
 - **Living world** — 18 named islanders wandering their home ground,
-  deer in the pinewood, harbour cats, gulls, NPC sailboats, a 6-minute
+  deer in the pinewood, sheep in the windmill pasture, harbour cats,
+  gulls, butterflies over the flower drifts, NPC sailboats, a 6-minute
   day–night cycle with fireflies, and rotating clear/fog/rain weather.
+- **District identity** — each district paints its own ground and roofs:
+  harbour cobble under lantern strings, whitewashed reef huts with teal
+  roofs, chequered wheat/green/ploughed crop fields, dark pinewood floor
+  with moss roofs, volcanic ash with lava cracks and ember braziers.
+  Thousands of instanced grass tufts, flower drifts, shoreline foam and
+  gold sparkle keep every quadrant dressed; lighting a tide-lantern
+  bursts gold particles and throws its beam across the whole map.
 - **Feel** — weighted third-person movement with sprint stamina, jump,
   boat heel and shallows, cart horse that refuses the sea, glider
   banking and thermals, procedural chimes, lantern light at dusk.

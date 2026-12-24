@@ -99,3 +99,42 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
 
 ## Log build
 - 24 Des 09.32 WIB bundle dry-run lolos thinking_priced (di atas).
+- 24 Des 09.55 WIB rev1 TIDEWALKER commit ab5216c3dfefb10e66432406d8f0e97e5625c601
+  terpush publik. Simtest PASS 16/16. Kit check worktree + bundle kering:
+  semua cek non-transkrip PASS (repo_readme, screenshot_caps, entry_vendor,
+  license, entrypoint); thinking_priced PASS; fail hanya transkrip sesi
+  contoh lama (in_window/reproduces/turns/revised) — bundle asli wajib dari
+  ekspor database sesi orkestrator + koordinator ini.
+- Panel: 2 item pending panel-queue.json (openworld-rev1-geminiweb-20261224,
+  openworld-rev1-aistudio-20261224) menunggu sesi utama. Luna panel kedua:
+  PERBAIKI DULU (identitas visual/momen khas belum dominan; perkuat cover,
+  diferensiasi distrik, audit screenshot) — bahan push berikutnya.
+- Push berlanjut sampai deadline 27 Des 07.00 WIB; panen middle-of-the-pack
+  sesudah R1 cutoff 24 Des 18:00Z.
+
+- 24 Des 2026 rev2 (koordinator REV2 slot 1): visual + kepadatan menjawab
+  vonis Luna rev1 PERBAIKI DULU. Tanah per distrik (kobble pelabuhan,
+  ladang berpetak gandum/hijau/bajak, lantai pinus gelap, abu vulkanik +
+  retak lava, pasir karang) + noise vertex multi-skala, terrain 192;
+  prop jauh lebih rapat (vegetasi 850→1500, rumput/bunga instanced
+  ±3200/±960, foam tepi + shelf turquoise + sparkle emas instanced,
+  desa per distrik berpalet atap beda, pagar, jerami, peti/tong/lentera,
+  tenda fort, brazier bara, papan nama, plaza medallion, string lentera
+  pasar, domba + kupu-kupu); lentera raksasa diperbesar (orb 3,4,
+  plinth + bendera doa) + burst partikel emas + popup saat menyala/
+  koleksi; langit senja gradasi + awan + fog atmosfer + glow/saturasi.
+  Cover baru = MOMEN KLIMAKS lentera Karang baru menyala (burst emas,
+  beam, mercusuar belang, kurir, rute emas, minimap) menggantikan jalan
+  desa; sail di air sungguhan menuju mercusuar; glide senja ke temple.
+  Screenshot 1280x720 semua <256KiB, pindai visual resolusi penuh
+  koordinator: kuadran terisi, HUD terbaca. Simtest PASS 16/16.
+  Ekspor web ulang: game/ 39MiB (<48MiB), pck baru di game/vendor/.
+  Panel rev1 di panel-queue.json ditandai superseded; 2 item rev2
+  pending menunggu sesi utama. Submit pertama menunggu panel sesi
+  utama (R1 cutoff 25 Des 01.00 WIB, deadline 27 Des 07.00 WIB).
+- Luna rev2 (gpt-6-luna, cost 0.0, 2.252 token): 6,3/10, win 58–64%,
+  peringkat est. 80–220 (belum top-50), PERBAIKI DULU — rev2 menjawab
+  vonis rev1 (cover klimaks + diferensiasi distrik terbukti), tetapi
+  amankan R1 sebelum cutoff 25 Des 01.00 WIB lalu push lanjut.
+  Perbaikan berikut: hierarki fokus cover di ukuran contact sheet,
+  landmark+aktivitas khas per distrik, bukti loop gameplay.
