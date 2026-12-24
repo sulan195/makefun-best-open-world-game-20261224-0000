@@ -1,0 +1,82 @@
+# makefun-best-open-world-game-20261224-0000
+
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/sulan195/makefun-best-open-world-game-20261224-0000/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/sulan195/makefun-best-open-world-game-20261224-0000/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+**TIDEWALKER — The Drowned Atlas · 5 districts · 10 landmarks · 8 quest
+chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones ·
+18 islanders · day–night & weather**
+
+You are the atlas courier of a sinking archipelago. Walk the stone roads
+of Port Lampion, sail to Karang Lighthouse, ride the grain cart across
+the Windmill Plains, cross the Mist Pinewood to its shrine, climb Fort
+Batu, kindle the ember forge on Gunung Bara, then glide from the summit
+to Sunyi Temple — relighting eight giant tide-lanterns, one per chapter,
+until the whole horizon burns again. Every lantern you light throws a
+beam of gold into the sky that you can see from across the map, and the
+chain of lit lanterns becomes your fast-travel network.
+
+## What's in the world
+
+- **5 districts** — Harbour District, Reef Coast, Windmill Plains, Mist
+  Pinewood, Ember Highlands — each with its own terrain, palette and life.
+- **10 named landmarks** — Port Lampion, Atlas Hall, Karang Lighthouse
+  (rotating beam), Windmill Fields (4 turning mills), Pinewood Shrine,
+  Fort Batu, Gunung Bara (lava river, crater smoke), Sunyi Temple,
+  Star Tower, Crystal Cove — joined by stone roads with lamp posts and
+  vermilion route gates.
+- **8-chapter quest chain** that forces you across the whole map by
+  different means: on foot, by boat, by horse cart, and by summit glider
+  riding volcano thermals. A gold dotted route, an objective beam, a
+  compass with bearing, a minimap and a full atlas map (M) always show
+  the way — the map is drawn from the same heightfield as the terrain,
+  so it always matches the world.
+- **Discovery systems** — 40 tide pearls, 12 lore stones with island
+  history, landmark discovery toasts, fast-travel along lit lanterns.
+- **Living world** — 18 named islanders wandering their home ground,
+  deer in the pinewood, harbour cats, gulls, NPC sailboats, a 6-minute
+  day–night cycle with fireflies, and rotating clear/fog/rain weather.
+- **Feel** — weighted third-person movement with sprint stamina, jump,
+  boat heel and shallows, cart horse that refuses the sea, glider
+  banking and thermals, procedural chimes, lantern light at dusk.
+
+Everything is procedural Godot 4.7 (GL Compatibility): terrain, town,
+forest, volcano, people, animals, weather and sound are generated in
+`godot-src/main.gd`. No external assets, no network requests.
+
+## Controls
+
+- **WASD / arrows** move, **drag mouse** camera, **Q** turn camera
+- **Shift** sprint / hurry, **Space** jump
+- **E** talk, light a lantern, board boat / cart / glider (E again to leave)
+- **M** atlas map, **F** fast-travel to a lit lantern, **R** return to dock
+
+## Run it
+
+Serve `game/` with any static HTTP server and open `index.html` in
+desktop Chrome:
+
+```sh
+npx serve game
+```
+
+Hand the entry in (copies `game/` + `screenshots/` to the output
+directory and writes `dossier.json`):
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+Rebuild the web export from source (Godot 4.7.2):
+
+```sh
+godot --headless --path godot-src --export-release Web ../game/index.html
+```
+
+Verify the world headlessly (walks the whole quest chain, boards every
+vehicle, checks counts):
+
+```sh
+godot --headless --path godot-src -- --simtest
+```
