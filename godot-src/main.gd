@@ -16,7 +16,7 @@ const C_SEA := Color(0.05, 0.30, 0.36)
 const C_FOAM := Color(0.75, 0.91, 0.87)
 const C_GRASS := Color(0.27, 0.42, 0.18)
 const C_SAND := Color(0.88, 0.76, 0.52)
-const C_PINE := Color(0.18, 0.33, 0.22)
+const C_PINE := Color(0.10, 0.24, 0.18)
 const C_ROCK := Color(0.29, 0.25, 0.23)
 const C_LAVA := Color(1.0, 0.48, 0.18)
 const C_GOLD := Color(1.0, 0.78, 0.34)
@@ -444,7 +444,7 @@ func build_environment() -> void:
 	sky_mat.sky_horizon_color = C_PEACH
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
 	sky_mat.ground_horizon_color = Color(0.78, 0.55, 0.45) # rev5: ground horizon = fog peach, seam dissolves
-	sky_mat.sky_curve = 0.08 # rev5: softer horizon blend
+	sky_mat.sky_curve = 0.16
 	sky_mat.sky_energy_multiplier = 1.25
 	sky_mat.sun_angle_max = 18.0
 	sky_mat.sun_curve = 0.09
@@ -456,17 +456,17 @@ func build_environment() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.92, 0.66, 0.50)
 	e.fog_density = 0.00065
-	e.fog_sky_affect = 1.0 # rev5: sky fully fogged at horizon, no hard line
+	e.fog_sky_affect = 0.55 # rev7: indigo zenith survives above dusk band
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = 1.12
+	e.tonemap_exposure = 1.05
 	e.tonemap_white = 1.15
 	e.glow_enabled = true
-	e.glow_intensity = 0.65
+	e.glow_intensity = 0.85
 	e.glow_strength = 1.1
 	e.glow_bloom = 0.12
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.22
-	e.adjustment_contrast = 1.06
+	e.adjustment_saturation = 1.34
+	e.adjustment_contrast = 1.14
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -587,10 +587,10 @@ func build_water() -> void:
 	plane.subdivide_width = 48
 	plane.subdivide_depth = 48
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.03, 0.24, 0.32, 0.88)
+	m.albedo_color = Color(0.02, 0.14, 0.26, 0.90)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.38
-	m.metallic = 0.05
+	m.roughness = 0.16
+	m.metallic = 0.22
 	plane.material = m
 	water.mesh = plane
 	water.position.y = WATER_Y
@@ -608,14 +608,14 @@ func build_water() -> void:
 		elif h > -5.0 and h <= -1.6:
 			shallow_pts.append(Vector3(x, 0.10, z))
 	multimesh_discs(foam_pts, Color(0.92, 0.99, 0.96, 0.55), 1.5)
-	multimesh_discs(shallow_pts, Color(0.16, 0.62, 0.62, 0.26), 6.0)
+	multimesh_discs(shallow_pts, Color(0.10, 0.42, 0.48, 0.22), 6.0)
 	var spark_pts: Array = []
-	for i in 700:
+	for i in 1600:
 		var x2 := rng.randf_range(-WORLD_R, WORLD_R)
 		var z2 := rng.randf_range(-WORLD_R, WORLD_R)
 		if height_at(x2, z2) < -1.0:
 			spark_pts.append(Vector3(x2, 0.22, z2))
-	multimesh_discs(spark_pts, Color(1.0, 0.80, 0.45, 0.45), 0.55)
+	multimesh_discs(spark_pts, Color(1.0, 0.72, 0.34, 0.55), 0.7)
 
 func multimesh_discs(points: Array, color: Color, radius: float) -> void:
 	if points.is_empty():
@@ -709,8 +709,8 @@ func build_roads() -> void:
 func build_vegetation() -> void:
 	var trunk := mat("trunk", Color(0.32, 0.22, 0.14))
 	var pine := mat("pine", C_PINE)
-	var leaf := mat("leaf", Color(0.30, 0.50, 0.24))
-	var leaf2 := mat("leaf2", Color(0.62, 0.45, 0.20))
+	var leaf := mat("leaf", Color(0.16, 0.34, 0.18))
+	var leaf2 := mat("leaf2", Color(0.48, 0.30, 0.14))
 	var rock := mat("rock", Color(0.45, 0.42, 0.40))
 	var placed := 0
 	var tries := 0
@@ -1661,25 +1661,25 @@ func build_hud() -> void:
 	quest_panel_ref = AtlasPlate.new()
 	quest_panel_ref.accent = true
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(292, 0)
+	quest_panel_ref.custom_minimum_size = Vector2(262, 0)
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 17, C_GOLD, true)
+	quest_title = hud_label(qv, "", 18, C_GOLD, true)
 	gold_rule(qv)
-	quest_task = hud_label(qv, "", 13)
+	quest_task = hud_label(qv, "", 14)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(262, 0)
+	quest_task.custom_minimum_size = Vector2(232, 0)
 	chain_label = hud_label(qv, "", 14, Color(1.0, 0.82, 0.42))
 	quest_meta = hud_label(qv, "", 12, C_TEAL_TEXT)
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_meta.custom_minimum_size = Vector2(262, 0)
+	quest_meta.custom_minimum_size = Vector2(232, 0)
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
-	compass_panel_ref.position = Vector2(504, 12)
-	compass_panel_ref.custom_minimum_size = Vector2(272, 0)
+	compass_panel_ref.position = Vector2(524, 12)
+	compass_panel_ref.custom_minimum_size = Vector2(232, 0)
 	hud.add_child(compass_panel_ref)
 	compass_label = hud_label(compass_panel_ref, "N", 14, C_CREAM, true)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1699,23 +1699,23 @@ func build_hud() -> void:
 	# Status plate, bottom-left: district, mode, speed, loop counters.
 	status_panel_ref = AtlasPlate.new()
 	status_panel_ref.accent = true
-	status_panel_ref.position = Vector2(14, 592)
-	status_panel_ref.custom_minimum_size = Vector2(292, 0)
+	status_panel_ref.position = Vector2(14, 594)
+	status_panel_ref.custom_minimum_size = Vector2(262, 0)
 	hud.add_child(status_panel_ref)
 	status_label = hud_label(status_panel_ref, "", 13)
 	# Minimap, bottom-right, in its own atlas frame.
 	mm_frame_ref = AtlasPlate.new()
 	mm_frame_ref.diamond = false
-	mm_frame_ref.position = Vector2(1100, 534)
+	mm_frame_ref.position = Vector2(1124, 558)
 	hud.add_child(mm_frame_ref)
 	minimap = MapView.new()
 	minimap.game = self
 	minimap.big = false
-	minimap.custom_minimum_size = Vector2(148, 148)
+	minimap.custom_minimum_size = Vector2(124, 124)
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm_frame_ref.add_child(minimap)
-	mm_title_ref = hud_label(hud, "TIDEWALKER · ATLAS — M", 12, C_GOLD, true)
-	mm_title_ref.position = Vector2(1102, 512)
+	mm_title_ref = hud_label(hud, "ATLAS — M", 12, C_GOLD, true)
+	mm_title_ref.position = Vector2(1196, 536)
 	# Toast banner: serif lantern-gold on an atlas plate.
 	toast_panel_ref = AtlasPlate.new()
 	toast_panel_ref.pill = true
@@ -1739,7 +1739,7 @@ func build_hud() -> void:
 	help_panel_ref = AtlasPlate.new()
 	help_panel_ref.pill = true
 	help_panel_ref.diamond = false
-	help_panel_ref.position = Vector2(14, 678)
+	help_panel_ref.position = Vector2(288, 684)
 	hud.add_child(help_panel_ref)
 	help_label = hud_label(help_panel_ref,
 		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 11,
@@ -1777,8 +1777,8 @@ func build_hud() -> void:
 	keyart.set_anchors_preset(Control.PRESET_FULL_RECT)
 	keyart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_panel.add_child(keyart)
-	for scrim_spec in [[Vector2(0, 0), Vector2(0.66, 0), 0.74],
-			[Vector2(0, 1), Vector2(0, 0.62), 0.55]]:
+	for scrim_spec in [[Vector2(0, 0), Vector2(0.54, 0), 0.52],
+			[Vector2(0, 1), Vector2(0, 0.70), 0.38]]:
 		var scrim := TextureRect.new()
 		var sg := Gradient.new()
 		sg.offsets = PackedFloat32Array([0.0, 1.0])
@@ -1856,9 +1856,9 @@ func set_map_open(open: bool) -> void:
 
 func draw_map(view: Control, big: bool) -> void:
 	var rect := Rect2(Vector2.ZERO, view.size)
-	view.draw_rect(rect, Color(0.05, 0.16, 0.24))
+	view.draw_rect(rect, Color(0.04, 0.10, 0.22))
 	var span := WORLD_R * 2.0
-	var step := 112 if big else 36 # rev4: smoother atlas coastline, less pixel-block
+	var step := 160 if big else 48 # rev7: finer atlas coastline, less pixel-block
 	var cell := view.size.x / float(step)
 	for j in step:
 		for i in step:
@@ -1867,11 +1867,11 @@ func draw_map(view: Control, big: bool) -> void:
 			var h := height_at(wx, wz)
 			var c: Color
 			if h < 0.4:
-				c = Color(0.07, 0.30, 0.40)
+				c = Color(0.05, 0.20, 0.34)
 			elif h < 1.8:
-				c = Color(0.82, 0.70, 0.48)
+				c = Color(0.76, 0.58, 0.40)
 			else:
-				c = biome_color(wx, wz, h).darkened(0.08)
+				c = biome_color(wx, wz, h).darkened(0.38).lerp(Color(0.45,0.28,0.20),0.25) # rev7 dusk atlas
 			view.draw_rect(Rect2(i * cell, j * cell * view.size.y / view.size.x, cell + 1, cell * view.size.y / view.size.x + 1), c)
 	var to_map := func(p: Vector2) -> Vector2:
 		return Vector2((p.x + WORLD_R) / span * view.size.x, (p.y + WORLD_R) / span * view.size.y)
@@ -1941,6 +1941,10 @@ func draw_map(view: Control, big: bool) -> void:
 
 # ------------------------------------------------------------------ gameplay
 func toast(text: String) -> void:
+	# rev7: chapter/objective text already lives on the quest plate and
+	# compass — a toast repeating it stacks three objective plates.
+	if quest_title != null and text.begins_with(quest_title.text.left(12)):
+		return
 	toast_label.text = text
 	toast_t = 4.5
 	if toast_panel_ref != null and not map_panel.visible:
@@ -2359,17 +2363,19 @@ func update_world(delta: float) -> void:
 	var sun_ang := (day_t - 0.25) * TAU
 	var sun_h := sin(sun_ang)
 	sun.rotation_degrees = Vector3(-maxf(sun_h, -0.25) * 62.0 - 8.0, day_t * 360.0 - 90.0, 0)
-	sun.light_energy = clampf(sun_h * 1.5, 0.06, 1.3)
-	sun.light_color = Color(1.0, 0.72 + clampf(sun_h, 0, 1) * 0.22, 0.52 + clampf(sun_h, 0, 1) * 0.34)
+	# rev7: dusk is the home light — deep indigo zenith, burnt-orange
+	# horizon band, warm low sun; gameplay graded toward the key art.
+	sun.light_energy = clampf(sun_h * 1.9, 0.10, 1.35)
+	sun.light_color = Color(1.0, 0.62 + clampf(sun_h, 0, 1) * 0.26, 0.38 + clampf(sun_h, 0, 1) * 0.36)
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
-	sky_mat.sky_top_color = Color(0.10, 0.16, 0.42).lerp(Color(0.30, 0.52, 0.78), clampf(sun_h * 1.4, 0, 1))
-	sky_mat.sky_horizon_color = Color(0.98, 0.52, 0.26).lerp(Color(0.78, 0.86, 0.95), clampf(sun_h * 1.5, 0, 1))
-	env.environment.fog_light_color = Color(0.92, 0.60, 0.44).lerp(Color(0.78, 0.84, 0.92), clampf(sun_h, 0, 1))
+	sky_mat.sky_top_color = Color(0.05, 0.09, 0.30).lerp(Color(0.16, 0.30, 0.58), clampf(sun_h * 1.4, 0, 1))
+	sky_mat.sky_horizon_color = Color(0.96, 0.44, 0.20).lerp(Color(0.72, 0.62, 0.66), clampf(sun_h * 1.5, 0, 1))
+	env.environment.fog_light_color = Color(0.74, 0.42, 0.34).lerp(Color(0.62, 0.58, 0.66), clampf(sun_h, 0, 1))
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.40 + clampf(sun_h, 0, 1) * 0.38
-	env.environment.ambient_light_color = Color(0.34, 0.36, 0.54).lerp(Color(0.74, 0.67, 0.58), clampf(sun_h * 1.7, 0, 1))
+	env.environment.ambient_light_energy = 0.34 + clampf(sun_h, 0, 1) * 0.30
+	env.environment.ambient_light_color = Color(0.26, 0.30, 0.52).lerp(Color(0.58, 0.50, 0.52), clampf(sun_h * 1.7, 0, 1))
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
 	# Weather rotates; fog thickens in the pinewood mood, rain over all.
@@ -2527,7 +2533,7 @@ func pose_shot(mode_name: String) -> void:
 			# (lantern 3/8) just lit and DOMINANT centre-frame, striped
 			# lighthouse whole behind it, courier large in the foreground,
 			# tide pools at his feet, gold route leading on to chapter 4.
-			day_t = 0.726
+			day_t = 0.738
 			quest_i = 3
 			pearls = 11
 			lore_found = 3
@@ -2563,7 +2569,7 @@ func pose_shot(mode_name: String) -> void:
 			cam_pitch = 0.20
 			shot_cam_dist = 19.0
 		"map":
-			day_t = 0.66
+			day_t = 0.72
 			quest_i = 3
 			pearls = 14
 			lore_found = 4
@@ -2581,7 +2587,7 @@ func pose_shot(mode_name: String) -> void:
 		"sail":
 			# Under way at golden hour: lighthouse ahead, reef islet +
 			# foam around, gold route on the water, speed on the dial.
-			day_t = 0.705
+			day_t = 0.734
 			quest_i = 2
 			pearls = 7
 			lore_found = 2
@@ -2601,11 +2607,10 @@ func pose_shot(mode_name: String) -> void:
 			cam_yaw = heading + 0.34
 			cam_pitch = 0.19
 			shot_cam_dist = 36.0
-			toast("Chapter 3 — Sail to Karang Lighthouse")
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
-			day_t = 0.716
+			day_t = 0.740
 			quest_i = 7
 			pearls = 23
 			lore_found = 7
@@ -2627,7 +2632,6 @@ func pose_shot(mode_name: String) -> void:
 			cam_yaw = heading + 0.26
 			cam_pitch = 0.16
 			shot_cam_dist = 30.0 # rev5: island fills frame, less empty sky
-			toast("Chapter 8 — Glide of the Last Light")
 	update_objective()
 	update_camera(1.0)
 

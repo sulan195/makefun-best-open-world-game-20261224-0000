@@ -245,3 +245,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   terjawab: geometri primitif/kelas visual 3D, garis horizon
   glider masih terbaca, panen middle-of-the-pack pasca-R1, panel
   rev6 bergambar menunggu gerbang sesi utama.
+- Panel laptop rev6 BERGAMBAR (25 Des 2026): dua permukaan sepakat
+  6,9/10 win 64-65% PERBAIKI DULU, diingat TIDAK (hanya posternya).
+  Pembunuh: jurang key art vs gameplay low-poly datar (catfish),
+  panel judul menutupi key art, pelat objective bertumpuk, HUD berat
+  bar atas-bawah, teks kecil, atlas pixel/jagged tanpa dusk, pohon
+  segitiga air datar detail tipis.
+- 25 Des 2026 rev7 (push sesi utama menjawab vonis rev6): grade senja
+  gameplay mendekati key art — zenit indigo dalam, horizon oranye
+  bakar, matahari rendah hangat, ambient indigo diturunkan, saturasi
+  1,34/kontras 1,14/glow naik, fog_sky_affect 0,55; pose sail/summit/
+  cover/map digeser lebih senja (day_t 0,72-0,74); air navy-teal
+  gelap roughness 0,16 metallic 0,22 + sparkle emas 1600; pinus/
+  kanopi digelapkan jadi siluet senja. Bug objective bertumpuk
+  diperbaiki: toast chapter dihapus dari pose + toast() menolak
+  mengulang judul quest. HUD diringankan: quest 292->262px teks
+  lebih besar, kompas 272->232, status 262, minimap 148->124 judul
+  ATLAS-M tidak terpotong, help tidak menimpa status. Scrim judul
+  ditipiskan (0,74->0,52, lebar 0,66->0,54) key art bernapas. Atlas
+  grid 112->160 + palet senja (daratan digelapkan + tint hangat).
+  Simtest PASS 18/18. Screenshot baru 4 1280x720 (132-204K
+  <256KiB), pindai visual penuh 4/4: nol overflow/tabrak, nol toast
+  bertumpuk. Ekspor web ulang pck 1.076.736 byte, game/ 41,2MB
+  (<48MiB), fileSizes diperbarui. BELUM submit — final T-30 sebelum
+  27 Des 07.00 WIB. Sisa vonis: geometri tetap low-poly (kelas
+  dinaikkan lewat cahaya/siluet, bukan mesh), panen pack pasca-R1,
+  panel rev7 bergambar menunggu gerbang sesi utama (screenshot
+  panel-rev7-1..4 di Drive panel-queue).
