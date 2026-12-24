@@ -197,3 +197,19 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   (openworld-rev4-*), eksekusi lewat gerbang siaga sesi utama.
   Sisa vonis belum terjawab: geometri primitif/kelas visual,
   garis horizon glider masih terbaca.
+- 25 Des 2026 rev5 (siklus 00.28 WIB slot 2, orkestrator mengambil alih
+  sesudah koordinator terblokir notice sistem; izin tetap non-sensitif):
+  middle-of-the-pack TERBUKTI belum tersedia (board hidden, judged 0,
+  R1 cutoff 25 Des 01.00 WIB, 6.405 submission) — panen ulang sesudah
+  R1 dinilai; baseline zona tetap 72-74% win edisi sejenis. Rev5:
+  fog sky penuh + horizon menyatu, 12 siluet pulau jauh, pinus 3
+  tingkat 3 tone, kanopi 3 bola, rumah timber-frame, rumput 8.200,
+  glider bersegmen dihedral + fin + lentera, awan 34x6, kamera
+  cover/glide rapat. Simtest PASS 18/18. Screenshot baru 1280x720
+  (137-168K) pindai penuh 4/4 nol overflow/tabrak. Ekspor pck
+  96.936 byte, game/ 39MiB, fileSizes diperbarui. Luna rev5 6,3/10
+  win 64-69% est #150-350 PERBAIKI DULU (bentuk masih kit/prosedural,
+  material belum terbukti, gameplay belum terjual di dossier).
+  BELUM submit final (T-30 sebelum 27 Des 07.00 WIB). Next: panel
+  laptop rev5 DENGAN screenshot via gerbang, panen pack pasca-R1,
+  rev6 material/gameplay-selling.

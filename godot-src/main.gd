@@ -360,8 +360,8 @@ func build_environment() -> void:
 	sky_mat.sky_top_color = C_INDIGO
 	sky_mat.sky_horizon_color = C_PEACH
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
-	sky_mat.ground_horizon_color = Color(0.42, 0.38, 0.42) # rev4: horizon meets dusk sea, no pink band
-	sky_mat.sky_curve = 0.14
+	sky_mat.ground_horizon_color = Color(0.78, 0.55, 0.45) # rev5: ground horizon = fog peach, seam dissolves
+	sky_mat.sky_curve = 0.08 # rev5: softer horizon blend
 	sky_mat.sky_energy_multiplier = 1.25
 	sky_mat.sun_angle_max = 18.0
 	sky_mat.sun_curve = 0.09
@@ -373,7 +373,7 @@ func build_environment() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.92, 0.66, 0.50)
 	e.fog_density = 0.00065
-	e.fog_sky_affect = 0.65
+	e.fog_sky_affect = 1.0 # rev5: sky fully fogged at horizon, no hard line
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.12
 	e.tonemap_white = 1.15
@@ -406,17 +406,24 @@ func build_environment() -> void:
 func build_sky_props() -> void:
 	# Low dusk clouds: flattened warm-lit puffs drifting over the atlas.
 	var cloud_mat := StandardMaterial3D.new()
-	cloud_mat.albedo_color = Color(1.0, 0.82, 0.70, 0.82)
+	cloud_mat.albedo_color = Color(1.0, 0.82, 0.70, 0.70)
 	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	for i in 26:
+	for i in 34:
 		var g := Node3D.new()
-		g.position = Vector3(rng.randf_range(-620, 620), rng.randf_range(105, 175), rng.randf_range(-620, 620))
+		g.position = Vector3(rng.randf_range(-700, 700), rng.randf_range(88, 165), rng.randf_range(-700, 700))
 		add_child(g)
-		for k in 4:
-			var puff := sphere(g, rng.randf_range(13, 26), Vector3(float(k) * 17.0 - 25.0, rng.randf_range(-2, 3), rng.randf_range(-6, 6)), cloud_mat, 0.34)
+		for k in 6:
+			var puff := sphere(g, rng.randf_range(11, 24), Vector3(float(k) * 15.0 - 37.0, rng.randf_range(-3, 4), rng.randf_range(-8, 8)), cloud_mat, 0.32)
 			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		clouds.append(g)
+	# rev5: far islet silhouettes break the sea horizon line.
+	var islet_mat := mat("islet_far", Color(0.30, 0.34, 0.42))
+	for i in 12:
+		var ang := float(i) / 12.0 * TAU + rng.randf_range(-0.12, 0.12)
+		var dist := rng.randf_range(880, 1250)
+		var isl := cone(self, rng.randf_range(90, 190), rng.randf_range(38, 95), Vector3(cos(ang) * dist, 6, sin(ang) * dist), islet_mat)
+		isl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func make_particles(amount: int, color: Color, size: float, vel: Vector3, extents: Vector3) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
@@ -646,11 +653,15 @@ func build_vegetation() -> void:
 			var s := rng.randf_range(0.8, 1.5)
 			cyl(self, 0.22 * s, 0.34 * s, 2.6 * s, Vector3(x, h + 1.3 * s, z), trunk, 7)
 			if forest > 0.35 or rng.randf() < 0.3:
-				cone(self, 2.1 * s, 5.2 * s, Vector3(x, h + 5.0 * s, z), pine)
-				cone(self, 1.5 * s, 3.8 * s, Vector3(x, h + 7.4 * s, z), pine)
+				# rev5: three-tier pine, tone varies per tree.
+				var pm: Material = [pine, mat("pine2", C_PINE.lightened(0.18)), mat("pine3", C_PINE.darkened(0.15))][rng.randi_range(0, 2)]
+				cone(self, 2.3 * s, 4.4 * s, Vector3(x, h + 4.2 * s, z), pm)
+				cone(self, 1.8 * s, 3.9 * s, Vector3(x, h + 6.3 * s, z), pm)
+				cone(self, 1.15 * s, 3.2 * s, Vector3(x, h + 8.4 * s, z), pm)
 			else:
 				sphere(self, 1.9 * s, Vector3(x, h + 4.6 * s, z), leaf if rng.randf() < 0.75 else leaf2, 0.85)
 				sphere(self, 1.25 * s, Vector3(x + 1.2 * s, h + 5.6 * s, z + 0.6), leaf, 0.85)
+				sphere(self, 1.0 * s, Vector3(x - 1.1 * s, h + 5.2 * s, z - 0.5), leaf2 if rng.randf() < 0.4 else leaf, 0.85)
 		elif roll < 0.82:
 			var r := rng.randf_range(0.7, 2.4)
 			var rock_mi := sphere(self, r, Vector3(x, h + r * 0.35, z), rock, 0.65)
@@ -669,7 +680,7 @@ func build_vegetation() -> void:
 	var grass_pts: Array = []
 	var flower_pts: Array = []
 	var tries2 := 0
-	while grass_pts.size() < 5600 and tries2 < 22000:
+	while grass_pts.size() < 8200 and tries2 < 30000:
 		tries2 += 1
 		var gx := rng.randf_range(-WORLD_R, WORLD_R)
 		var gz := rng.randf_range(-WORLD_R, WORLD_R)
@@ -679,7 +690,7 @@ func build_vegetation() -> void:
 		grass_pts.append(Vector3(gx, gh, gz))
 		if rng.randf() < 0.30:
 			flower_pts.append(Vector3(gx + rng.randf_range(-2, 2), gh, gz + rng.randf_range(-2, 2)))
-	multimesh_cones(grass_pts, [Color(0.13, 0.38, 0.11), Color(0.30, 0.55, 0.15), Color(0.62, 0.62, 0.20), Color(0.08, 0.30, 0.13)], 0.85, 2.4)
+	multimesh_cones(grass_pts, [Color(0.13, 0.38, 0.11), Color(0.30, 0.55, 0.15), Color(0.62, 0.62, 0.20), Color(0.08, 0.30, 0.13)], 0.70, 2.8) # rev5 denser ground texture
 	multimesh_cones(flower_pts, [Color(0.95, 0.42, 0.52), Color(0.98, 0.78, 0.30), Color(0.88, 0.88, 0.98), Color(0.85, 0.45, 0.85)], 0.38, 1.05)
 	# Sand/ash speckle so pale ground is never a flat wash in frame.
 	var speck_pts: Array = []
@@ -732,6 +743,15 @@ func house(parent: Node, pos: Vector3, rot_y: float, wall: Color, roof: Color, s
 	# Dressing so no house reads as a bare box: stone footing, striped
 	# awning over the door, roof ridge, flower boxes, hanging lantern.
 	box(g, Vector3(6.5, 0.7, 5.5) * s, Vector3(0, 0.35 * s, 0), mat("footing", Color(0.52, 0.48, 0.44)))
+	# rev5: timber frame so walls read built, not bare boxes.
+	var beam := mat("beam", Color(0.34, 0.23, 0.14))
+	for bx in [-2.9, 2.9]:
+		box(g, Vector3(0.34, 4.2, 0.2) * s, Vector3(bx * s, 2.1 * s, 2.52 * s), beam)
+	box(g, Vector3(6.1, 0.34, 0.2) * s, Vector3(0, 4.05 * s, 2.52 * s), beam)
+	box(g, Vector3(6.1, 0.28, 0.2) * s, Vector3(0, 0.85 * s, 2.52 * s), beam)
+	for wx3 in [-1.9, 1.9]:
+		box(g, Vector3(0.12, 1.0, 0.1) * s, Vector3(wx3 * s, 2.6 * s, 2.66 * s), beam)
+		box(g, Vector3(1.0, 0.12, 0.1) * s, Vector3(wx3 * s, 2.6 * s, 2.66 * s), beam)
 	var awn := box(g, Vector3(3.2, 0.16, 1.7) * s, Vector3(0, 2.75 * s, 3.15 * s), mat("roof_" + str(roof.to_html()), roof))
 	awn.rotation.x = 0.38
 	box(g, Vector3(0.5, 0.5, 6.4) * s, Vector3(0, 6.75 * s, 0), mat("ridge", Color(0.35, 0.24, 0.16)))
@@ -1358,8 +1378,16 @@ func build_vehicles() -> void:
 	gpos.y = height_at(gpos.x, gpos.z)
 	glider_node.position = gpos
 	add_child(glider_node)
-	box(glider_node, Vector3(11, 0.18, 2.6), Vector3(0, 2.6, 0), mat("glider_wing", C_VERMILION))
-	box(glider_node, Vector3(11, 0.2, 0.8), Vector3(0, 2.62, 0.9), mat("glider_stripe", C_GOLD))
+	# rev5: segmented wing with dihedral tips + tail fin + hanging lantern.
+	box(glider_node, Vector3(6.4, 0.18, 2.6), Vector3(0, 2.6, 0), mat("glider_wing", C_VERMILION))
+	for side in [-1.0, 1.0]:
+		var tip := box(glider_node, Vector3(3.4, 0.15, 2.1), Vector3(side * 4.7, 2.95, -0.1), mat("glider_wing", C_VERMILION))
+		tip.rotation.z = side * -0.20
+		var tip2 := box(glider_node, Vector3(3.4, 0.17, 0.7), Vector3(side * 4.7, 2.97, 0.75), mat("glider_stripe", C_GOLD))
+		tip2.rotation.z = side * -0.20
+	box(glider_node, Vector3(6.4, 0.2, 0.8), Vector3(0, 2.62, 0.9), mat("glider_stripe", C_GOLD))
+	box(glider_node, Vector3(0.16, 1.5, 1.3), Vector3(0, 3.1, -2.2), mat("glider_wing", C_VERMILION))
+	sphere(glider_node, 0.42, Vector3(0, 1.55, 0.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
 	box(glider_node, Vector3(0.5, 0.5, 4.6), Vector3(0, 2.2, 0.4), mat("glider_frame", Color(0.35, 0.24, 0.14)))
 	box(glider_node, Vector3(3.4, 0.16, 1.2), Vector3(0, 2.5, -2.2), mat("glider_wing", C_VERMILION))
 	for lx in [-2.6, 2.6]:
@@ -2307,7 +2335,7 @@ func pose_shot(mode_name: String) -> void:
 			heading = atan2(-295.0 + 279.0, 167.0 - 187.0)
 			cam_yaw = heading + 0.10
 			cam_pitch = 0.18
-			shot_cam_dist = 31.0
+			shot_cam_dist = 27.0 # rev5 tighter cover hierarchy
 			boat_node.position = Vector3(-330, 0.35, 224)
 			boat_node.rotation.y = 0.7
 			light_lantern(0)
@@ -2377,8 +2405,8 @@ func pose_shot(mode_name: String) -> void:
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			cam_yaw = heading + 0.26
-			cam_pitch = 0.10
-			shot_cam_dist = 38.0 # rev4: island fills frame, sea horizon clean
+			cam_pitch = 0.16
+			shot_cam_dist = 30.0 # rev5: island fills frame, less empty sky
 			toast("Chapter 8 — Glide of the Last Light")
 	update_objective()
 	update_camera(1.0)
