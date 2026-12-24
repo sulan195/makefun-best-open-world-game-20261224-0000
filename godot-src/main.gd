@@ -146,6 +146,7 @@ var toast_label: Label
 var interact_label: Label
 var title_panel: Control
 var map_panel: Control
+var map_backdrop: ColorRect
 var map_view: Control
 var minimap: Control
 var help_label: Label
@@ -178,6 +179,7 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
+	var plate_alpha := 0.66 # rev8: lighter plates, world stays visible
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
@@ -192,7 +194,7 @@ class AtlasPlate:
 		if _bg != null:
 			return
 		_bg = StyleBoxFlat.new()
-		_bg.bg_color = Color(0.07, 0.10, 0.24, 0.72)
+		_bg.bg_color = Color(0.07, 0.10, 0.24, plate_alpha)
 		_bg.border_color = Color(0.69, 0.55, 0.31, 0.95)
 		_bg.set_border_width_all(2)
 		_bg.set_corner_radius_all(16 if pill else 10)
@@ -325,7 +327,7 @@ func biome_color(x: float, z: float, h: float) -> Color:
 	if ember > 0.45 and n1 > 0.972:
 		c = c.lerp(Color(0.95, 0.38, 0.10), 0.75) # lava cracks in the ash
 	c = c.lerp(Color(0.62, 0.55, 0.44), clampf(harbour * 1.2, 0.0, 0.85)) # harbour cobble/plaza
-	c = c.lerp(Color(0.79, 0.61, 0.37), clampf(reef * 1.25, 0.0, 0.9)) # reef sand
+	c = c.lerp(Color(0.62, 0.55, 0.36), clampf(reef * 0.85, 0.0, 0.58)) # rev8 reef: olive-sand, not desert
 	if h > 26.0:
 		c = c.lerp(Color(0.55, 0.50, 0.47), clampf((h - 26.0) / 18.0, 0.0, 1.0))
 	if h > 44.0:
@@ -419,6 +421,8 @@ func _ready() -> void:
 	build_town()
 	build_keyart_poster()
 	build_landmarks()
+	build_karang_lantern()
+	build_temple_terraces()
 	build_vegetation()
 	build_district_props()
 	build_district_activities()
@@ -444,8 +448,8 @@ func build_environment() -> void:
 	sky_mat.sky_horizon_color = C_PEACH
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
 	sky_mat.ground_horizon_color = Color(0.78, 0.55, 0.45) # rev5: ground horizon = fog peach, seam dissolves
-	sky_mat.sky_curve = 0.16
-	sky_mat.sky_energy_multiplier = 1.25
+	sky_mat.sky_curve = 0.06 # rev8: indigo zenith visible above peach band
+	sky_mat.sky_energy_multiplier = 1.05
 	sky_mat.sun_angle_max = 18.0
 	sky_mat.sun_curve = 0.09
 	sky.sky_material = sky_mat
@@ -454,7 +458,7 @@ func build_environment() -> void:
 	e.ambient_light_color = Color(0.52, 0.46, 0.50)
 	e.ambient_light_energy = 0.5
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.92, 0.66, 0.50)
+	e.fog_light_color = Color(0.62, 0.44, 0.42)
 	e.fog_density = 0.00065
 	e.fog_sky_affect = 0.55 # rev7: indigo zenith survives above dusk band
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -465,8 +469,8 @@ func build_environment() -> void:
 	e.glow_strength = 1.1
 	e.glow_bloom = 0.12
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.34
-	e.adjustment_contrast = 1.14
+	e.adjustment_saturation = 1.18 # rev8: key-art navy/peach, not orange wash
+	e.adjustment_contrast = 1.08
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -475,7 +479,7 @@ func build_environment() -> void:
 	sun.shadow_blur = 1.6
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.light_energy = 1.25
-	sun.light_color = Color(1.0, 0.86, 0.70)
+	sun.light_color = Color(1.0, 0.80, 0.64)
 	add_child(sun)
 	# Rain and fireflies follow the player.
 	rain_fx = make_particles(900, Color(0.75, 0.85, 1.0, 0.55), 0.16, Vector3(0, -26, 0), Vector3(46, 2, 46))
@@ -489,7 +493,7 @@ func build_environment() -> void:
 func build_sky_props() -> void:
 	# Low dusk clouds: flattened warm-lit puffs drifting over the atlas.
 	var cloud_mat := StandardMaterial3D.new()
-	cloud_mat.albedo_color = Color(1.0, 0.82, 0.70, 0.70)
+	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.62)
 	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in 34:
@@ -587,7 +591,7 @@ func build_water() -> void:
 	plane.subdivide_width = 48
 	plane.subdivide_depth = 48
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.02, 0.14, 0.26, 0.90)
+	m.albedo_color = Color(0.015, 0.10, 0.23, 0.92) # rev8 deep navy sea
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.roughness = 0.16
 	m.metallic = 0.22
@@ -608,14 +612,14 @@ func build_water() -> void:
 		elif h > -5.0 and h <= -1.6:
 			shallow_pts.append(Vector3(x, 0.10, z))
 	multimesh_discs(foam_pts, Color(0.92, 0.99, 0.96, 0.55), 1.5)
-	multimesh_discs(shallow_pts, Color(0.10, 0.42, 0.48, 0.22), 6.0)
+	multimesh_discs(shallow_pts, Color(0.10, 0.42, 0.48, 0.13), 3.4)
 	var spark_pts: Array = []
-	for i in 1600:
+	for i in 3200:
 		var x2 := rng.randf_range(-WORLD_R, WORLD_R)
 		var z2 := rng.randf_range(-WORLD_R, WORLD_R)
 		if height_at(x2, z2) < -1.0:
 			spark_pts.append(Vector3(x2, 0.22, z2))
-	multimesh_discs(spark_pts, Color(1.0, 0.72, 0.34, 0.55), 0.7)
+	multimesh_discs(spark_pts, Color(1.0, 0.72, 0.34, 0.65), 0.8) # rev8 readable gold glitter
 
 func multimesh_discs(points: Array, color: Color, radius: float) -> void:
 	if points.is_empty():
@@ -1115,6 +1119,235 @@ func build_landmarks() -> void:
 	label3d(self, "CRYSTAL COVE", Vector3(cv.x, height_at(cv.x, cv.y) + 18, cv.y), 110, Color(0.8, 0.95, 1.0))
 	var wreck := make_boat(Vector3(cv.x - 18, 0.8, cv.y + 26), 0.7, false)
 	wreck.rotation.z = 0.28
+
+
+# ------------------------------------------------- rev8 hero landmarks
+# Panel rev7 (Gemini 6.0 / AI Studio 7.0): the key art promised a giant
+# glowing karang lantern that gameplay never showed — catfish. Rev8 builds
+# that silhouette INTO the world: a porous karst arch-tower west of Karang
+# Lighthouse, caverns and windows burning gold, stairs and rope bridges
+# climbing it, a lantern-buoy channel and reef stacks filling the sail
+# frame, and terraced, flag-strung ground under Sunyi Temple so the glide
+# frame is a place, not empty sky over cones.
+func rock_blob(parent: Node, pos: Vector3, r: float, material: Material,
+		sx := 1.0, sy := 1.0, sz := 1.0) -> MeshInstance3D:
+	var b := sphere(parent, r, pos, material)
+	b.scale = Vector3(sx, sy, sz)
+	b.rotation.y = rng.randf() * TAU
+	return b
+
+func build_karang_lantern() -> void:
+	var rock_a := mat("karang_rock", Color(0.60, 0.52, 0.44), 0.95)
+	var rock_b := mat("karang_rock_b", Color(0.70, 0.60, 0.48), 0.95)
+	var rock_c := mat("karang_rock_c", Color(0.50, 0.45, 0.42), 0.95)
+	var moss := mat("karang_moss", Color(0.20, 0.38, 0.22), 1.0)
+	var glow := mat("cavern_glow", Color(1.0, 0.72, 0.30), 0.35, 2.8)
+	var glow_soft := mat("window_glow", Color(1.0, 0.80, 0.42), 0.35, 2.2)
+	var dark := mat("cavern_dark", Color(0.16, 0.12, 0.10), 1.0)
+	var wood := mat("karang_wood", Color(0.36, 0.24, 0.15), 0.9)
+	var centre := Vector2(-342, 142)
+	# Arch legs (SW + NE) so the opening faces the arriving courier SE.
+	for leg in [Vector2(-362, 162), Vector2(-322, 122)]:
+		for i in 6:
+			var t := float(i) / 5.0
+			rock_blob(self, Vector3(leg.x + sin(t * 5.0) * 2.2, 3.0 + t * 27.0,
+				leg.y + cos(t * 4.0) * 2.0), lerpf(10.5, 6.0, t),
+				[rock_a, rock_b, rock_c][i % 3], 1.0, 1.25, 1.0)
+	# Lintel blobs bridging the arch.
+	for i in 7:
+		var t := float(i) / 6.0
+		var p := Vector2(-362, 162).lerp(Vector2(-322, 122), t)
+		rock_blob(self, Vector3(p.x, 31.0 + sin(t * PI) * 4.5, p.y),
+			7.5 - absf(t - 0.5) * 3.0, [rock_b, rock_a][i % 2], 1.15, 0.9, 1.15)
+	# Main tower rising behind the arch, tapering to a lantern crown.
+	for i in 11:
+		var t := float(i) / 10.0
+		rock_blob(self, Vector3(centre.x - 6.0 + sin(t * 6.0) * 3.0,
+			6.0 + t * 52.0, centre.y - 8.0 + cos(t * 5.0) * 2.5),
+			lerpf(15.0, 6.5, t), [rock_a, rock_c, rock_b][i % 3], 1.05, 1.2, 1.05)
+		if i % 3 == 1:
+			rock_blob(self, Vector3(centre.x - 6.0 + rng.randf_range(-9, 9),
+				10.0 + t * 46.0, centre.y - 8.0 + rng.randf_range(-8, 8)),
+				rng.randf_range(3.5, 6.0), moss, 1.2, 0.55, 1.2)
+	# Crown: brass lantern room + vermilion cap, echoing the poster.
+	cyl(self, 3.4, 4.2, 5.0, Vector3(centre.x - 6, 62.0, centre.y - 8), glow_soft, 12)
+	cone(self, 5.2, 4.6, Vector3(centre.x - 6, 66.8, centre.y - 8), mat("karang_cap", C_VERMILION))
+	sphere(self, 1.1, Vector3(centre.x - 6, 70.2, centre.y - 8), glow)
+	var crown_light := OmniLight3D.new()
+	crown_light.light_color = C_GOLD
+	crown_light.light_energy = 2.2
+	crown_light.omni_range = 95.0
+	crown_light.position = Vector3(centre.x - 6, 58, centre.y - 8)
+	add_child(crown_light)
+	# Burning caverns on the SE face: dark mouth, gold heart.
+	var face := Vector2(0.72, 0.70).normalized()
+	for cav in [[-356.0, 13.0, 158.0, 5.2], [-330.0, 18.0, 132.0, 4.4],
+			[-344.0, 27.0, 142.0, 6.0], [-348.0, 40.0, 136.0, 4.8],
+			[-346.0, 50.0, 134.0, 3.6], [-366.0, 8.0, 168.0, 3.4]]:
+		var cp := Vector3(cav[0], cav[1], cav[2])
+		var rim := sphere(self, cav[3], cp, dark)
+		rim.scale = Vector3(1.0, 1.25, 1.0)
+		var heart := sphere(self, cav[3] * 0.68,
+			cp + Vector3(face.x * cav[3] * 0.55, 0, face.y * cav[3] * 0.55), glow)
+		heart.scale = Vector3(1.0, 1.3, 1.0)
+	# Lit windows climbing the tower face.
+	for i in 26:
+		var t := rng.randf()
+		var ang := rng.randf_range(-0.7, 0.7)
+		var rr := lerpf(13.5, 6.0, t)
+		var wp := Vector3(centre.x - 6.0 + sin(ang + 0.8) * rr,
+			10.0 + t * 46.0, centre.y - 8.0 + cos(ang + 0.8) * rr)
+		box(self, Vector3(1.6, 2.3, 0.6), wp, glow_soft, ang + 0.8)
+	# Spiral stair + lantern posts wrapping the tower.
+	for i in 34:
+		var t := float(i) / 33.0
+		var ang := t * TAU * 1.6 + 0.8
+		var rr := lerpf(16.5, 8.5, t)
+		var sp := Vector3(centre.x - 6.0 + sin(ang) * rr, 4.0 + t * 52.0,
+			centre.y - 8.0 + cos(ang) * rr)
+		box(self, Vector3(3.4, 0.45, 2.2), sp, wood, ang)
+		if i % 4 == 0:
+			sphere(self, 0.42, sp + Vector3(0, 1.6, 0), glow_soft)
+	# Rope bridges: arch crown to lighthouse shore, leg to leg under arch.
+	rope_bridge(Vector3(-326, 34, 128), Vector3(-308, 26, 162), 16)
+	rope_bridge(Vector3(-358, 24, 158), Vector3(-326, 24, 126), 14)
+	# Lantern strings under the arch + foam rings + gold reflection.
+	lantern_string(Vector3(-358, 27, 158), Vector3(-326, 27, 126), 13)
+	var foam_mat := StandardMaterial3D.new()
+	foam_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.40)
+	foam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for fp in [Vector3(-362, 0.18, 162), Vector3(-322, 0.18, 122),
+			Vector3(-348, 0.18, 134), Vector3(-342, 0.18, 150)]:
+		var ring := cyl(self, 15.0, 17.0, 0.22, fp, foam_mat, 22)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var refl_mat := StandardMaterial3D.new()
+	refl_mat.albedo_color = Color(1.0, 0.70, 0.30, 0.30)
+	refl_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	refl_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for i in 9:
+		var t := float(i) / 8.0
+		var streak := box(self, Vector3(2.2 + t * 5.0, 0.14, 7.0),
+			Vector3(lerpf(-338.0, -296.0, t), 0.20, lerpf(150.0, 196.0, t)), refl_mat, 0.72)
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	label3d(self, "THE KARANG LANTERN", Vector3(centre.x - 6, 76, centre.y - 8), 96, C_GOLD)
+	# Reef stacks + lantern-buoy channel filling the sail frame.
+	for stack in [[-292.0, 238.0, 15.0], [-320.0, 264.0, 20.0], [-236.0, 248.0, 11.0],
+			[-354.0, 208.0, 17.0], [-282.0, 128.0, 13.0], [-214.0, 196.0, 9.0]]:
+		for i in 4:
+			var t := float(i) / 3.0
+			rock_blob(self, Vector3(stack[0] + sin(t * 5.0) * 1.6, 2.0 + t * stack[2],
+				stack[1] + cos(t * 4.0) * 1.4), lerpf(7.0, 3.2, t),
+				[rock_b, rock_a, rock_c][i % 3], 1.0, 1.3, 1.0)
+		cone(self, 2.6, 6.5, Vector3(stack[0], stack[2] + 7.5, stack[1]), mat("pine", C_PINE))
+		sphere(self, 0.55, Vector3(stack[0] + 3.4, stack[2] * 0.55, stack[1] + 3.0), glow_soft)
+		var sring := cyl(self, 9.5, 11.0, 0.2, Vector3(stack[0], 0.18, stack[1]), foam_mat, 18)
+		sring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 11:
+		var t := float(i) / 10.0
+		var bp := Vector2(-248, 294).lerp(Vector2(-300, 192), t)
+		var side := Vector2(0.89, -0.45) * (5.5 if i % 2 == 0 else -5.5)
+		cyl(self, 0.22, 0.34, 3.4, Vector3(bp.x + side.x, 1.2, bp.y + side.y), wood, 7)
+		sphere(self, 0.50, Vector3(bp.x + side.x, 3.3, bp.y + side.y),
+			glow_soft if i % 2 == 0 else mat("buoy_teal", Color(0.25, 0.85, 0.80), 0.4, 1.8))
+	# Fishing fleet at anchor in the channel.
+	make_boat(Vector3(-284, 0.35, 254), 0.6)
+	make_boat(Vector3(-326, 0.35, 224), -0.4)
+	make_boat(Vector3(-240, 0.35, 216), 1.1)
+	# Terraced fisher houses climbing the lighthouse shore.
+	var lh: Vector2 = LANDMARKS[1]["pos"]
+	for i in 6:
+		var ang := 0.5 + float(i) * 0.42
+		var hx := lh.x + cos(ang) * rng.randf_range(24, 40)
+		var hz := lh.y + sin(ang) * rng.randf_range(20, 34)
+		var hy := height_at(hx, hz)
+		if hy > 1.2:
+			house(self, Vector3(hx, hy, hz), -ang + PI / 2.0,
+				Color(0.94, 0.90, 0.82), Color(0.10, 0.48, 0.52), rng.randf_range(0.75, 1.0))
+
+func rope_bridge(a: Vector3, b: Vector3, planks: int) -> void:
+	var wood := mat("karang_wood", Color(0.36, 0.24, 0.15), 0.9)
+	var rope := mat("bridge_rope", Color(0.55, 0.44, 0.30), 1.0)
+	for i in planks + 1:
+		var t := float(i) / float(planks)
+		var p := a.lerp(b, t)
+		p.y -= sin(t * PI) * 3.2
+		box(self, Vector3(3.0, 0.35, 1.7), p, wood, atan2(b.x - a.x, b.z - a.z))
+		if i % 3 == 0:
+			sphere(self, 0.40, p + Vector3(0, 1.7, 0),
+				mat("window_glow", Color(1.0, 0.80, 0.42), 0.35, 2.2))
+	for side in [-1.5, 1.5]:
+		for i in planks:
+			var t0 := float(i) / float(planks)
+			var t1 := float(i + 1) / float(planks)
+			var dir := (b - a).normalized()
+			var perp: Vector3 = Vector3(dir.z, 0, -dir.x) * float(side)
+			var p0: Vector3 = a.lerp(b, t0) + perp + Vector3(0, 1.15 - sin(t0 * PI) * 3.2, 0)
+			var p1: Vector3 = a.lerp(b, t1) + perp + Vector3(0, 1.15 - sin(t1 * PI) * 3.2, 0)
+			var seg := cyl(self, 0.09, 0.09, p0.distance_to(p1), (p0 + p1) * 0.5, rope, 6)
+			seg.look_at_from_position((p0 + p1) * 0.5, p1, Vector3.UP)
+			seg.rotation.x += PI / 2.0
+
+func build_temple_terraces() -> void:
+	var tp: Vector2 = LANDMARKS[6]["pos"]
+	var stone := mat("terrace_stone", Color(0.60, 0.52, 0.42), 1.0)
+	var water_t := mat("terrace_water", Color(0.10, 0.34, 0.42), 0.55)
+	var wheat := mat("terrace_wheat", Color(0.68, 0.52, 0.26), 1.0)
+	var green := mat("terrace_green", Color(0.26, 0.44, 0.24), 1.0)
+	# Terraced arcs on the SW approach the glider crosses.
+	for ring in 4:
+		var radius := 34.0 + float(ring) * 13.0
+		for i in 18:
+			var ang := lerpf(0.55, 2.45, float(i) / 17.0) # SW..S..SE fan
+			var x := tp.x - sin(ang) * radius
+			var z := tp.y + cos(ang) * radius * 0.82
+			var y := height_at(x, z)
+			if y < 1.0:
+				continue
+			var seg_mat: Material = [water_t, wheat, green, water_t][(ring + i) % 4]
+			var seg := box(self, Vector3(11.5, 0.65, 8.5), Vector3(x, y + 0.25, z), seg_mat, ang)
+			seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			box(self, Vector3(11.5, 0.5, 0.8), Vector3(x - sin(ang) * 4.4, y + 0.2, z + cos(ang) * 3.6), stone, ang)
+	# Prayer-flag strings + lantern ring around the temple court.
+	for i in 8:
+		var a1 := float(i) / 8.0 * TAU
+		var a2 := float(i + 1) / 8.0 * TAU
+		var p1 := Vector3(tp.x + cos(a1) * 27.0, height_at(tp.x + cos(a1) * 27.0, tp.y + sin(a1) * 27.0) + 8.5,
+			tp.y + sin(a1) * 27.0)
+		var p2 := Vector3(tp.x + cos(a2) * 27.0, height_at(tp.x + cos(a2) * 27.0, tp.y + sin(a2) * 27.0) + 8.5,
+			tp.y + sin(a2) * 27.0)
+		for k in 7:
+			var t := float(k) / 6.0
+			var fp := p1.lerp(p2, t)
+			fp.y -= sin(t * PI) * 1.8
+			box(self, Vector3(1.5, 1.0, 0.08), fp,
+				mat("flag_" + str(k % 4), [C_VERMILION, C_GOLD, Color(0.2, 0.55, 0.6), Color(0.95, 0.92, 0.85)][k % 4]), a1)
+	for i in 14:
+		var ang := float(i) / 14.0 * TAU
+		var x := tp.x + cos(ang) * 31.0
+		var z := tp.y + sin(ang) * 31.0
+		var y := height_at(x, z)
+		cyl(self, 0.14, 0.20, 4.6, Vector3(x, y + 2.3, z), mat("post", Color(0.25, 0.18, 0.12)), 7)
+		sphere(self, 0.55, Vector3(x, y + 4.9, z), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+	# Vermilion approach gates on the glide line + guardian statues.
+	for gate in [[252.0, -252.0], [274.0, -276.0]]:
+		var gy := height_at(gate[0], gate[1])
+		var g := Node3D.new()
+		g.position = Vector3(gate[0], gy, gate[1])
+		g.rotation.y = atan2(tp.x - gate[0], tp.y - gate[1])
+		add_child(g)
+		for sx in [-5.5, 5.5]:
+			cyl(g, 0.55, 0.7, 11.0, Vector3(sx, 5.5, 0), mat("gate", C_VERMILION), 10)
+		box(g, Vector3(15.5, 1.2, 1.3), Vector3(0, 11.4, 0), mat("gate", C_VERMILION))
+		box(g, Vector3(12.5, 0.85, 1.0), Vector3(0, 9.2, 0), mat("gate_dark", C_VERMILION.darkened(0.25)))
+		sphere(g, 0.6, Vector3(0, 8.0, 0), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+	for sx in [-9.0, 9.0]:
+		var sy := height_at(tp.x + sx, tp.y + 24)
+		box(self, Vector3(3.2, 5.5, 3.2), Vector3(tp.x + sx, sy + 2.75, tp.y + 24), stone)
+		sphere(self, 1.7, Vector3(tp.x + sx, sy + 6.6, tp.y + 24), stone, 0.9)
+		sphere(self, 0.4, Vector3(tp.x + sx, sy + 7.6, tp.y + 25.4), mat("lamp_glow", C_GOLD, 0.4, 2.2))
+	# Market stalls + crates in the temple court.
+	prop_cluster(tp + Vector2(-6, 30), 18, 16.0)
 
 
 # ------------------------------------------------------- district dressing
@@ -1645,7 +1878,7 @@ func build_hud() -> void:
 	var vig := TextureRect.new()
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.55, 1.0])
-	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.42)])
+	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.20)]) # rev8: no letterbox bars
 	var gtex := GradientTexture2D.new()
 	gtex.gradient = grad
 	gtex.fill = GradientTexture2D.FILL_RADIAL
@@ -1729,8 +1962,9 @@ func build_hud() -> void:
 	# Interact prompt on its own pill, bottom-centre.
 	interact_panel_ref = AtlasPlate.new()
 	interact_panel_ref.pill = true
-	interact_panel_ref.position = Vector2(490, 652)
-	interact_panel_ref.custom_minimum_size = Vector2(300, 0)
+	interact_panel_ref.position = Vector2(505, 648)
+	interact_panel_ref.plate_alpha = 0.58
+	interact_panel_ref.custom_minimum_size = Vector2(270, 0)
 	interact_panel_ref.visible = false
 	hud.add_child(interact_panel_ref)
 	interact_label = hud_label(interact_panel_ref, "", 16, Color.WHITE)
@@ -1739,13 +1973,21 @@ func build_hud() -> void:
 	help_panel_ref = AtlasPlate.new()
 	help_panel_ref.pill = true
 	help_panel_ref.diamond = false
-	help_panel_ref.position = Vector2(288, 684)
+	help_panel_ref.position = Vector2(330, 688)
+	help_panel_ref.plate_alpha = 0.42
 	hud.add_child(help_panel_ref)
 	help_label = hud_label(help_panel_ref,
-		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 11,
+		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 10,
 		Color(0.88, 0.90, 0.94))
 	# Big map overlay. Opening it hides every other HUD plate (rev3:
 	# the modal never cuts quest text or the minimap title again).
+	# rev8: indigo dusk backdrop so no daylight terrain frames the atlas.
+	map_backdrop = ColorRect.new()
+	map_backdrop.color = Color(0.03, 0.05, 0.14, 0.88)
+	map_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_backdrop.visible = false
+	hud.add_child(map_backdrop)
 	map_panel = AtlasPlate.new()
 	map_panel.position = Vector2(190, 52)
 	map_panel.visible = false
@@ -1845,6 +2087,7 @@ func build_hud() -> void:
 
 func set_map_open(open: bool) -> void:
 	map_panel.visible = open
+	map_backdrop.visible = open
 	for plate in [quest_panel_ref, compass_panel_ref, status_panel_ref,
 			mm_frame_ref, mm_title_ref, help_panel_ref]:
 		plate.visible = not open
@@ -1856,23 +2099,47 @@ func set_map_open(open: bool) -> void:
 
 func draw_map(view: Control, big: bool) -> void:
 	var rect := Rect2(Vector2.ZERO, view.size)
-	view.draw_rect(rect, Color(0.04, 0.10, 0.22))
+	# rev8: a night chart, not a daylight satellite — deep indigo sea,
+	# dusk-muted land, gold coast. Same heightfield, atlas language.
+	view.draw_rect(rect, Color(0.025, 0.06, 0.16))
 	var span := WORLD_R * 2.0
-	var step := 160 if big else 48 # rev7: finer atlas coastline, less pixel-block
+	var step := 192 if big else 56
 	var cell := view.size.x / float(step)
+	var cell_y := view.size.y / float(step)
 	for j in step:
 		for i in step:
 			var wx := -WORLD_R + span * (float(i) + 0.5) / float(step)
 			var wz := -WORLD_R + span * (float(j) + 0.5) / float(step)
 			var h := height_at(wx, wz)
 			var c: Color
-			if h < 0.4:
-				c = Color(0.05, 0.20, 0.34)
+			if h < -6.0:
+				c = Color(0.025, 0.07, 0.18)
+			elif h < 0.4:
+				c = Color(0.05, 0.16, 0.30).lerp(Color(0.10, 0.30, 0.36), clampf((h + 6.0) / 6.4, 0.0, 1.0))
 			elif h < 1.8:
-				c = Color(0.76, 0.58, 0.40)
+				c = Color(0.72, 0.54, 0.34) # gold coast line
 			else:
-				c = biome_color(wx, wz, h).darkened(0.38).lerp(Color(0.45,0.28,0.20),0.25) # rev7 dusk atlas
-			view.draw_rect(Rect2(i * cell, j * cell * view.size.y / view.size.x, cell + 1, cell * view.size.y / view.size.x + 1), c)
+				var bc := biome_color(wx, wz, h)
+				c = Color(bc.r * 0.42 + 0.07, bc.g * 0.40 + 0.06, bc.b * 0.48 + 0.11)
+				c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 60.0, 0.0, 0.45))
+			view.draw_rect(Rect2(i * cell, j * cell_y, cell + 1, cell_y + 1), c)
+	# Faint chart grid + compass rose (big atlas only).
+	if big:
+		for g in range(1, 8):
+			var gx := view.size.x * float(g) / 8.0
+			var gy := view.size.y * float(g) / 8.0
+			view.draw_line(Vector2(gx, 0), Vector2(gx, view.size.y), Color(0.85, 0.75, 0.50, 0.10), 1.0)
+			view.draw_line(Vector2(0, gy), Vector2(view.size.x, gy), Color(0.85, 0.75, 0.50, 0.10), 1.0)
+		var rose := Vector2(view.size.x - 52, 52)
+		for k in 8:
+			var ra := float(k) * PI / 4.0
+			var rl := 30.0 if k % 2 == 0 else 18.0
+			view.draw_line(rose, rose + Vector2(sin(ra), -cos(ra)) * rl, Color(1.0, 0.78, 0.34, 0.75), 1.6)
+		view.draw_circle(rose, 4.0, C_GOLD)
+		view.draw_string(ThemeDB.fallback_font, rose + Vector2(-5, -38), "N",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, C_GOLD)
+		view.draw_string(ThemeDB.fallback_font, Vector2(18, view.size.y - 16), "THE CROSSING",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.72, 0.88, 0.87, 0.65))
 	var to_map := func(p: Vector2) -> Vector2:
 		return Vector2((p.x + WORLD_R) / span * view.size.x, (p.y + WORLD_R) / span * view.size.y)
 	# Roads.
@@ -1907,6 +2174,8 @@ func draw_map(view: Control, big: bool) -> void:
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.97, 0.94, 0.86))
 	for ln in lantern_nodes:
 		var mp2: Vector2 = to_map.call(ln["pos"])
+		if ln["lit"]:
+			view.draw_circle(mp2, 13 if big else 8, Color(1.0, 0.72, 0.30, 0.22))
 		view.draw_circle(mp2, 5 if big else 3.5, C_GOLD if ln["lit"] else Color(0.55, 0.58, 0.62))
 	# District deeds: diamonds in district colour, gold once done.
 	for a in activity_nodes:
@@ -2366,16 +2635,18 @@ func update_world(delta: float) -> void:
 	# rev7: dusk is the home light — deep indigo zenith, burnt-orange
 	# horizon band, warm low sun; gameplay graded toward the key art.
 	sun.light_energy = clampf(sun_h * 1.9, 0.10, 1.35)
-	sun.light_color = Color(1.0, 0.62 + clampf(sun_h, 0, 1) * 0.26, 0.38 + clampf(sun_h, 0, 1) * 0.36)
+	# rev8: match the key art (navy zenith, peach band, gold light) instead
+	# of rev7's burnt-orange wash that flattened gameplay detail.
+	sun.light_color = Color(1.0, 0.70 + clampf(sun_h, 0, 1) * 0.20, 0.50 + clampf(sun_h, 0, 1) * 0.28)
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
-	sky_mat.sky_top_color = Color(0.05, 0.09, 0.30).lerp(Color(0.16, 0.30, 0.58), clampf(sun_h * 1.4, 0, 1))
-	sky_mat.sky_horizon_color = Color(0.96, 0.44, 0.20).lerp(Color(0.72, 0.62, 0.66), clampf(sun_h * 1.5, 0, 1))
-	env.environment.fog_light_color = Color(0.74, 0.42, 0.34).lerp(Color(0.62, 0.58, 0.66), clampf(sun_h, 0, 1))
+	sky_mat.sky_top_color = Color(0.035, 0.07, 0.26).lerp(Color(0.13, 0.27, 0.55), clampf(sun_h * 1.4, 0, 1))
+	sky_mat.sky_horizon_color = Color(0.93, 0.52, 0.32).lerp(Color(0.76, 0.62, 0.62), clampf(sun_h * 1.5, 0, 1))
+	env.environment.fog_light_color = Color(0.58, 0.40, 0.40).lerp(Color(0.58, 0.56, 0.64), clampf(sun_h, 0, 1))
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.34 + clampf(sun_h, 0, 1) * 0.30
-	env.environment.ambient_light_color = Color(0.26, 0.30, 0.52).lerp(Color(0.58, 0.50, 0.52), clampf(sun_h * 1.7, 0, 1))
+	env.environment.ambient_light_energy = 0.42 + clampf(sun_h, 0, 1) * 0.28
+	env.environment.ambient_light_color = Color(0.30, 0.36, 0.58).lerp(Color(0.56, 0.52, 0.56), clampf(sun_h * 1.7, 0, 1))
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
 	# Weather rotates; fog thickens in the pinewood mood, rain over all.
@@ -2533,8 +2804,8 @@ func pose_shot(mode_name: String) -> void:
 			# (lantern 3/8) just lit and DOMINANT centre-frame, striped
 			# lighthouse whole behind it, courier large in the foreground,
 			# tide pools at his feet, gold route leading on to chapter 4.
-			day_t = 0.738
-			quest_i = 3
+			day_t = 0.714
+			quest_i = 2
 			pearls = 11
 			lore_found = 3
 			weather = "clear"
@@ -2544,11 +2815,14 @@ func pose_shot(mode_name: String) -> void:
 			activity_nodes[0]["done"] = true
 			activity_nodes[3]["done"] = true
 			deeds = 2
-			player.position = Vector3(-279, height_at(-279, 187), 187)
-			heading = atan2(-295.0 + 279.0, 167.0 - 187.0)
-			cam_yaw = heading + 0.10
-			cam_pitch = 0.18
-			shot_cam_dist = 27.0 # rev5 tighter cover hierarchy
+			# rev8: gameplay hero first — courier, lit lantern, striped
+			# lighthouse and the giant Karang Lantern rock in one frame.
+			player.position = Vector3(-250, height_at(-250, 148), 148)
+			heading = atan2(-305.0 + 250.0, 175.0 - 148.0)
+			cam_yaw = atan2(-342.0 + 250.0, 142.0 - 148.0)
+			cam_pitch = 0.13
+			shot_cam_dist = 42.0
+			brand_panel_ref.visible = true
 			boat_node.position = Vector3(-330, 0.35, 224)
 			boat_node.rotation.y = 0.7
 			light_lantern(0)
@@ -2569,7 +2843,7 @@ func pose_shot(mode_name: String) -> void:
 			cam_pitch = 0.20
 			shot_cam_dist = 19.0
 		"map":
-			day_t = 0.72
+			day_t = 0.71
 			quest_i = 3
 			pearls = 14
 			lore_found = 4
@@ -2587,7 +2861,7 @@ func pose_shot(mode_name: String) -> void:
 		"sail":
 			# Under way at golden hour: lighthouse ahead, reef islet +
 			# foam around, gold route on the water, speed on the dial.
-			day_t = 0.734
+			day_t = 0.712
 			quest_i = 2
 			pearls = 7
 			lore_found = 2
@@ -2600,17 +2874,17 @@ func pose_shot(mode_name: String) -> void:
 			light_lantern(1)
 			mode = "boat"
 			speed_now = 13.0
-			boat_node.position = Vector3(-262, 0.35, 300)
-			heading = atan2(-305.0 + 262.0, 175.0 - 300.0)
+			boat_node.position = Vector3(-254, 0.35, 308)
+			heading = atan2(-330.0 + 254.0, 150.0 - 308.0)
 			boat_node.rotation.y = heading
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.34
-			cam_pitch = 0.19
-			shot_cam_dist = 36.0
+			cam_yaw = heading + 0.22
+			cam_pitch = 0.21
+			shot_cam_dist = 34.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
-			day_t = 0.740
+			day_t = 0.716
 			quest_i = 7
 			pearls = 23
 			lore_found = 7
@@ -2625,13 +2899,13 @@ func pose_shot(mode_name: String) -> void:
 				light_lantern(i)
 			mode = "glider"
 			speed_now = 27.0
-			glider_node.position = Vector3(256, 47, -288)
-			heading = atan2(300.0 - 256.0, -300.0 + 288.0)
+			glider_node.position = Vector3(242, 52, -250)
+			heading = atan2(300.0 - 242.0, -300.0 + 250.0)
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.26
-			cam_pitch = 0.16
-			shot_cam_dist = 30.0 # rev5: island fills frame, less empty sky
+			cam_yaw = heading + 0.44
+			cam_pitch = 0.24 # rev8: look down the terraces, land fills frame
+			shot_cam_dist = 25.0
 	update_objective()
 	update_camera(1.0)
 

@@ -53,9 +53,16 @@ chain of lit lanterns becomes your fast-travel network.
   Thousands of instanced grass tufts, flower drifts, shoreline foam and
   gold sparkle keep every quadrant dressed; lighting a tide-lantern
   bursts gold particles and throws its beam across the whole map.
-- **Atlas-plate HUD** — quest, compass, status, minimap, map and toasts
-  share one lantern/atlas skin (translucent indigo, brass, lantern gold
-  `#ffc857`, serif headers), never debug boxes.
+- **The Karang Lantern in the world** — west of Karang Lighthouse stands
+  the giant porous karst arch-tower from the key art: burning caverns,
+  lit windows, a spiral stair, rope bridges to the lighthouse shore, a
+  lantern-buoy channel and reef stacks on the sail in. Sunyi Temple sits
+  over terraced fields, prayer-flag strings and vermilion approach gates.
+- **Atlas-plate HUD + night chart** — quest, compass, status, minimap,
+  map and toasts share one lantern/atlas skin (translucent indigo, brass,
+  lantern gold `#ffc857`, serif headers), never debug boxes. The atlas
+  itself is a dusk night chart: indigo sea, gold coast, compass rose,
+  glowing lit lanterns — drawn from the same heightfield as the terrain.
 - **Feel** — weighted third-person movement with sprint stamina, jump,
   boat heel and shallows, cart horse that refuses the sea, glider
   banking and thermals, procedural chimes, lantern light at dusk.

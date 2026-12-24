@@ -272,3 +272,23 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dinaikkan lewat cahaya/siluet, bukan mesh), panen pack pasca-R1,
   panel rev7 bergambar menunggu gerbang sesi utama (screenshot
   panel-rev7-1..4 di Drive panel-queue).
+- Panel laptop rev7 BERGAMBAR (25 Des 2026): Gemini web rekalibrasi
+  turun 6,0/10 win 56%, AI Studio naik 7,0/10 win 66% — PERBAIKI DULU,
+  diingat TIDAK (posternya). Pembunuh: jurang catfish key art vs
+  gameplay kosong, atlas daylight, letterbox hitam, detail tipis.
+- 25 Des 2026 rev8 (push sesi utama menjawab vonis rev7): siluet key art
+  dibangun di gameplay — karang lantern raksasa berongga (lengkung +
+  menara ±70m, gua/jendela menyala, tangga spiral, jembatan tali,
+  mahkota lentera, refleksi emas) di barat Karang Lighthouse; kanal
+  pelampung + reef stack + armada nelayan; teras + bendera doa +
+  gerbang vermilion Sunyi Temple. Screenshot 1 diganti gameplay hero
+  1-karang-lantern.jpg (poster tidak lagi membuka dossier). Atlas jadi
+  peta malam indigo (grid 192, pantai emas, mawar kompas, halo
+  lentera, latar indigo). Grade navy/peach (saturasi 1,18), vignette
+  0,20, pelat HUD lebih tembus. Simtest PASS 18/18. Screenshot baru 4
+  1280x720 (137-183K <256KiB) pindai penuh 4/4 nol overflow/tabrak.
+  Ekspor pck 1.087.328 byte, game/ 40.936.757 byte (<48MiB), fileSizes
+  diperbarui. BELUM submit — final T-30 sebelum 27 Des 07.00 WIB.
+  Sisa vonis: geometri low-poly prosedural tetap terbaca, langit belum
+  navy penuh, panen pack pasca-R1, panel rev8 bergambar menunggu
+  gerbang sesi utama (screenshot panel-rev8-1..4 di Drive panel-queue).
