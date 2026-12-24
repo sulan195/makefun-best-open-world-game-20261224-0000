@@ -175,3 +175,25 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   loop (dekati deed → interaksi → reward → progres lentera, before-
   after), (2) uji thumbnail subjek/karakter/aktivitas, (3) konsistensi
   visual distrik+peta (siluet landmark, marker/bearing/tujuan sepakat).
+- Panel laptop rev3 (dikuras sesi utama 24 Des 14.24–14.30 WIB):
+  AI Studio 5,0/10 win 47% est ~#4.100; Gemini web 5,0/10 win ~48%
+  est ~#4.300 — PERBAIKI DULU jauh luar zona. Cacat: HUD enam kotak
+  berat, tepi laut bocor di ketinggian glider, label peta menabrak,
+  tanah polos, geometri primitif, partikel kotak. (Catatan siklus
+  21.28 "panel rev3 pending" SALAH — panel sudah selesai siang itu;
+  submit R1 rev3 21.28 memakai cadangan Luna, submission 01a2a87e.)
+- 24 Des 2026 malam rev4 (push sesi utama, slot R1 sudah aman):
+  HUD 6→5 kotak (pelat brand dicabut, nama ke judul minimap; quest/
+  status 348→292px, kompas 336→272, minimap 180→148, toast
+  508→440, margin 10→7, toast+interact tak pernah bersamaan);
+  laut 5,2x→16x WORLD_R + far 1600→4200 + horizon/fog disamakan
+  (sudut bidang laut hilang); label peta offset per-landmark +
+  outline (Karang/Port bersih), grid atlas 76→112; grain tanah
+  diperkuat; partikel kotak→bola; beam dirampingkan. Simtest PASS
+  18/18. Screenshot baru 1280x720 (132–166K), pindai visual penuh
+  4/4: nol overflow/tabrak. Ekspor pck ulang 95.256 byte,
+  fileSizes diperbarui. BELUM submit — submit final T-30 menit
+  sebelum 27 Des 07.00 WIB. Panel rev4 diantrekan panel-queue.json
+  (openworld-rev4-*), eksekusi lewat gerbang siaga sesi utama.
+  Sisa vonis belum terjawab: geometri primitif/kelas visual,
+  garis horizon glider masih terbaca.

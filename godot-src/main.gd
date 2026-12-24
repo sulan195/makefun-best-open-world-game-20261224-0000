@@ -67,7 +67,7 @@ const QUESTS := [
 	 "target": Vector2(-60, -320), "hint": "On foot · lava lights the path at dusk"},
 	{"title": "Chapter 8 — Glide of the Last Light",
 	 "task": "Take the glider from the summit, soar to Sunyi Temple and light the last tide-lantern.",
-	 "target": Vector2(300, -300), "hint": "Glider · press E at the summit frame, steer with A/D"},
+	 "target": Vector2(300, -300), "hint": "Glider · E at summit, steer A/D"},
 ]
 
 var rng := RandomNumberGenerator.new()
@@ -248,7 +248,8 @@ func biome_color(x: float, z: float, h: float) -> Color:
 		c = c.lerp(Color(0.55, 0.50, 0.47), clampf((h - 26.0) / 18.0, 0.0, 1.0))
 	if h > 44.0:
 		c = c.lerp(Color(0.92, 0.90, 0.88), clampf((h - 44.0) / 10.0, 0.0, 1.0))
-	var n := 0.80 + 0.38 * n1
+	var patch := 0.5 + 0.5 * sin(x * 0.045 + sin(z * 0.06) * 3.0) * cos(z * 0.05 - x * 0.02)
+	var n := 0.72 + 0.34 * n1 + 0.22 * patch # rev4: visible ground grain at screenshot scale
 	return Color(c.r * n, c.g * n, c.b * n)
 
 # ---------------------------------------------------------------- materials
@@ -359,7 +360,7 @@ func build_environment() -> void:
 	sky_mat.sky_top_color = C_INDIGO
 	sky_mat.sky_horizon_color = C_PEACH
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
-	sky_mat.ground_horizon_color = C_PEACH.darkened(0.2)
+	sky_mat.ground_horizon_color = Color(0.42, 0.38, 0.42) # rev4: horizon meets dusk sea, no pink band
 	sky_mat.sky_curve = 0.14
 	sky_mat.sky_energy_multiplier = 1.25
 	sky_mat.sun_angle_max = 18.0
@@ -372,7 +373,7 @@ func build_environment() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.92, 0.66, 0.50)
 	e.fog_density = 0.00065
-	e.fog_sky_affect = 0.35
+	e.fog_sky_affect = 0.65
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.12
 	e.tonemap_white = 1.15
@@ -432,14 +433,16 @@ func make_particles(amount: int, color: Color, size: float, vel: Vector3, extent
 	pm.scale_max = size * 1.6
 	pm.color = color
 	p.process_material = pm
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.14, 0.14)
+	var quad := SphereMesh.new() # rev4: round motes, never square confetti
+	quad.radius = 0.09
+	quad.height = 0.18
+	quad.radial_segments = 8
+	quad.rings = 4
 	var qm := StandardMaterial3D.new()
 	qm.albedo_color = color
 	qm.emission_enabled = true
 	qm.emission = color
 	qm.emission_energy_multiplier = 1.6
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad.material = qm
 	p.draw_pass_1 = quad
@@ -490,7 +493,7 @@ func build_terrain() -> void:
 func build_water() -> void:
 	water = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(WORLD_R * 5.2, WORLD_R * 5.2)
+	plane.size = Vector2(WORLD_R * 16.0, WORLD_R * 16.0) # rev4: edge beyond far plane, no square corner at glider height
 	plane.subdivide_width = 48
 	plane.subdivide_depth = 48
 	var m := StandardMaterial3D.new()
@@ -840,11 +843,11 @@ func tide_lantern(pos2: Vector2, idx: int) -> void:
 	var orb := sphere(g, 3.4, Vector3(0, 16.9, 0), mat("orb_dim", Color(0.55, 0.60, 0.66), 0.3))
 	cyl(g, 0.25, 4.0, 2.8, Vector3(0, 20.9, 0), mat("lantern_roof", C_VERMILION), 14)
 	var beam_mat := StandardMaterial3D.new()
-	beam_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.20)
+	beam_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.13)
 	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	beam_mat.no_depth_test = false
-	var beam := cyl(g, 2.4, 4.6, 150.0, Vector3(0, 92.0, 0), beam_mat, 14)
+	var beam := cyl(g, 1.5, 3.0, 150.0, Vector3(0, 92.0, 0), beam_mat, 14)
 	beam.visible = false
 	var light := OmniLight3D.new()
 	light.light_color = C_GOLD
@@ -1416,7 +1419,7 @@ func build_collectibles() -> void:
 	ob_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.15)
 	ob_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	objective_beam = cyl(self, 2.2, 4.2, 150.0, Vector3(0, 80, 0), ob_mat, 14)
+	objective_beam = cyl(self, 1.1, 2.2, 150.0, Vector3(0, 80, 0), ob_mat, 14)
 
 func build_player() -> void:
 	player = Node3D.new()
@@ -1435,7 +1438,7 @@ func build_player() -> void:
 	player_body.add_child(lamp)
 	camera = Camera3D.new()
 	camera.fov = 58.0
-	camera.far = 1600.0
+	camera.far = 4200.0
 	add_child(camera)
 
 func reset_to_start() -> void:
@@ -1453,7 +1456,7 @@ func panel_style() -> StyleBoxFlat:
 	s.border_color = C_BRASS
 	s.set_border_width_all(2)
 	s.set_corner_radius_all(6)
-	s.set_content_margin_all(10)
+	s.set_content_margin_all(7)
 	s.shadow_color = Color(0, 0, 0, 0.45)
 	s.shadow_size = 6
 	return s
@@ -1492,31 +1495,32 @@ func build_hud() -> void:
 	quest_panel_ref = PanelContainer.new()
 	quest_panel_ref.add_theme_stylebox_override("panel", panel_style())
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(348, 0)
+	quest_panel_ref.custom_minimum_size = Vector2(292, 0)
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 19, C_GOLD)
-	quest_task = hud_label(qv, "", 14)
+	quest_title = hud_label(qv, "", 17, C_GOLD)
+	quest_task = hud_label(qv, "", 13)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(320, 0)
-	chain_label = hud_label(qv, "", 16, Color(1.0, 0.82, 0.42))
-	quest_meta = hud_label(qv, "", 13, Color(0.75, 0.88, 0.88))
+	quest_task.custom_minimum_size = Vector2(262, 0)
+	chain_label = hud_label(qv, "", 14, Color(1.0, 0.82, 0.42))
+	quest_meta = hud_label(qv, "", 12, Color(0.75, 0.88, 0.88))
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_meta.custom_minimum_size = Vector2(320, 0)
+	quest_meta.custom_minimum_size = Vector2(262, 0)
 	# Compass strip, top-centre — clear of the quest card.
 	compass_panel_ref = PanelContainer.new()
 	compass_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	compass_panel_ref.position = Vector2(472, 14)
-	compass_panel_ref.custom_minimum_size = Vector2(336, 0)
+	compass_panel_ref.position = Vector2(504, 12)
+	compass_panel_ref.custom_minimum_size = Vector2(272, 0)
 	hud.add_child(compass_panel_ref)
-	compass_label = hud_label(compass_panel_ref, "N", 16)
+	compass_label = hud_label(compass_panel_ref, "N", 14)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Brand plate, top-right: the game's name + hook on every frame.
 	brand_panel_ref = PanelContainer.new()
 	brand_panel_ref.add_theme_stylebox_override("panel", panel_style())
 	brand_panel_ref.position = Vector2(1012, 14)
+	brand_panel_ref.visible = false # rev4: brand plate cut, HUD boxes 6 -> 5
 	brand_panel_ref.custom_minimum_size = Vector2(254, 0)
 	hud.add_child(brand_panel_ref)
 	var bv := VBoxContainer.new()
@@ -1529,43 +1533,43 @@ func build_hud() -> void:
 	# Status card, bottom-left: district, mode, speed, loop counters.
 	status_panel_ref = PanelContainer.new()
 	status_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	status_panel_ref.position = Vector2(14, 590)
-	status_panel_ref.custom_minimum_size = Vector2(348, 0)
+	status_panel_ref.position = Vector2(14, 606)
+	status_panel_ref.custom_minimum_size = Vector2(292, 0)
 	hud.add_child(status_panel_ref)
-	status_label = hud_label(status_panel_ref, "", 14)
+	status_label = hud_label(status_panel_ref, "", 13)
 	# Minimap, bottom-right, brass frame — smaller than rev2.
 	mm_frame_ref = PanelContainer.new()
 	mm_frame_ref.add_theme_stylebox_override("panel", panel_style())
-	mm_frame_ref.position = Vector2(1066, 486)
+	mm_frame_ref.position = Vector2(1116, 540)
 	hud.add_child(mm_frame_ref)
 	minimap = MapView.new()
 	minimap.game = self
 	minimap.big = false
-	minimap.custom_minimum_size = Vector2(180, 180)
+	minimap.custom_minimum_size = Vector2(148, 148)
 	mm_frame_ref.add_child(minimap)
-	mm_title_ref = hud_label(hud, "THE DROWNED ATLAS — M", 12, C_GOLD)
-	mm_title_ref.position = Vector2(1076, 462)
+	mm_title_ref = hud_label(hud, "TIDEWALKER · ATLAS — M", 12, C_GOLD)
+	mm_title_ref.position = Vector2(1118, 518)
 	# Toast banner on a dark plate (never bare gold text on sky).
 	toast_panel_ref = PanelContainer.new()
 	toast_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	toast_panel_ref.position = Vector2(386, 592)
-	toast_panel_ref.custom_minimum_size = Vector2(508, 0)
+	toast_panel_ref.position = Vector2(420, 610)
+	toast_panel_ref.custom_minimum_size = Vector2(440, 0)
 	toast_panel_ref.visible = false
 	hud.add_child(toast_panel_ref)
-	toast_label = hud_label(toast_panel_ref, "", 22, C_GOLD)
+	toast_label = hud_label(toast_panel_ref, "", 19, C_GOLD)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Interact prompt on its own plate, bottom-centre.
 	interact_panel_ref = PanelContainer.new()
 	interact_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	interact_panel_ref.position = Vector2(470, 652)
-	interact_panel_ref.custom_minimum_size = Vector2(340, 0)
+	interact_panel_ref.position = Vector2(490, 656)
+	interact_panel_ref.custom_minimum_size = Vector2(300, 0)
 	interact_panel_ref.visible = false
 	hud.add_child(interact_panel_ref)
-	interact_label = hud_label(interact_panel_ref, "", 18, Color.WHITE)
+	interact_label = hud_label(interact_panel_ref, "", 16, Color.WHITE)
 	interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help_label = hud_label(hud, "WASD · drag camera · Shift sprint · E interact · M map · F travel", 12, Color(0.88, 0.90, 0.94))
-	help_label.position = Vector2(14, 692)
+	help_label.position = Vector2(14, 694)
 	# Big map overlay. Opening it hides every other HUD plate (rev3:
 	# the modal never cuts quest text or the minimap title again).
 	map_panel = PanelContainer.new()
@@ -1611,7 +1615,7 @@ E talk / board boat, cart, glider / do a district deed · M atlas map · F fast-
 
 func set_map_open(open: bool) -> void:
 	map_panel.visible = open
-	for plate in [quest_panel_ref, compass_panel_ref, status_panel_ref, brand_panel_ref,
+	for plate in [quest_panel_ref, compass_panel_ref, status_panel_ref,
 			mm_frame_ref, mm_title_ref, help_label]:
 		plate.visible = not open
 	if open:
@@ -1624,7 +1628,7 @@ func draw_map(view: Control, big: bool) -> void:
 	var rect := Rect2(Vector2.ZERO, view.size)
 	view.draw_rect(rect, Color(0.05, 0.16, 0.24))
 	var span := WORLD_R * 2.0
-	var step := 76 if big else 30
+	var step := 112 if big else 36 # rev4: smoother atlas coastline, less pixel-block
 	var cell := view.size.x / float(step)
 	for j in step:
 		for i in step:
@@ -1661,7 +1665,15 @@ func draw_map(view: Control, big: bool) -> void:
 		view.draw_circle(mp, 4.5 if big else 3.0, Color.WHITE)
 		view.draw_circle(mp, 2.5 if big else 1.8, C_VERMILION)
 		if big:
-			view.draw_string(ThemeDB.fallback_font, mp + Vector2(11, 4), LANDMARKS[i]["name"],
+			# rev4: per-landmark label offsets, no label sits on a marker/deed.
+			var loffs := {"Karang Lighthouse": Vector2(-132, -10), "Port Lampion": Vector2(-86, 4),
+				"Atlas Hall": Vector2(11, -8), "Windmill Fields": Vector2(11, -10),
+				"Gunung Bara": Vector2(11, -8), "Sunyi Temple": Vector2(-92, -10),
+				"Crystal Cove": Vector2(-96, 18)}
+			var loff2: Vector2 = loffs.get(LANDMARKS[i]["name"], Vector2(11, 4))
+			view.draw_string_outline(ThemeDB.fallback_font, mp + loff2, LANDMARKS[i]["name"],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.04, 0.06, 0.14, 0.95))
+			view.draw_string(ThemeDB.fallback_font, mp + loff2, LANDMARKS[i]["name"],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.97, 0.94, 0.86))
 	for ln in lantern_nodes:
 		var mp2: Vector2 = to_map.call(ln["pos"])
@@ -1677,7 +1689,9 @@ func draw_map(view: Control, big: bool) -> void:
 			ap + Vector2(0, -r), ap + Vector2(r, 0), ap + Vector2(0, r), ap + Vector2(-r, 0), ap + Vector2(0, -r)]),
 			Color(0.05, 0.07, 0.16), 1.5)
 		if big:
-			var loff := Vector2(11, 27) if a["pos"].x < -200.0 else Vector2(11, 14)
+			var loff := Vector2(11, 16) if a["pos"].x < -200.0 else Vector2(11, 22)
+			view.draw_string_outline(ThemeDB.fallback_font, ap + loff, a["name"],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.04, 0.06, 0.14, 0.95))
 			view.draw_string(ThemeDB.fallback_font, ap + loff, a["name"],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, dc)
 	# Shards while chapter 2 runs.
@@ -1770,14 +1784,16 @@ func burst(pos: Vector3, color: Color, amount := 180) -> void:
 	pm.scale_max = 1.15
 	pm.color = color
 	p.process_material = pm
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.42, 0.42)
+	var quad := SphereMesh.new() # rev4: round sparks
+	quad.radius = 0.21
+	quad.height = 0.42
+	quad.radial_segments = 8
+	quad.rings = 4
 	var qm := StandardMaterial3D.new()
 	qm.albedo_color = color
 	qm.emission_enabled = true
 	qm.emission = color
 	qm.emission_energy_multiplier = 2.6
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad.material = qm
 	p.draw_pass_1 = quad
@@ -2254,7 +2270,7 @@ func update_hud() -> void:
 		hour, minute, weather.capitalize(),
 		"▰".repeat(int(stamina * 8.0)) + "▱".repeat(8 - int(stamina * 8.0))]
 	interact_label.text = nearest_interact() if started else ""
-	interact_panel_ref.visible = interact_label.text != "" and not map_panel.visible
+	interact_panel_ref.visible = interact_label.text != "" and not map_panel.visible and not toast_panel_ref.visible # rev4: never two bottom plates at once
 	if quest_i < QUESTS.size():
 		var q: Dictionary = QUESTS[quest_i]
 		var dist := Vector2(player.position.x, player.position.z).distance_to(q["target"])
@@ -2356,13 +2372,13 @@ func pose_shot(mode_name: String) -> void:
 				light_lantern(i)
 			mode = "glider"
 			speed_now = 27.0
-			glider_node.position = Vector3(242, 56, -284)
-			heading = atan2(300.0 - 242.0, -300.0 + 284.0)
+			glider_node.position = Vector3(256, 47, -288)
+			heading = atan2(300.0 - 256.0, -300.0 + 288.0)
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			cam_yaw = heading + 0.26
-			cam_pitch = 0.27
-			shot_cam_dist = 37.0
+			cam_pitch = 0.10
+			shot_cam_dist = 38.0 # rev4: island fills frame, sea horizon clean
 			toast("Chapter 8 — Glide of the Last Light")
 	update_objective()
 	update_camera(1.0)
