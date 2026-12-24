@@ -169,3 +169,9 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   Submit menunggu gerbang panel sesi utama (R1 cutoff 25 Des
   01.00 WIB); push berlanjut sampai deadline 27 Des 07.00 WIB,
   panen middle-of-the-pack sesudah R1.
+- Luna rev3 (gpt-6-luna, cost 0.0, 1.700 token): 7,5/10, win 70–77%,
+  peringkat est. 35–85, SUBMIT untuk R1 (jangan tahan R1 demi polish;
+  push lanjut ke final). Sisa perbaikan: (1) 4 screenshot bercerita
+  loop (dekati deed → interaksi → reward → progres lentera, before-
+  after), (2) uji thumbnail subjek/karakter/aktivitas, (3) konsistensi
+  visual distrik+peta (siluet landmark, marker/bearing/tujuan sepakat).
