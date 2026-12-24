@@ -4,8 +4,9 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/sulan195/makefun-best-open-world-game-20261224-0000/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/sulan195/makefun-best-open-world-game-20261224-0000/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-**TIDEWALKER — The Drowned Atlas · 5 districts · 10 landmarks · 8 quest
-chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones ·
+**TIDEWALKER — The Drowned Atlas · 5 districts · 5 district deeds ·
+10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls ·
+12 lore stones ·
 18 islanders · sheep, deer, cats, gulls & butterflies · day–night & weather**
 
 You are the atlas courier of a sinking archipelago. Walk the stone roads
@@ -32,8 +33,15 @@ chain of lit lanterns becomes your fast-travel network.
   compass with bearing, a minimap and a full atlas map (M) always show
   the way — the map is drawn from the same heightfield as the terrain,
   so it always matches the world.
+- **5 district deeds** — one signature activity per district, each a
+  readable prop cluster with its own E-interact and counter: sort the
+  harbour catch (fish racks), dive the Reef tide pools, thresh the
+  Windmill harvest, gather Pinewood glowcaps, forge an Ember charm.
+  Diamond markers on the atlas, +3 tide pearls each.
 - **Discovery systems** — 40 tide pearls, 12 lore stones with island
   history, landmark discovery toasts, fast-travel along lit lanterns.
+  The HUD always shows the loop: lantern chain pips (●●●○○○○○ 3/8),
+  deeds, pearls, lore, speed and the next objective bearing.
 - **Living world** — 18 named islanders wandering their home ground,
   deer in the pinewood, sheep in the windmill pasture, harbour cats,
   gulls, butterflies over the flower drifts, NPC sailboats, a 6-minute
@@ -57,7 +65,7 @@ forest, volcano, people, animals, weather and sound are generated in
 
 - **WASD / arrows** move, **drag mouse** camera, **Q** turn camera
 - **Shift** sprint / hurry, **Space** jump
-- **E** talk, light a lantern, board boat / cart / glider (E again to leave)
+- **E** talk, light a lantern, do a district deed, board boat / cart / glider (E again to leave)
 - **M** atlas map, **F** fast-travel to a lit lantern, **R** return to dock
 
 ## Run it

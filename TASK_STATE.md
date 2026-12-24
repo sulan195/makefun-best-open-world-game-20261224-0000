@@ -138,3 +138,34 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   amankan R1 sebelum cutoff 25 Des 01.00 WIB lalu push lanjut.
   Perbaikan berikut: hierarki fokus cover di ukuran contact sheet,
   landmark+aktivitas khas per distrik, bukti loop gameplay.
+- Panel laptop rev2 (dikuras sesi utama 24 Des 10.35 WIB): Gemini web
+  4,0/10 win 36–44% est #5.400; AI Studio 4,5/10 win ~46% est
+  #4.200 — PERBAIKI DULU jauh luar zona top-50. Cacat pemblokir:
+  HUD overflow/tabrak 4/4 screenshot, cover mercusuar terpotong +
+  judul tidak muncul + karakter kecil + banner menimpa menara,
+  status kontradiktif (0 km/h, Pearls/Lore 0, cuaca selalu Clear),
+  rumput/bunga tak terlihat, tanah polos, sudut laut 90°, peta kasar.
+- 24 Des 2026 rev3 (koordinator SLOT 1, siklus 12.28 WIB): menjawab
+  panel laptop + Luna rev2. HUD ramping (quest 348px, kompas
+  terpisah, pelat judul TIDEWALKER+hook kanan atas, toast pelat
+  bawah-tengah, modal peta menyembunyikan HUD lain, minimap 180px,
+  help di dalam batas) — pindai visual resolusi penuh 4/4 screenshot
+  koordinator: nol overflow/tabrak. Cover: orb emas raksasa dominan
+  utuh tengah frame + mercusuar + kurir + tide pools + vignette,
+  ambient hangat (tanah tidak lagi lavender). 5 district deeds
+  ber-mekanik (Sort the Catch / Dive the Tide Pools / Thresh the
+  Harvest / Gather Glowcaps / Forge an Ember Charm): prop cluster
+  khas per distrik, E-interact, counter deeds x/5, penanda berlian
+  berlabel di peta, +3 mutiara. Bukti loop HUD: rantai lentera
+  ●●●○○○○○ + deeds + quest/bearing/jarak + koleksi + kecepatan.
+  State demo bervariasi: lentera 3/2/7, mutiara 11/7/23, lore 3/2/7,
+  deeds 2/1/4, kecepatan 12/24/51 km/h, cuaca fog di peta. Tanah:
+  rumput 5.600 lebih besar/kontras, bunga besar, speckle pasir,
+  laut 5,2x (tanpa sudut 90°), wake transparan, grid peta 76.
+  Screenshot 1280x720 semua <256KiB (153–181K). Simtest PASS 18/18
+  (baru: district_activities + district_deed). Ekspor web ulang:
+  game/ 39MiB, pck 95.224 byte di game/vendor/, index.html
+  fileSizes diperbarui. README + panel/brief.md rev3.
+  Submit menunggu gerbang panel sesi utama (R1 cutoff 25 Des
+  01.00 WIB); push berlanjut sampai deadline 27 Des 07.00 WIB,
+  panen middle-of-the-pack sesudah R1.

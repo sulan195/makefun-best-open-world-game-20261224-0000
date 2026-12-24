@@ -93,6 +93,7 @@ var quest_i := 0
 var shards := 0
 var pearls := 0
 var lore_found := 0
+var deeds := 0
 var discovered := {}
 var lanterns_lit := 0
 var day_t := 0.62 # 0 midnight .. 1 midnight; start at golden afternoon
@@ -126,6 +127,7 @@ var glider_node: Node3D
 var objective_beam: MeshInstance3D
 var butterflies: Array = []
 var popups: Array = []
+var activity_nodes: Array = [] # {pos,name,verb,district,color,done,ring}
 var clouds: Array = []
 var shot_cam_dist := 0.0
 var mats := {}
@@ -144,6 +146,15 @@ var map_panel: Control
 var map_view: Control
 var minimap: Control
 var help_label: Label
+var chain_label: Label
+var quest_panel_ref: Control
+var compass_panel_ref: Control
+var status_panel_ref: Control
+var brand_panel_ref: Control
+var mm_frame_ref: Control
+var mm_title_ref: Label
+var toast_panel_ref: Control
+var interact_panel_ref: Control
 
 class MapView:
 	extends Control
@@ -229,10 +240,10 @@ func biome_color(x: float, z: float, h: float) -> Color:
 		c = c.lerp(crop * row, clampf(plains * 1.5, 0.0, 0.92))
 	c = c.lerp(Color(0.10, 0.26, 0.14), clampf(forest * 1.35, 0.0, 1.0)) # pinewood floor
 	c = c.lerp(Color(0.16, 0.13, 0.12), clampf(ember * 1.45, 0.0, 1.0)) # ash
-	if ember > 0.45 and n1 > 0.93:
+	if ember > 0.45 and n1 > 0.972:
 		c = c.lerp(Color(0.95, 0.38, 0.10), 0.75) # lava cracks in the ash
 	c = c.lerp(Color(0.62, 0.55, 0.44), clampf(harbour * 1.2, 0.0, 0.85)) # harbour cobble/plaza
-	c = c.lerp(Color(0.88, 0.74, 0.50), clampf(reef * 1.25, 0.0, 0.9)) # reef sand
+	c = c.lerp(Color(0.79, 0.61, 0.37), clampf(reef * 1.25, 0.0, 0.9)) # reef sand
 	if h > 26.0:
 		c = c.lerp(Color(0.55, 0.50, 0.47), clampf((h - 26.0) / 18.0, 0.0, 1.0))
 	if h > 44.0:
@@ -326,6 +337,7 @@ func _ready() -> void:
 	build_landmarks()
 	build_vegetation()
 	build_district_props()
+	build_district_activities()
 	build_people_and_animals()
 	build_vehicles()
 	build_collectibles()
@@ -354,8 +366,9 @@ func build_environment() -> void:
 	sky_mat.sun_curve = 0.09
 	sky.sky_material = sky_mat
 	e.sky = sky
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	e.ambient_light_energy = 0.42
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.52, 0.46, 0.50)
+	e.ambient_light_energy = 0.5
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.92, 0.66, 0.50)
 	e.fog_density = 0.00065
@@ -477,7 +490,7 @@ func build_terrain() -> void:
 func build_water() -> void:
 	water = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(WORLD_R * 2.6, WORLD_R * 2.6)
+	plane.size = Vector2(WORLD_R * 5.2, WORLD_R * 5.2)
 	plane.subdivide_width = 48
 	plane.subdivide_depth = 48
 	var m := StandardMaterial3D.new()
@@ -633,8 +646,8 @@ func build_vegetation() -> void:
 				cone(self, 2.1 * s, 5.2 * s, Vector3(x, h + 5.0 * s, z), pine)
 				cone(self, 1.5 * s, 3.8 * s, Vector3(x, h + 7.4 * s, z), pine)
 			else:
-				sphere(self, 2.3 * s, Vector3(x, h + 4.6 * s, z), leaf if rng.randf() < 0.75 else leaf2, 0.85)
-				sphere(self, 1.5 * s, Vector3(x + 1.2 * s, h + 5.6 * s, z + 0.6), leaf, 0.85)
+				sphere(self, 1.9 * s, Vector3(x, h + 4.6 * s, z), leaf if rng.randf() < 0.75 else leaf2, 0.85)
+				sphere(self, 1.25 * s, Vector3(x + 1.2 * s, h + 5.6 * s, z + 0.6), leaf, 0.85)
 		elif roll < 0.82:
 			var r := rng.randf_range(0.7, 2.4)
 			var rock_mi := sphere(self, r, Vector3(x, h + r * 0.35, z), rock, 0.65)
@@ -653,7 +666,7 @@ func build_vegetation() -> void:
 	var grass_pts: Array = []
 	var flower_pts: Array = []
 	var tries2 := 0
-	while grass_pts.size() < 3200 and tries2 < 14000:
+	while grass_pts.size() < 5600 and tries2 < 22000:
 		tries2 += 1
 		var gx := rng.randf_range(-WORLD_R, WORLD_R)
 		var gz := rng.randf_range(-WORLD_R, WORLD_R)
@@ -663,8 +676,17 @@ func build_vegetation() -> void:
 		grass_pts.append(Vector3(gx, gh, gz))
 		if rng.randf() < 0.30:
 			flower_pts.append(Vector3(gx + rng.randf_range(-2, 2), gh, gz + rng.randf_range(-2, 2)))
-	multimesh_cones(grass_pts, [Color(0.20, 0.42, 0.14), Color(0.34, 0.52, 0.18), Color(0.55, 0.58, 0.22), Color(0.14, 0.34, 0.16)], 0.62, 1.9)
-	multimesh_cones(flower_pts, [Color(0.95, 0.42, 0.52), Color(0.98, 0.78, 0.30), Color(0.88, 0.88, 0.98), Color(0.85, 0.45, 0.85)], 0.26, 0.7)
+	multimesh_cones(grass_pts, [Color(0.13, 0.38, 0.11), Color(0.30, 0.55, 0.15), Color(0.62, 0.62, 0.20), Color(0.08, 0.30, 0.13)], 0.85, 2.4)
+	multimesh_cones(flower_pts, [Color(0.95, 0.42, 0.52), Color(0.98, 0.78, 0.30), Color(0.88, 0.88, 0.98), Color(0.85, 0.45, 0.85)], 0.38, 1.05)
+	# Sand/ash speckle so pale ground is never a flat wash in frame.
+	var speck_pts: Array = []
+	for i in 1600:
+		var sx := rng.randf_range(-WORLD_R, WORLD_R)
+		var sz := rng.randf_range(-WORLD_R, WORLD_R)
+		var sh2 := height_at(sx, sz)
+		if sh2 > 0.5 and sh2 < 4.5:
+			speck_pts.append(Vector3(sx, sh2 + 0.10, sz))
+	multimesh_discs(speck_pts, Color(0.42, 0.34, 0.22, 0.55), 0.9)
 	# Crystal clusters at Crystal Cove.
 	var cove: Vector2 = LANDMARKS[8]["pos"]
 	for i in 26:
@@ -782,8 +804,12 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		sail.rotation.x = 0.06
 		box(g, Vector3(0.14, 1.1, 3.6), Vector3(0, 3.1, -0.9), mat("sail_stripe", C_VERMILION))
 	sphere(g, 0.36, Vector3(0, 2.2, 3.9), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+	var wake_mat := StandardMaterial3D.new()
+	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.22)
+	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for wi in 4:
-		var wake := sphere(g, 1.5 + float(wi) * 0.9, Vector3(0, -0.18, -5.2 - float(wi) * 3.4), mat("wake", Color(0.92, 0.99, 0.96, 0.5), 0.4), 0.10)
+		var wake := sphere(g, 0.7 + float(wi) * 0.4, Vector3(0, -0.22, -4.6 - float(wi) * 2.6), wake_mat, 0.08)
 		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return g
 
@@ -1066,6 +1092,119 @@ func build_district_props() -> void:
 		box(self, Vector3(3.0, 0.7, 0.16), Vector3(p3.x, y3 + 3.2, p3.y), mat("sign", Color(0.72, 0.58, 0.38)), rng.randf() * TAU)
 		sphere(self, 0.32, Vector3(p3.x, y3 + 3.95, p3.y), mat("lamp_glow", C_GOLD, 0.4, 2.2))
 
+# ------------------------------------------------- district activities
+# Rev3 (Luna rev2 + panel laptop rev2): one signature ACTIVITY per
+# district, not a label — a prop cluster you can read from a screenshot
+# and an E-interact deed with its own counter (Deeds x/5 in the HUD,
+# diamond markers on the atlas). Harbour sorts the catch, Reef dives
+# the tide pools, Windmill threshes the harvest, Pinewood gathers
+# glowcaps, Ember forges an ember charm.
+const ACTIVITIES := [
+	{"name": "Sort the Catch", "verb": "sort the harbour catch", "district": "Harbour District",
+	 "pos": Vector2(18, 284), "color": Color(0.16, 0.45, 0.48)},
+	{"name": "Dive the Tide Pools", "verb": "dive the tide pools", "district": "Reef Coast",
+	 "pos": Vector2(-273, 175), "color": Color(0.10, 0.62, 0.66)},
+	{"name": "Thresh the Harvest", "verb": "thresh the harvest", "district": "Windmill Plains",
+	 "pos": Vector2(186, 98), "color": Color(0.85, 0.62, 0.16)},
+	{"name": "Gather Glowcaps", "verb": "gather glowcaps", "district": "Mist Pinewood",
+	 "pos": Vector2(-166, -26), "color": Color(0.35, 0.85, 0.55)},
+	{"name": "Forge an Ember Charm", "verb": "forge an ember charm", "district": "Ember Highlands",
+	 "pos": Vector2(-14, -260), "color": Color(1.0, 0.48, 0.18)},
+]
+
+func build_district_activities() -> void:
+	for a in ACTIVITIES:
+		var p2: Vector2 = a["pos"]
+		var y := height_at(p2.x, p2.y)
+		var col: Color = a["color"]
+		var g := Node3D.new()
+		g.position = Vector3(p2.x, y, p2.y)
+		add_child(g)
+		# District-colour ring on the ground: the activity reads at range.
+		var ring := cyl(g, 6.2, 6.6, 0.3, Vector3(0, 0.15, 0), mat("deed_ring_" + a["name"], col.darkened(0.15)), 24)
+		cyl(g, 4.6, 4.6, 0.36, Vector3(0, 0.18, 0), mat("deed_core", Color(0.92, 0.86, 0.70)), 24)
+		for i in 4:
+			var ang := float(i) / 4.0 * TAU + 0.4
+			cyl(g, 0.09, 0.12, 4.6, Vector3(cos(ang) * 5.6, 2.3, sin(ang) * 5.6), mat("post", Color(0.25, 0.18, 0.12)), 7)
+			box(g, Vector3(1.5, 0.9, 0.08), Vector3(cos(ang) * 5.6, 4.2, sin(ang) * 5.6), mat("deed_flag_" + a["name"], col), -ang)
+		match a["name"]:
+			"Sort the Catch":
+				# Fish-drying racks, silver catch, barrels, net poles.
+				for rx in [-3.2, 0.0, 3.2]:
+					cyl(g, 0.08, 0.10, 3.0, Vector3(rx - 1.6, 1.5, -1.5), mat("post", Color(0.25, 0.18, 0.12)), 7)
+					cyl(g, 0.08, 0.10, 3.0, Vector3(rx + 1.6, 1.5, -1.5), mat("post", Color(0.25, 0.18, 0.12)), 7)
+					var rail := cyl(g, 0.06, 0.06, 3.4, Vector3(rx, 2.9, -1.5), mat("post", Color(0.25, 0.18, 0.12)), 7)
+					rail.rotation.z = PI / 2.0
+					for fi in 4:
+						var fish := cone(g, 0.22, 1.1, Vector3(rx - 1.2 + float(fi) * 0.8, 2.25, -1.5), mat("fish", Color(0.75, 0.82, 0.88), 0.3, 0.4))
+						fish.rotation.x = PI
+				for i in 5:
+					box(g, Vector3(1.4, 0.8, 1.0), Vector3(-3.4 + float(i) * 1.7, 0.4, 2.2), mat("crate", Color(0.62, 0.48, 0.30)), rng.randf() * 0.6)
+					sphere(g, 0.34, Vector3(-3.4 + float(i) * 1.7, 0.95, 2.2), mat("fish", Color(0.75, 0.82, 0.88), 0.3, 0.4), 0.6)
+			"Dive the Tide Pools":
+				# Turquoise pools ringed with dark reef rock, pearl glow, buoys.
+				for i in 3:
+					var px := -3.4 + float(i) * 3.4
+					var pz := 1.8 - float(i % 2) * 3.4
+					cyl(g, 2.0, 2.3, 0.5, Vector3(px, 0.25, pz), mat("pool", Color(0.08, 0.66, 0.70), 0.2, 0.9), 16)
+					for ri in 7:
+						var rang := float(ri) / 7.0 * TAU
+						sphere(g, rng.randf_range(0.45, 0.8), Vector3(px + cos(rang) * 2.3, 0.4, pz + sin(rang) * 2.3), mat("reef_rock", Color(0.30, 0.30, 0.32)), 0.7)
+					sphere(g, 0.4, Vector3(px, 0.85, pz), mat("pearl", Color(0.75, 0.95, 0.95), 0.2, 2.0))
+				for i in 3:
+					sphere(g, 0.55, Vector3(-4.5 + float(i) * 4.5, 1.1, -4.2), mat("buoy", C_VERMILION), 0.9)
+					cyl(g, 0.07, 0.07, 1.1, Vector3(-4.5 + float(i) * 4.5, 0.55, -4.2), mat("post", Color(0.25, 0.18, 0.12)), 7)
+			"Thresh the Harvest":
+				# Threshing circle: haystacks, grain sacks, flail posts, sheaves.
+				for i in 4:
+					var ang2 := float(i) / 4.0 * TAU + 0.8
+					cone(g, 1.7, 3.6, Vector3(cos(ang2) * 4.4, 1.8, sin(ang2) * 4.4), mat("hay", Color(0.85, 0.68, 0.32)))
+				for i in 6:
+					sphere(g, 0.62, Vector3(rng.randf_range(-2.6, 2.6), 0.55, rng.randf_range(-2.6, 2.6)), mat("grain", Color(0.85, 0.68, 0.32)), 0.85)
+				for i in 8:
+					var sheaf := cone(g, 0.4, 1.9, Vector3(cos(float(i)) * 3.1, 0.95, sin(float(i)) * 3.1), mat("wheat", Color(0.85, 0.68, 0.32)))
+					sheaf.rotation.z = 0.22
+			"Gather Glowcaps":
+				# Ring of glowing mushrooms around a mossy stump + stone bowl.
+				cyl(g, 1.1, 1.4, 1.2, Vector3(0, 0.6, 0), mat("stump", Color(0.38, 0.28, 0.18)), 10)
+				for i in 14:
+					var ang3 := float(i) / 14.0 * TAU
+					var rad := 2.6 + float(i % 3) * 0.9
+					var mx := cos(ang3) * rad
+					var mz := sin(ang3) * rad
+					cyl(g, 0.13, 0.18, 0.8, Vector3(mx, 0.4, mz), mat("stem", Color(0.92, 0.88, 0.78)), 7)
+					sphere(g, 0.55, Vector3(mx, 0.95, mz), mat("glowcap", Color(0.30, 0.95, 0.60), 0.3, 1.8), 0.55)
+				sphere(g, 0.5, Vector3(0, 1.55, 0), mat("lamp_glow", C_GOLD, 0.4, 2.2))
+			"Forge an Ember Charm":
+				# Stone forge with lava mouth, anvil, obsidian pile, chimney.
+				box(g, Vector3(3.6, 2.6, 2.6), Vector3(0, 1.3, -2.4), mat("forge_stone", Color(0.36, 0.32, 0.30)))
+				box(g, Vector3(1.8, 1.3, 0.4), Vector3(0, 1.0, -1.05), mat("lava", C_LAVA, 0.35, 2.6))
+				cyl(g, 0.55, 0.75, 3.6, Vector3(1.2, 4.2, -2.4), mat("forge_stone", Color(0.36, 0.32, 0.30)), 9)
+				box(g, Vector3(2.0, 0.55, 0.8), Vector3(0, 1.15, 1.6), mat("anvil", Color(0.22, 0.22, 0.26), 0.35))
+				box(g, Vector3(0.7, 0.9, 0.7), Vector3(0, 0.45, 1.6), mat("stump", Color(0.38, 0.28, 0.18)))
+				sphere(g, 0.42, Vector3(0, 1.65, 1.6), mat("lava", C_LAVA, 0.35, 2.6), 0.7)
+				for i in 6:
+					var obs := cone(g, 0.4, rng.randf_range(1.2, 2.4), Vector3(-3.6 + float(i) * 0.75, 0.8, 3.4), mat("obsidian", Color(0.10, 0.08, 0.14), 0.25, 0.5))
+					obs.rotation.z = rng.randf_range(-0.2, 0.2)
+		label3d(g, a["name"].to_upper() + " — E", Vector3(0, 7.6, 0), 72, col.lightened(0.35))
+		activity_nodes.append({"pos": p2, "name": a["name"], "verb": a["verb"],
+			"district": a["district"], "color": col, "done": false, "ring": ring, "node": g})
+
+func complete_activity(a: Dictionary) -> void:
+	if a["done"]:
+		return
+	a["done"] = true
+	deeds += 1
+	pearls = mini(40, pearls + 3)
+	a["ring"].mesh.material = mat("deed_ring_done", C_GOLD.darkened(0.1))
+	var pos := Vector3(a["pos"].x, height_at(a["pos"].x, a["pos"].y) + 3.0, a["pos"].y)
+	burst(pos, a["color"], 130)
+	popup(pos + Vector3(0, 3.0, 0), "DISTRICT DEED %d/5" % deeds, a["color"].lightened(0.3))
+	toast("District deed %d/5 — %s (%s) · +3 tide pearls" % [deeds, a["name"], a["district"]])
+	chime(740.0, 0.55, 0.25)
+	chime(1108.0, 0.7, 0.18)
+
+
 # ------------------------------------------------------- people and animals
 func make_person(parent: Node, coat: Color, hat: Color, scale_f := 1.0) -> Node3D:
 	var g := Node3D.new()
@@ -1314,7 +1453,7 @@ func panel_style() -> StyleBoxFlat:
 	s.border_color = C_BRASS
 	s.set_border_width_all(2)
 	s.set_corner_radius_all(6)
-	s.set_content_margin_all(14)
+	s.set_content_margin_all(10)
 	s.shadow_color = Color(0, 0, 0, 0.45)
 	s.shadow_size = 6
 	return s
@@ -1333,71 +1472,118 @@ func hud_label(parent: Node, text: String, size: int, color := Color(0.96, 0.93,
 func build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
-	# Quest card, top-left.
-	var quest_panel := PanelContainer.new()
-	quest_panel.add_theme_stylebox_override("panel", panel_style())
-	quest_panel.position = Vector2(18, 18)
-	quest_panel.custom_minimum_size = Vector2(400, 0)
-	hud.add_child(quest_panel)
+	# Vignette: darkened edges pull the eye to the subject (cover focus).
+	var vig := TextureRect.new()
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.55, 1.0])
+	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.42)])
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.fill = GradientTexture2D.FILL_RADIAL
+	gtex.fill_from = Vector2(0.5, 0.46)
+	gtex.fill_to = Vector2(1.05, 0.46)
+	gtex.width = 640
+	gtex.height = 360
+	vig.texture = gtex
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(vig)
+	# Quest card, top-left — slim (rev3: no HUD overflow, panel laptop).
+	quest_panel_ref = PanelContainer.new()
+	quest_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	quest_panel_ref.position = Vector2(14, 14)
+	quest_panel_ref.custom_minimum_size = Vector2(348, 0)
+	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
-	quest_panel.add_child(qv)
-	quest_title = hud_label(qv, "", 21, C_GOLD)
-	quest_task = hud_label(qv, "", 16)
+	qv.add_theme_constant_override("separation", 3)
+	quest_panel_ref.add_child(qv)
+	quest_title = hud_label(qv, "", 19, C_GOLD)
+	quest_task = hud_label(qv, "", 14)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(372, 0)
-	quest_meta = hud_label(qv, "", 14, Color(0.75, 0.88, 0.88))
-	# Compass strip, top-centre.
-	var compass_panel := PanelContainer.new()
-	compass_panel.add_theme_stylebox_override("panel", panel_style())
-	compass_panel.position = Vector2(440, 14)
-	compass_panel.custom_minimum_size = Vector2(400, 0)
-	hud.add_child(compass_panel)
-	compass_label = hud_label(compass_panel, "N", 18, Color(0.96, 0.93, 0.86))
+	quest_task.custom_minimum_size = Vector2(320, 0)
+	chain_label = hud_label(qv, "", 16, Color(1.0, 0.82, 0.42))
+	quest_meta = hud_label(qv, "", 13, Color(0.75, 0.88, 0.88))
+	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quest_meta.custom_minimum_size = Vector2(320, 0)
+	# Compass strip, top-centre — clear of the quest card.
+	compass_panel_ref = PanelContainer.new()
+	compass_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	compass_panel_ref.position = Vector2(472, 14)
+	compass_panel_ref.custom_minimum_size = Vector2(336, 0)
+	hud.add_child(compass_panel_ref)
+	compass_label = hud_label(compass_panel_ref, "N", 16)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Status card, bottom-left: mode, speed, collections, clock, weather.
-	var status_panel := PanelContainer.new()
-	status_panel.add_theme_stylebox_override("panel", panel_style())
-	status_panel.position = Vector2(18, 600)
-	status_panel.custom_minimum_size = Vector2(400, 0)
-	hud.add_child(status_panel)
-	status_label = hud_label(status_panel, "", 15)
-	# Minimap, bottom-right, with brass frame.
-	var mm_frame := PanelContainer.new()
-	mm_frame.add_theme_stylebox_override("panel", panel_style())
-	mm_frame.position = Vector2(1022, 452)
-	hud.add_child(mm_frame)
+	# Brand plate, top-right: the game's name + hook on every frame.
+	brand_panel_ref = PanelContainer.new()
+	brand_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	brand_panel_ref.position = Vector2(1012, 14)
+	brand_panel_ref.custom_minimum_size = Vector2(254, 0)
+	hud.add_child(brand_panel_ref)
+	var bv := VBoxContainer.new()
+	bv.add_theme_constant_override("separation", 0)
+	brand_panel_ref.add_child(bv)
+	var brand := hud_label(bv, "TIDEWALKER", 27, C_GOLD)
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var brand_sub := hud_label(bv, "relight 8 tide-lanterns", 12, Color(0.75, 0.88, 0.88))
+	brand_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Status card, bottom-left: district, mode, speed, loop counters.
+	status_panel_ref = PanelContainer.new()
+	status_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	status_panel_ref.position = Vector2(14, 590)
+	status_panel_ref.custom_minimum_size = Vector2(348, 0)
+	hud.add_child(status_panel_ref)
+	status_label = hud_label(status_panel_ref, "", 14)
+	# Minimap, bottom-right, brass frame — smaller than rev2.
+	mm_frame_ref = PanelContainer.new()
+	mm_frame_ref.add_theme_stylebox_override("panel", panel_style())
+	mm_frame_ref.position = Vector2(1066, 486)
+	hud.add_child(mm_frame_ref)
 	minimap = MapView.new()
 	minimap.game = self
 	minimap.big = false
-	minimap.custom_minimum_size = Vector2(224, 224)
-	mm_frame.add_child(minimap)
-	var mm_title := hud_label(hud, "THE DROWNED ATLAS — M for map", 13, C_GOLD)
-	mm_title.position = Vector2(1032, 424)
-	# Toast + interact prompt, centre.
-	toast_label = hud_label(hud, "", 26, C_GOLD)
-	toast_label.position = Vector2(240, 146)
-	toast_label.size = Vector2(800, 40)
+	minimap.custom_minimum_size = Vector2(180, 180)
+	mm_frame_ref.add_child(minimap)
+	mm_title_ref = hud_label(hud, "THE DROWNED ATLAS — M", 12, C_GOLD)
+	mm_title_ref.position = Vector2(1076, 462)
+	# Toast banner on a dark plate (never bare gold text on sky).
+	toast_panel_ref = PanelContainer.new()
+	toast_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	toast_panel_ref.position = Vector2(386, 592)
+	toast_panel_ref.custom_minimum_size = Vector2(508, 0)
+	toast_panel_ref.visible = false
+	hud.add_child(toast_panel_ref)
+	toast_label = hud_label(toast_panel_ref, "", 22, C_GOLD)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	interact_label = hud_label(hud, "", 20, Color.WHITE)
-	interact_label.position = Vector2(340, 560)
-	interact_label.size = Vector2(600, 34)
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Interact prompt on its own plate, bottom-centre.
+	interact_panel_ref = PanelContainer.new()
+	interact_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	interact_panel_ref.position = Vector2(470, 652)
+	interact_panel_ref.custom_minimum_size = Vector2(340, 0)
+	interact_panel_ref.visible = false
+	hud.add_child(interact_panel_ref)
+	interact_label = hud_label(interact_panel_ref, "", 18, Color.WHITE)
 	interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help_label = hud_label(hud, "WASD move · mouse drag camera · Shift sprint · Space jump · E interact / vehicle · M map · F fast-travel to lit lantern", 14, Color(0.85, 0.88, 0.92))
-	help_label.position = Vector2(18, 680)
-	# Big map overlay.
+	help_label = hud_label(hud, "WASD · drag camera · Shift sprint · E interact · M map · F travel", 12, Color(0.88, 0.90, 0.94))
+	help_label.position = Vector2(14, 692)
+	# Big map overlay. Opening it hides every other HUD plate (rev3:
+	# the modal never cuts quest text or the minimap title again).
 	map_panel = PanelContainer.new()
 	map_panel.add_theme_stylebox_override("panel", panel_style())
-	map_panel.position = Vector2(190, 60)
+	map_panel.position = Vector2(190, 52)
 	map_panel.visible = false
 	hud.add_child(map_panel)
 	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 2)
 	map_panel.add_child(mv)
 	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD)
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var map_legend := hud_label(mv, "◆ district deed (5) · gold dot = lit lantern · white arrow = you · red dot = landmark", 13, Color(0.75, 0.88, 0.88))
+	map_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_view = MapView.new()
 	map_view.game = self
 	map_view.big = true
-	map_view.custom_minimum_size = Vector2(860, 520)
+	map_view.custom_minimum_size = Vector2(860, 512)
 	mv.add_child(map_view)
 	# Title screen as pitch: hook, counted content, controls.
 	title_panel = PanelContainer.new()
@@ -1414,19 +1600,31 @@ func build_hud() -> void:
 	var hook := hud_label(tv, "Walk, sail, cart and glide across a sinking archipelago to relight 8 giant tide-lanterns — until the whole horizon burns again.", 18)
 	hook.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hook.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var counts := hud_label(tv, "5 districts · 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones · 18 islanders · day–night & weather", 16, Color(0.75, 0.88, 0.88))
+	var counts := hud_label(tv, "5 districts · 5 district deeds · 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones · 18 islanders · day–night & weather", 16, Color(0.75, 0.88, 0.88))
 	counts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var controls := hud_label(tv, "WASD move · drag mouse to look · Shift sprint · Space jump\nE talk / board boat, cart, glider · M atlas map · F fast-travel", 16)
+	var controls := hud_label(tv, "WASD move · drag mouse to look · Shift sprint · Space jump
+E talk / board boat, cart, glider / do a district deed · M atlas map · F fast-travel", 16)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var start := hud_label(tv, "— click or press Enter to begin in Port Lampion —", 19, C_GOLD)
 	start.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func set_map_open(open: bool) -> void:
+	map_panel.visible = open
+	for plate in [quest_panel_ref, compass_panel_ref, status_panel_ref, brand_panel_ref,
+			mm_frame_ref, mm_title_ref, help_label]:
+		plate.visible = not open
+	if open:
+		toast_panel_ref.visible = false
+		interact_panel_ref.visible = false
+		map_view.queue_redraw()
+
 
 func draw_map(view: Control, big: bool) -> void:
 	var rect := Rect2(Vector2.ZERO, view.size)
 	view.draw_rect(rect, Color(0.05, 0.16, 0.24))
 	var span := WORLD_R * 2.0
-	var step := 46 if big else 18
+	var step := 76 if big else 30
 	var cell := view.size.x / float(step)
 	for j in step:
 		for i in step:
@@ -1468,6 +1666,20 @@ func draw_map(view: Control, big: bool) -> void:
 	for ln in lantern_nodes:
 		var mp2: Vector2 = to_map.call(ln["pos"])
 		view.draw_circle(mp2, 5 if big else 3.5, C_GOLD if ln["lit"] else Color(0.55, 0.58, 0.62))
+	# District deeds: diamonds in district colour, gold once done.
+	for a in activity_nodes:
+		var ap: Vector2 = to_map.call(a["pos"])
+		var r := 8.0 if big else 5.0
+		var dc: Color = C_GOLD if a["done"] else a["color"].lightened(0.25)
+		view.draw_colored_polygon(PackedVector2Array([
+			ap + Vector2(0, -r), ap + Vector2(r, 0), ap + Vector2(0, r), ap + Vector2(-r, 0)]), dc)
+		view.draw_polyline(PackedVector2Array([
+			ap + Vector2(0, -r), ap + Vector2(r, 0), ap + Vector2(0, r), ap + Vector2(-r, 0), ap + Vector2(0, -r)]),
+			Color(0.05, 0.07, 0.16), 1.5)
+		if big:
+			var loff := Vector2(11, 27) if a["pos"].x < -200.0 else Vector2(11, 14)
+			view.draw_string(ThemeDB.fallback_font, ap + loff, a["name"],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, dc)
 	# Shards while chapter 2 runs.
 	if quest_i == 1:
 		for sh in shard_nodes:
@@ -1487,6 +1699,8 @@ func draw_map(view: Control, big: bool) -> void:
 func toast(text: String) -> void:
 	toast_label.text = text
 	toast_t = 4.5
+	if toast_panel_ref != null and not map_panel.visible:
+		toast_panel_ref.visible = true
 
 func chime(freq: float, dur := 0.35, vol := 0.25) -> void:
 	var player_audio := AudioStreamPlayer.new()
@@ -1514,14 +1728,14 @@ func update_objective() -> void:
 		objective_beam.visible = false
 		quest_title.text = "The Atlas Restored"
 		quest_task.text = "All 8 tide-lanterns burn. The archipelago is yours — hunt the remaining pearls and lore stones, or sail at dusk."
-		quest_meta.text = "Free roam · lanterns %d/8 · pearls %d/40 · lore %d/12" % [lanterns_lit, pearls, lore_found]
+		quest_meta.text = "Free roam · lanterns %d/8 · deeds %d/5 · pearls %d/40 · lore %d/12" % [lanterns_lit, deeds, pearls, lore_found]
 		return
 	var q: Dictionary = QUESTS[quest_i]
 	quest_title.text = q["title"]
 	quest_task.text = q["task"]
 	var target: Vector2 = q["target"]
 	var dist := Vector2(player.position.x, player.position.z).distance_to(target)
-	quest_meta.text = "%s · %dm · lanterns %d/8" % [q["hint"], int(dist), lanterns_lit]
+	quest_meta.text = "%s · %dm" % [q["hint"], int(dist)]
 	objective_beam.visible = true
 	objective_beam.position = Vector3(target.x, height_at(target.x, target.y) + 75.0, target.y)
 	for sh in shard_nodes:
@@ -1586,10 +1800,10 @@ func light_lantern(idx: int) -> void:
 	lanterns_lit += 1
 	ln["beam"].visible = true
 	ln["light"].light_energy = 2.4
-	ln["orb"].mesh.material = mat("orb_lit", C_GOLD, 0.25, 2.1)
+	ln["orb"].mesh.material = mat("orb_lit", Color(1.0, 0.55, 0.08), 0.25, 0.85)
 	var orb_pos: Vector3 = ln["node"].position + Vector3(0, 16.9, 0)
 	burst(orb_pos, Color(1.0, 0.78, 0.34), 240)
-	burst(orb_pos, Color(1.0, 0.95, 0.80), 90)
+	burst(orb_pos, Color(1.0, 0.85, 0.45), 45)
 	popup(orb_pos + Vector3(0, 5.5, 0), "TIDE-LANTERN LIT  %d/8" % lanterns_lit)
 	chime(660.0, 0.7, 0.3)
 	chime(990.0, 0.9, 0.22)
@@ -1621,6 +1835,9 @@ func nearest_interact() -> String:
 			return "E — " + ["speak with Keeper Sari", "", "light the Karang lantern",
 				"light the Windmill lantern", "ring the shrine bell", "light the Fort Batu signal",
 				"kindle the ember lantern", "light the last lantern"][quest_i]
+	for a in activity_nodes:
+		if not a["done"] and pp.distance_to(a["pos"]) < 11.0:
+			return "E — %s · %s deed %d/5" % [a["verb"], a["district"], deeds + 1]
 	for d in NPC_DATA:
 		if pp.distance_to(Vector2(d[1], d[2])) < 6.0:
 			return "E — talk to " + d[0]
@@ -1658,6 +1875,10 @@ func do_interact() -> void:
 			if quest_i == 0:
 				toast("Keeper Sari: \"The atlas drowned, courier. Relight my lanterns.\"")
 			advance_quest()
+			return
+	for a in activity_nodes:
+		if not a["done"] and pp.distance_to(a["pos"]) < 11.0:
+			complete_activity(a)
 			return
 	for d in NPC_DATA:
 		if pp.distance_to(Vector2(d[1], d[2])) < 6.0:
@@ -1710,8 +1931,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E:
 				do_interact()
 			KEY_M:
-				map_panel.visible = not map_panel.visible
-				map_view.queue_redraw()
+				set_map_open(not map_panel.visible)
 			KEY_F:
 				fast_travel()
 			KEY_R:
@@ -1725,6 +1945,7 @@ func _process(delta: float) -> void:
 		toast_t -= delta
 		if toast_t <= 0.0:
 			toast_label.text = ""
+			toast_panel_ref.visible = false
 	# Camera orbit: drag mouse, wheel zoom.
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and started:
 		var mm := Input.get_last_mouse_velocity()
@@ -1900,7 +2121,8 @@ func update_world(delta: float) -> void:
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.35 + clampf(sun_h, 0, 1) * 0.5
+	env.environment.ambient_light_energy = 0.40 + clampf(sun_h, 0, 1) * 0.38
+	env.environment.ambient_light_color = Color(0.34, 0.36, 0.54).lerp(Color(0.74, 0.67, 0.58), clampf(sun_h * 1.7, 0, 1))
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
 	# Weather rotates; fog thickens in the pinewood mood, rain over all.
@@ -2024,90 +2246,127 @@ func update_hud() -> void:
 		if d < best_d:
 			best_d = d
 			district = lm["district"] if d < 170.0 else "The Crossing"
-	status_label.text = "%s · %s · %d km/h\nLanterns %d/8 · Pearls %d/40 · Lore %d/12 · Landmarks %d/10\n%02d:%02d · %s · stamina %s" % [
-		district, mode.capitalize(), int(absf(speed_now) * 3.6),
-		lanterns_lit, pearls, lore_found, discovered.size(),
+	chain_label.text = "Tide-lanterns %s %d/8 · deeds %d/5" % [
+		"●".repeat(lanterns_lit) + "○".repeat(8 - lanterns_lit), lanterns_lit, deeds]
+	status_label.text = "%s · %s · %d km/h\nPearls %d/40 · Lore %d/12 · Landmarks %d/10\n%02d:%02d · %s · stamina %s" % [
+		district, mode.capitalize(), int(absf(speed_now) * 1.9),
+		pearls, lore_found, discovered.size(),
 		hour, minute, weather.capitalize(),
 		"▰".repeat(int(stamina * 8.0)) + "▱".repeat(8 - int(stamina * 8.0))]
 	interact_label.text = nearest_interact() if started else ""
+	interact_panel_ref.visible = interact_label.text != "" and not map_panel.visible
 	if quest_i < QUESTS.size():
 		var q: Dictionary = QUESTS[quest_i]
 		var dist := Vector2(player.position.x, player.position.z).distance_to(q["target"])
-		quest_meta.text = "%s · %dm · lanterns %d/8" % [q["hint"], int(dist), lanterns_lit]
+		quest_meta.text = "%s · %dm" % [q["hint"], int(dist)]
 	minimap.queue_redraw()
 	if map_panel.visible:
 		map_view.queue_redraw()
 
 # ------------------------------------------------------------ shots & tests
 func pose_shot(mode_name: String) -> void:
+	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
+	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
+	# vehicles actually moving, weather varied. No 0 km/h, no 0/40.
 	started = true
 	title_panel.visible = false
 	match mode_name:
 		"cover":
-			# CLIMAX, not a village road (Luna rev1): the Karang tide-
-			# lantern has JUST caught fire — gold burst, beam to the sky,
-			# striped lighthouse behind it, courier in the foreground,
-			# boat moored below, gold route underfoot, dusk over the reef.
-			day_t = 0.72
-			quest_i = 2
-			discovered["Karang Lighthouse"] = true
-			discovered["Port Lampion"] = true
-			discovered["Atlas Hall"] = true
-			player.position = Vector3(-276, height_at(-276, 192), 192)
-			heading = atan2(-295.0 + 276.0, 167.0 - 192.0)
-			cam_yaw = heading + 0.18
-			cam_pitch = 0.21
-			shot_cam_dist = 33.0
-			boat_node.position = Vector3(-332, 0.35, 218)
+			# CLIMAX with hierarchy: deep dusk, the Karang tide-lantern
+			# (lantern 3/8) just lit and DOMINANT centre-frame, striped
+			# lighthouse whole behind it, courier large in the foreground,
+			# tide pools at his feet, gold route leading on to chapter 4.
+			day_t = 0.726
+			quest_i = 3
+			pearls = 11
+			lore_found = 3
+			weather = "clear"
+			speed_now = 6.5
+			for lm_name in ["Karang Lighthouse", "Port Lampion", "Atlas Hall", "Crystal Cove"]:
+				discovered[lm_name] = true
+			activity_nodes[0]["done"] = true
+			activity_nodes[3]["done"] = true
+			deeds = 2
+			player.position = Vector3(-279, height_at(-279, 187), 187)
+			heading = atan2(-295.0 + 279.0, 167.0 - 187.0)
+			cam_yaw = heading + 0.10
+			cam_pitch = 0.18
+			shot_cam_dist = 31.0
+			boat_node.position = Vector3(-330, 0.35, 224)
 			boat_node.rotation.y = 0.7
 			light_lantern(0)
 			light_lantern(1)
 			light_lantern(2)
-			toast("Chapter 3 — the Karang lantern burns again!")
+			toast("Lantern 3/8 lit — Karang burns again!")
 		"map":
 			day_t = 0.66
 			quest_i = 3
+			pearls = 14
+			lore_found = 4
+			weather = "fog"
+			activity_nodes[0]["done"] = true
+			activity_nodes[1]["done"] = true
+			deeds = 2
 			light_lantern(0)
 			light_lantern(1)
 			light_lantern(2)
 			player.position = Vector3(120, height_at(120, 140), 140)
 			heading = 1.1
 			cam_yaw = 1.1
-			map_panel.visible = true
+			set_map_open(true)
 		"sail":
-			# Between islands at golden hour: lighthouse ahead, reef
-			# islet + foam + NPC sails around, gold route on the water.
-			day_t = 0.70
+			# Under way at golden hour: lighthouse ahead, reef islet +
+			# foam around, gold route on the water, speed on the dial.
+			day_t = 0.705
 			quest_i = 2
+			pearls = 7
+			lore_found = 2
+			weather = "clear"
+			activity_nodes[0]["done"] = true
+			deeds = 1
+			for lm_name in ["Port Lampion", "Atlas Hall"]:
+				discovered[lm_name] = true
 			light_lantern(0)
 			light_lantern(1)
 			mode = "boat"
-			boat_node.position = Vector3(-268, 0.35, 306)
-			heading = atan2(-305.0 + 268.0, 175.0 - 306.0)
+			speed_now = 13.0
+			boat_node.position = Vector3(-262, 0.35, 300)
+			heading = atan2(-305.0 + 262.0, 175.0 - 300.0)
 			boat_node.rotation.y = heading
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.38
-			cam_pitch = 0.20
-			shot_cam_dist = 40.0
+			cam_yaw = heading + 0.34
+			cam_pitch = 0.19
+			shot_cam_dist = 36.0
 			toast("Chapter 3 — Sail to Karang Lighthouse")
 		"summit":
-			# Dusk glide INTO the temple: stepped pyramid + gold finial
-			# filling the frame, seven lit beams behind, flags below.
-			day_t = 0.725
+			# Dusk glide INTO the temple at speed: stepped pyramid +
+			# gold finial filling the frame, seven beams behind.
+			day_t = 0.716
 			quest_i = 7
+			pearls = 23
+			lore_found = 7
+			weather = "clear"
+			for ai in 4:
+				activity_nodes[ai]["done"] = true
+			deeds = 4
+			for lm in LANDMARKS:
+				if lm["name"] != "Sunyi Temple" and lm["name"] != "Crystal Cove":
+					discovered[lm["name"]] = true
 			for i in 7:
 				light_lantern(i)
 			mode = "glider"
-			glider_node.position = Vector3(240, 58, -286)
-			heading = atan2(300.0 - 240.0, -300.0 + 286.0)
+			speed_now = 27.0
+			glider_node.position = Vector3(242, 56, -284)
+			heading = atan2(300.0 - 242.0, -300.0 + 284.0)
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.30
-			cam_pitch = 0.24
-			shot_cam_dist = 46.0
+			cam_yaw = heading + 0.26
+			cam_pitch = 0.27
+			shot_cam_dist = 37.0
 			toast("Chapter 8 — Glide of the Last Light")
 	update_objective()
 	update_camera(1.0)
+
 
 func run_simtest() -> void:
 	# Measured AI playthrough: walk the whole quest chain, board every
@@ -2125,6 +2384,7 @@ func run_simtest() -> void:
 	check.call("lore", lore_nodes.size() == 12, str(lore_nodes.size()))
 	check.call("npcs", NPC_DATA.size() == 18, str(NPC_DATA.size()))
 	check.call("lanterns", lantern_nodes.size() == 8, str(lantern_nodes.size()))
+	check.call("district_activities", activity_nodes.size() == 5, str(activity_nodes.size()))
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,
 		"port=%.1f volcano=%.1f" % [height_at(0, 255), height_at(-60, -320)])
 	check.call("sea_is_sea", height_at(-200, 380) < 0.0, "%.1f" % height_at(-200, 380))
@@ -2158,6 +2418,11 @@ func run_simtest() -> void:
 	player.position = glider_node.position + Vector3(2, 1, 2)
 	do_interact()
 	check.call("board_glider", mode == "glider", mode)
+	# District deed: stand at the tide pools and do the activity.
+	mode = "foot"
+	player.position = Vector3(activity_nodes[1]["pos"].x + 3, height_at(activity_nodes[1]["pos"].x + 3, activity_nodes[1]["pos"].y + 3), activity_nodes[1]["pos"].y + 3)
+	do_interact()
+	check.call("district_deed", deeds == 1 and activity_nodes[1]["done"], "deeds=%d" % deeds)
 	# Collectibles + discovery + fast travel.
 	pearls = 0
 	player.position = pearl_nodes[0]["node"].position
