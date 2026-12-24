@@ -157,6 +157,7 @@ var status_panel_ref: Control
 var brand_panel_ref: Control
 var mm_frame_ref: Control
 var mm_title_ref: Label
+var _map_grid_cache := {} # rev9: blurred chart cells, sampled once
 var toast_panel_ref: Control
 var interact_panel_ref: Control
 var help_panel_ref: Control
@@ -179,7 +180,7 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
-	var plate_alpha := 0.66 # rev8: lighter plates, world stays visible
+	var plate_alpha := 0.58 # rev9: lighter still, world stays visible
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
@@ -200,8 +201,8 @@ class AtlasPlate:
 		_bg.set_corner_radius_all(16 if pill else 10)
 		_bg.corner_detail = 6
 		_bg.anti_aliasing = true
-		_bg.shadow_color = Color(0.02, 0.03, 0.09, 0.45)
-		_bg.shadow_size = 7
+		_bg.shadow_color = Color(0.02, 0.03, 0.09, 0.28)
+		_bg.shadow_size = 4
 		_bg.shadow_offset = Vector2(0, 3)
 		_inner = StyleBoxFlat.new()
 		_inner.bg_color = Color(0, 0, 0, 0)
@@ -1877,8 +1878,8 @@ func build_hud() -> void:
 	# Vignette: darkened edges pull the eye to the subject (cover focus).
 	var vig := TextureRect.new()
 	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.55, 1.0])
-	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.20)]) # rev8: no letterbox bars
+	grad.offsets = PackedFloat32Array([0.74, 1.0])
+	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.08)]) # rev9: vignette edges only, letterbox gone
 	var gtex := GradientTexture2D.new()
 	gtex.gradient = grad
 	gtex.fill = GradientTexture2D.FILL_RADIAL
@@ -1899,7 +1900,7 @@ func build_hud() -> void:
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 18, C_GOLD, true)
+	quest_title = hud_label(qv, "", 17, C_GOLD, true)
 	gold_rule(qv)
 	quest_task = hud_label(qv, "", 14)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1911,8 +1912,8 @@ func build_hud() -> void:
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
-	compass_panel_ref.position = Vector2(524, 12)
-	compass_panel_ref.custom_minimum_size = Vector2(232, 0)
+	compass_panel_ref.position = Vector2(535, 12) # rev9: centred, clear of quest plate
+	compass_panel_ref.custom_minimum_size = Vector2(210, 0)
 	hud.add_child(compass_panel_ref)
 	compass_label = hud_label(compass_panel_ref, "N", 14, C_CREAM, true)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1952,7 +1953,7 @@ func build_hud() -> void:
 	# Toast banner: serif lantern-gold on an atlas plate.
 	toast_panel_ref = AtlasPlate.new()
 	toast_panel_ref.pill = true
-	toast_panel_ref.position = Vector2(420, 606)
+	toast_panel_ref.position = Vector2(420, 600)
 	toast_panel_ref.custom_minimum_size = Vector2(440, 0)
 	toast_panel_ref.visible = false
 	hud.add_child(toast_panel_ref)
@@ -1962,7 +1963,7 @@ func build_hud() -> void:
 	# Interact prompt on its own pill, bottom-centre.
 	interact_panel_ref = AtlasPlate.new()
 	interact_panel_ref.pill = true
-	interact_panel_ref.position = Vector2(505, 648)
+	interact_panel_ref.position = Vector2(505, 656)
 	interact_panel_ref.plate_alpha = 0.58
 	interact_panel_ref.custom_minimum_size = Vector2(270, 0)
 	interact_panel_ref.visible = false
@@ -1973,8 +1974,8 @@ func build_hud() -> void:
 	help_panel_ref = AtlasPlate.new()
 	help_panel_ref.pill = true
 	help_panel_ref.diamond = false
-	help_panel_ref.position = Vector2(330, 688)
-	help_panel_ref.plate_alpha = 0.42
+	help_panel_ref.position = Vector2(330, 684) # rev9: fully inside the frame
+	help_panel_ref.plate_alpha = 0.34
 	hud.add_child(help_panel_ref)
 	help_label = hud_label(help_panel_ref,
 		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 10,
@@ -1983,7 +1984,7 @@ func build_hud() -> void:
 	# the modal never cuts quest text or the minimap title again).
 	# rev8: indigo dusk backdrop so no daylight terrain frames the atlas.
 	map_backdrop = ColorRect.new()
-	map_backdrop.color = Color(0.03, 0.05, 0.14, 0.88)
+	map_backdrop.color = Color(0.03, 0.05, 0.14, 0.80) # rev9: no dark letterbox frame
 	map_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_backdrop.visible = false
@@ -2106,23 +2107,53 @@ func draw_map(view: Control, big: bool) -> void:
 	var step := 192 if big else 56
 	var cell := view.size.x / float(step)
 	var cell_y := view.size.y / float(step)
-	for j in step:
-		for i in step:
-			var wx := -WORLD_R + span * (float(i) + 0.5) / float(step)
-			var wz := -WORLD_R + span * (float(j) + 0.5) / float(step)
-			var h := height_at(wx, wz)
-			var c: Color
-			if h < -6.0:
-				c = Color(0.025, 0.07, 0.18)
-			elif h < 0.4:
-				c = Color(0.05, 0.16, 0.30).lerp(Color(0.10, 0.30, 0.36), clampf((h + 6.0) / 6.4, 0.0, 1.0))
-			elif h < 1.8:
-				c = Color(0.72, 0.54, 0.34) # gold coast line
-			else:
-				var bc := biome_color(wx, wz, h)
-				c = Color(bc.r * 0.42 + 0.07, bc.g * 0.40 + 0.06, bc.b * 0.48 + 0.11)
-				c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 60.0, 0.0, 0.45))
-			view.draw_rect(Rect2(i * cell, j * cell_y, cell + 1, cell_y + 1), c)
+	# rev9: sample first, then blur — per-cell biome noise read as a
+	# checkerboard on the night chart (panel rev8). Cached: the chart
+	# is static, only markers move.
+	if _map_grid_cache.has(step):
+		var soft: PackedColorArray = _map_grid_cache[step]
+		for j in step:
+			for i in step:
+				view.draw_rect(Rect2(i * cell, j * cell_y, cell + 1, cell_y + 1), soft[j * step + i])
+	else:
+		var soft := PackedColorArray()
+		soft.resize(step * step)
+		var grid := PackedColorArray()
+		grid.resize(step * step)
+		for j in step:
+			for i in step:
+				var wx := -WORLD_R + span * (float(i) + 0.5) / float(step)
+				var wz := -WORLD_R + span * (float(j) + 0.5) / float(step)
+				var h := height_at(wx, wz)
+				var c: Color
+				if h < -6.0:
+					c = Color(0.025, 0.07, 0.18)
+				elif h < 0.4:
+					c = Color(0.05, 0.16, 0.30).lerp(Color(0.10, 0.30, 0.36), clampf((h + 6.0) / 6.4, 0.0, 1.0))
+				elif h < 1.8:
+					c = Color(0.72, 0.54, 0.34) # gold coast line
+				else:
+					var bc := biome_color(wx, wz, h)
+					c = Color(bc.r * 0.38 + 0.08, bc.g * 0.36 + 0.07, bc.b * 0.44 + 0.12)
+					c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 60.0, 0.0, 0.45))
+				grid[j * step + i] = c
+		for j in step:
+			for i in step:
+				var acc := grid[j * step + i] * 2.0
+				var wsum := 2.0
+				for dj in [-1, 0, 1]:
+					for di in [-1, 0, 1]:
+						if di == 0 and dj == 0:
+							continue
+						var ii := clampi(i + di, 0, step - 1)
+						var jj := clampi(j + dj, 0, step - 1)
+						acc += grid[jj * step + ii]
+						wsum += 1.0
+				soft[j * step + i] = acc / wsum
+		_map_grid_cache[step] = soft
+		for j in step:
+			for i in step:
+				view.draw_rect(Rect2(i * cell, j * cell_y, cell + 1, cell_y + 1), soft[j * step + i])
 	# Faint chart grid + compass rose (big atlas only).
 	if big:
 		for g in range(1, 8):
@@ -2777,6 +2808,9 @@ func update_hud() -> void:
 		pearls, lore_found, discovered.size(),
 		hour, minute, weather.capitalize(),
 		"▰".repeat(int(stamina * 8.0)) + "▱".repeat(8 - int(stamina * 8.0))]
+	# rev9: controls hint only for the opening seconds — mid-game the
+	# bottom edge carries one pill, not a letterbox stack.
+	help_panel_ref.visible = started and time_played < 25.0 and not map_panel.visible and not title_panel.visible
 	interact_label.text = nearest_interact() if started else ""
 	interact_panel_ref.visible = interact_label.text != "" and not map_panel.visible and not toast_panel_ref.visible # rev4: never two bottom plates at once
 	if quest_i < QUESTS.size():
@@ -2793,6 +2827,7 @@ func pose_shot(mode_name: String) -> void:
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
 	# vehicles actually moving, weather varied. No 0 km/h, no 0/40.
 	started = true
+	time_played = 180.0 # mid-game state: opening controls hint has faded
 	set_title_visible(false)
 	match mode_name:
 		"title":

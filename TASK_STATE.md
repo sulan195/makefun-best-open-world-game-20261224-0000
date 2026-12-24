@@ -292,3 +292,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   Sisa vonis: geometri low-poly prosedural tetap terbaca, langit belum
   navy penuh, panen pack pasca-R1, panel rev8 bergambar menunggu
   gerbang sesi utama (screenshot panel-rev8-1..4 di Drive panel-queue).
+- Panel laptop rev8 BERGAMBAR (25 Des 2026): DUA permukaan TURUN —
+  Gemini web 5,8/10 win 54%, AI Studio 6,5/10 win 58%, PERBAIKI DULU,
+  diingat TIDAK. Membuka gameplay hero mengekspos geometri primitif;
+  skor tertinggi tetap rev5 bergambar 6,8 / rev6 6,9 dengan key art
+  membuka dossier. Pembunuh: geometri primitif, air/gamefeel kosong,
+  HUD letterbox, objective bertabrakan kotak wind/kompas, atlas
+  checkerboard.
+- 25 Des 2026 rev9 (push sesi utama belajar dari arah salah rev8):
+  screenshot 1 KEMBALI key art judul terbuka (1-title-keyart, scrim
+  tipis rev7 dipertahankan); karang lantern gameplay rev8 tetap di
+  dunia dan terlihat di sail. Mekanis diperbaiki: vignette 0,20->0,08
+  tepi saja (letterbox hilang), pelat alpha 0,66->0,58 + shadow
+  diringankan, kompas 232->210px dipusatkan jauh dari pelat quest,
+  judul quest 18->17, hint kontrol hanya 25 detik pertama (kontrol
+  penuh di layar judul; pose mid-game time_played=180) sehingga tepi
+  bawah satu pil, toast/interact digeser, help tidak lagi terpotong
+  tepi bawah. Atlas: sel disampel lalu blur 3x3 + cache grid (statis,
+  penanda tetap hidup) — checkerboard hilang, backdrop 0,88->0,80.
+  Simtest PASS 18/18. Screenshot baru 4 1280x720 (128-204K <256KiB)
+  pindai visual penuh 4/4: nol overflow/tabrak/potong, atlas halus,
+  dibanding rev6 dossier lebih kuat (judul sama, atlas malam halus,
+  HUD lebih ringan). Ekspor pck 1.088.384 byte, game/ 40.937.813
+  byte (<48MiB), fileSizes diperbarui. BELUM submit — final T-30
+  sebelum 27 Des 07.00 WIB. Sisa vonis jujur: geometri low-poly
+  prosedural tetap terbaca di sail/glide, jurang key art-gameplay
+  belum tertutup mesh, panen pack pasca-R1, panel rev9 bergambar
+  menunggu gerbang sesi utama (panel-rev9-1..4 di Drive panel-queue).
