@@ -213,3 +213,35 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit final (T-30 sebelum 27 Des 07.00 WIB). Next: panel
   laptop rev5 DENGAN screenshot via gerbang, panen pack pasca-R1,
   rev6 material/gameplay-selling.
+- Panel laptop rev5 BERGAMBAR (screenshot terlampir, 25 Des 2026 dini
+  hari): 6,8/10, win 63% — naik dari 5,4/5,5 rev4. Pembunuh skor:
+  HUD kotak gelap kaku terbaca overlay debug. (Screenshot wajib
+  terlampir; deskripsi teks saja ditolak panel.)
+- 25 Des 2026 rev6 (push sesi utama, menjawab vonis bergambar rev5):
+  Nano Banana 3 AKHIRNYA dipakai — key art karang-lentera senja
+  navy/peach/gold (hero 2.338.557 byte → godot-src/assets/
+  hero_keyart.jpg 1600x900, 158.936 byte) jadi (1) layar judul
+  full-bleed: scrim indigo kiri, bingkai brass ganda + berlian sudut,
+  TIDEWALKER serif emas, hook + angka konten + kontrol, pil mulai;
+  HUD disembunyikan selama cover tampil; (2) poster dalam game
+  "Atlas Plate I — The Karang Lantern" berbingkai brass di dermaga
+  Port Lampion (quad unshaded, terverifikasi screenshot pose poster;
+  dua lokasi pertama tertutup ring rumah — dipindah ke dermaga).
+  HUD dirombak total ke gaya lantern/atlas (AtlasPlate): indigo
+  tembus cahaya alpha 0,72, bingkai brass ganda + garis dalam emas,
+  rivet sudut, berlian lentera emas #ffc857 di tepi atas, sheen
+  brass, aksen emas kiri quest/status, header serif (SystemFont
+  Georgia/Noto Serif/DejaVu Serif), garis emas bawah header, pil
+  kompas/toast/interact/help — nol kotak debug, nol kit krem, color
+  board terkunci tidak berubah. Screenshot baru 4: 1-title-keyart
+  (cover), 2-atlas-map, 3-sail-to-karang, 4-glide-last-light —
+  1280x720, 145–194K (<256KiB), pindai visual resolusi penuh 4/4 +
+  pose cover/poster: nol overflow/tabrak HUD. Simtest PASS 18/18.
+  Ekspor web ulang: pck 1.076.624 byte (key art di dalam), game/
+  40.926.053 byte = 39,0MiB (<48MiB), fileSizes diperbarui; wasm
+  39,5MB tetap di atas batas per-berkas hosted 25MiB (keadaan Godot
+  tercatat, dinilai dari screenshot/dossier). BELUM submit — submit
+  final T-30 menit sebelum 27 Des 07.00 WIB. Sisa vonis belum
+  terjawab: geometri primitif/kelas visual 3D, garis horizon
+  glider masih terbaca, panen middle-of-the-pack pasca-R1, panel
+  rev6 bergambar menunggu gerbang sesi utama.

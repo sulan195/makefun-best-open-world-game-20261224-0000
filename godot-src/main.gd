@@ -3,8 +3,9 @@ extends Node3D
 ## An original open world game: you are the atlas courier who walks, sails,
 ## carts and glides across a sinking archipelago to relight eight giant
 ## tide-lanterns, one per district, until the whole horizon burns again.
-## Everything is procedural: terrain, town, forest, volcano, people,
-## animals, weather, sound. No external assets, no network.
+## Terrain, town, forest, volcano, people, animals, weather and sound are
+## procedural. The one painted asset is the key art (assets/hero_keyart.jpg,
+## Nano Banana 3, rev6): title cover + the framed atlas plate at Atlas Hall.
 
 # ------------------------------------------------------------------ palette
 # Color board LOCKED before build (see TASK_STATE.md): indigo dusk, teal
@@ -21,7 +22,9 @@ const C_LAVA := Color(1.0, 0.48, 0.18)
 const C_GOLD := Color(1.0, 0.78, 0.34)
 const C_VERMILION := Color(0.78, 0.26, 0.17)
 const C_BRASS := Color(0.69, 0.55, 0.31)
-const C_PANEL := Color(0.07, 0.10, 0.22, 0.88)
+const C_PANEL := Color(0.07, 0.10, 0.24, 0.72) # rev6: translucent indigo, world shows through
+const C_CREAM := Color(0.97, 0.93, 0.84)
+const C_TEAL_TEXT := Color(0.72, 0.88, 0.87)
 
 const WORLD_R := 480.0
 const WATER_Y := 0.0
@@ -155,6 +158,8 @@ var mm_frame_ref: Control
 var mm_title_ref: Label
 var toast_panel_ref: Control
 var interact_panel_ref: Control
+var help_panel_ref: Control
+var serif_font: SystemFont
 
 class MapView:
 	extends Control
@@ -163,6 +168,83 @@ class MapView:
 	func _draw() -> void:
 		if game != null:
 			game.draw_map(self, big)
+
+# Rev6 (panel bergambar rev5: dark stiff HUD boxes read as a debug overlay):
+# every HUD plate is now an atlas plate — translucent indigo, double brass
+# frame, corner rivets, a gold lantern-diamond on the top edge, serif
+# headers and gold rules. Same locked colour board, no debug boxes.
+class AtlasPlate:
+	extends PanelContainer
+	var pill := false
+	var diamond := true
+	var accent := false
+	var _bg: StyleBoxFlat
+	var _inner: StyleBoxFlat
+	func _init() -> void:
+		var empty := StyleBoxEmpty.new()
+		empty.content_margin_left = 14
+		empty.content_margin_right = 14
+		empty.content_margin_top = 10
+		empty.content_margin_bottom = 10
+		add_theme_stylebox_override("panel", empty)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _styles() -> void:
+		if _bg != null:
+			return
+		_bg = StyleBoxFlat.new()
+		_bg.bg_color = Color(0.07, 0.10, 0.24, 0.72)
+		_bg.border_color = Color(0.69, 0.55, 0.31, 0.95)
+		_bg.set_border_width_all(2)
+		_bg.set_corner_radius_all(16 if pill else 10)
+		_bg.corner_detail = 6
+		_bg.anti_aliasing = true
+		_bg.shadow_color = Color(0.02, 0.03, 0.09, 0.45)
+		_bg.shadow_size = 7
+		_bg.shadow_offset = Vector2(0, 3)
+		_inner = StyleBoxFlat.new()
+		_inner.bg_color = Color(0, 0, 0, 0)
+		_inner.border_color = Color(1.0, 0.784, 0.341, 0.45)
+		_inner.set_border_width_all(1)
+		_inner.set_corner_radius_all(12 if pill else 7)
+		_inner.anti_aliasing = true
+	func _draw() -> void:
+		_styles()
+		draw_style_box(_bg, Rect2(Vector2.ZERO, size))
+		# Lantern sheen along the top edge, like light catching brass.
+		draw_line(Vector2(12, 2.5), Vector2(size.x - 12, 2.5),
+			Color(1.0, 0.84, 0.48, 0.55), 1.4)
+		draw_style_box(_inner, Rect2(Vector2(4, 4), size - Vector2(8, 8)))
+		if accent:
+			draw_rect(Rect2(Vector2(7, 12), Vector2(2.5, size.y - 24)),
+				Color(1.0, 0.784, 0.341, 0.85))
+		# Corner rivets.
+		for c in [Vector2(9, 9), Vector2(size.x - 9, 9),
+				Vector2(9, size.y - 9), Vector2(size.x - 9, size.y - 9)]:
+			draw_circle(c, 2.6, Color(0.83, 0.68, 0.40))
+			draw_circle(c, 1.1, Color(0.35, 0.26, 0.13))
+		if diamond:
+			var cx := size.x * 0.5
+			draw_circle(Vector2(cx, 0), 8.5, Color(1.0, 0.784, 0.341, 0.20))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(cx, -6.5), Vector2(cx + 5.0, 0), Vector2(cx, 6.5),
+				Vector2(cx - 5.0, 0)]), Color(1.0, 0.784, 0.341))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(cx, -3.2), Vector2(cx + 2.4, 0), Vector2(cx, 3.2),
+				Vector2(cx - 2.4, 0)]), Color(0.10, 0.13, 0.30))
+
+# Double brass frame + corner diamonds over the title key art.
+class CoverFrame:
+	extends Control
+	func _draw() -> void:
+		var brass := Color(0.69, 0.55, 0.31, 0.9)
+		var gold := Color(1.0, 0.784, 0.341, 0.55)
+		draw_rect(Rect2(Vector2(14, 14), size - Vector2(28, 28)), brass, false, 2.0)
+		draw_rect(Rect2(Vector2(21, 21), size - Vector2(42, 42)), gold, false, 1.0)
+		for c in [Vector2(14, 14), Vector2(size.x - 14, 14),
+				Vector2(14, size.y - 14), Vector2(size.x - 14, size.y - 14)]:
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(0, -7), c + Vector2(5.5, 0), c + Vector2(0, 7),
+				c + Vector2(-5.5, 0)]), Color(1.0, 0.784, 0.341))
 
 # --------------------------------------------------------------- heightfield
 # Analytic terrain: gaussians for the main island, the volcano, the reef
@@ -335,6 +417,7 @@ func _ready() -> void:
 	build_water()
 	build_roads()
 	build_town()
+	build_keyart_poster()
 	build_landmarks()
 	build_vegetation()
 	build_district_props()
@@ -811,6 +894,41 @@ func build_town() -> void:
 	sphere(self, 3.6, Vector3(hall.x + 9, hy + 7.4, hall.y - 2), mat("dome", Color(0.16, 0.45, 0.48), 0.35), 0.75)
 	label3d(self, "ATLAS HALL", Vector3(hall.x, hy + 15.5, hall.y), 128, C_GOLD)
 	label3d(self, "PORT LAMPION", Vector3(port.x, height_at(port.x, port.y) + 17.0, port.y - 6), 128, Color.WHITE)
+
+func build_keyart_poster() -> void:
+	# Rev6: the Nano Banana 3 key art also lives in the world — a framed
+	# atlas plate on the Port Lampion dock, facing arriving couriers, so the
+	# painted Karang lantern and the 3D one rhyme. Brass frame, wood posts.
+	var base := Vector3(12.0, 0.0, 283.0) # dockside, first thing the courier sees
+	base.y = height_at(base.x, base.z)
+	var g := Node3D.new()
+	g.position = base
+	g.rotation.y = 0.18 # face the dock / spawn approach
+	add_child(g)
+	var wood := mat("poster_wood", Color(0.32, 0.22, 0.14))
+	var brass := mat("poster_brass", C_BRASS, 0.4)
+	for sx in [-3.4, 3.4]:
+		box(g, Vector3(0.42, 5.6, 0.42), Vector3(sx, 2.8, -0.18), wood)
+	box(g, Vector3(8.6, 0.5, 0.34), Vector3(0, 7.05, 0), brass)
+	box(g, Vector3(8.6, 0.5, 0.34), Vector3(0, 2.15, 0), brass)
+	box(g, Vector3(0.5, 5.4, 0.34), Vector3(-4.05, 4.6, 0), brass)
+	box(g, Vector3(0.5, 5.4, 0.34), Vector3(4.05, 4.6, 0), brass)
+	box(g, Vector3(9.2, 0.28, 1.1), Vector3(0, 7.45, 0.25), mat("poster_roof", C_VERMILION))
+	var quad := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(7.7, 4.33)
+	var pm := StandardMaterial3D.new()
+	var tex: Texture2D = preload("res://assets/hero_keyart.jpg")
+	pm.albedo_texture = tex
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED # painting keeps its own dusk light
+	pm.albedo_color = Color(0.92, 0.90, 0.88)
+	qm.material = pm
+	quad.mesh = qm
+	quad.position = Vector3(0, 4.6, 0.10)
+	g.add_child(quad)
+	sphere(g, 0.30, Vector3(-4.05, 7.05, 0.25), mat("lamp_glow", C_GOLD, 0.4, 2.2))
+	sphere(g, 0.30, Vector3(4.05, 7.05, 0.25), mat("lamp_glow", C_GOLD, 0.4, 2.2))
+	label3d(g, "ATLAS PLATE I — THE KARANG LANTERN", Vector3(0, 1.35, 0.3), 64, C_GOLD)
 
 func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	var g := Node3D.new()
@@ -1478,29 +1596,49 @@ func reset_to_start() -> void:
 # ------------------------------------------------------------------------ HUD
 # Skin per-game: indigo night panels, double brass frame, gold rules.
 # (Never the cream/parchment web kit — see penyakit flat.)
-func panel_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = C_PANEL
-	s.border_color = C_BRASS
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(6)
-	s.set_content_margin_all(7)
-	s.shadow_color = Color(0, 0, 0, 0.45)
-	s.shadow_size = 6
-	return s
-
-func hud_label(parent: Node, text: String, size: int, color := Color(0.96, 0.93, 0.86)) -> Label:
+func hud_label(parent: Node, text: String, size: int, color := C_CREAM, serif := false) -> Label:
 	var l := Label.new()
 	l.text = text
+	if serif and serif_font != null:
+		l.add_theme_font_override("font", serif_font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	l.add_theme_color_override("font_shadow_color", Color(0.02, 0.03, 0.09, 0.85))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)
 	return l
 
+func gold_rule(parent: Node) -> void:
+	# Thin lantern-gold rule under a serif header, fading at the ends.
+	var rule := HSeparator.new()
+	var line := StyleBoxLine.new()
+	line.color = Color(1.0, 0.784, 0.341, 0.75)
+	line.thickness = 1
+	line.grow_begin = 2.0
+	line.grow_end = 2.0
+	rule.add_theme_stylebox_override("separator", line)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(rule)
+
+func set_title_visible(v: bool) -> void:
+	# Title cover is clean key art: no HUD plates over it. Starting the
+	# game swaps the cover for the atlas-plate HUD.
+	title_panel.visible = v
+	for plate in [quest_panel_ref, compass_panel_ref, status_panel_ref,
+			mm_frame_ref, mm_title_ref, help_panel_ref]:
+		if plate != null:
+			plate.visible = not v
+	if v:
+		toast_panel_ref.visible = false
+		interact_panel_ref.visible = false
+
 func build_hud() -> void:
+	serif_font = SystemFont.new()
+	serif_font.font_names = PackedStringArray(
+		["Georgia", "Noto Serif", "DejaVu Serif", "Times New Roman", "serif"])
+	serif_font.font_weight = 700
 	hud = CanvasLayer.new()
 	add_child(hud)
 	# Vignette: darkened edges pull the eye to the subject (cover focus).
@@ -1519,132 +1657,196 @@ func build_hud() -> void:
 	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(vig)
-	# Quest card, top-left — slim (rev3: no HUD overflow, panel laptop).
-	quest_panel_ref = PanelContainer.new()
-	quest_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	# Quest plate, top-left — atlas plate, serif chapter header, gold rule.
+	quest_panel_ref = AtlasPlate.new()
+	quest_panel_ref.accent = true
 	quest_panel_ref.position = Vector2(14, 14)
 	quest_panel_ref.custom_minimum_size = Vector2(292, 0)
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 17, C_GOLD)
+	quest_title = hud_label(qv, "", 17, C_GOLD, true)
+	gold_rule(qv)
 	quest_task = hud_label(qv, "", 13)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_task.custom_minimum_size = Vector2(262, 0)
 	chain_label = hud_label(qv, "", 14, Color(1.0, 0.82, 0.42))
-	quest_meta = hud_label(qv, "", 12, Color(0.75, 0.88, 0.88))
+	quest_meta = hud_label(qv, "", 12, C_TEAL_TEXT)
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_meta.custom_minimum_size = Vector2(262, 0)
-	# Compass strip, top-centre — clear of the quest card.
-	compass_panel_ref = PanelContainer.new()
-	compass_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	# Compass pill, top-centre — clear of the quest plate.
+	compass_panel_ref = AtlasPlate.new()
+	compass_panel_ref.pill = true
 	compass_panel_ref.position = Vector2(504, 12)
 	compass_panel_ref.custom_minimum_size = Vector2(272, 0)
 	hud.add_child(compass_panel_ref)
-	compass_label = hud_label(compass_panel_ref, "N", 14)
+	compass_label = hud_label(compass_panel_ref, "N", 14, C_CREAM, true)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Brand plate, top-right: the game's name + hook on every frame.
-	brand_panel_ref = PanelContainer.new()
-	brand_panel_ref.add_theme_stylebox_override("panel", panel_style())
+	# Brand plate retired rev4 (name lives on the minimap + title cover).
+	brand_panel_ref = AtlasPlate.new()
 	brand_panel_ref.position = Vector2(1012, 14)
-	brand_panel_ref.visible = false # rev4: brand plate cut, HUD boxes 6 -> 5
+	brand_panel_ref.visible = false
 	brand_panel_ref.custom_minimum_size = Vector2(254, 0)
 	hud.add_child(brand_panel_ref)
 	var bv := VBoxContainer.new()
 	bv.add_theme_constant_override("separation", 0)
 	brand_panel_ref.add_child(bv)
-	var brand := hud_label(bv, "TIDEWALKER", 27, C_GOLD)
+	var brand := hud_label(bv, "TIDEWALKER", 27, C_GOLD, true)
 	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var brand_sub := hud_label(bv, "relight 8 tide-lanterns", 12, Color(0.75, 0.88, 0.88))
+	var brand_sub := hud_label(bv, "relight 8 tide-lanterns", 12, C_TEAL_TEXT)
 	brand_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Status card, bottom-left: district, mode, speed, loop counters.
-	status_panel_ref = PanelContainer.new()
-	status_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	status_panel_ref.position = Vector2(14, 606)
+	# Status plate, bottom-left: district, mode, speed, loop counters.
+	status_panel_ref = AtlasPlate.new()
+	status_panel_ref.accent = true
+	status_panel_ref.position = Vector2(14, 592)
 	status_panel_ref.custom_minimum_size = Vector2(292, 0)
 	hud.add_child(status_panel_ref)
 	status_label = hud_label(status_panel_ref, "", 13)
-	# Minimap, bottom-right, brass frame — smaller than rev2.
-	mm_frame_ref = PanelContainer.new()
-	mm_frame_ref.add_theme_stylebox_override("panel", panel_style())
-	mm_frame_ref.position = Vector2(1116, 540)
+	# Minimap, bottom-right, in its own atlas frame.
+	mm_frame_ref = AtlasPlate.new()
+	mm_frame_ref.diamond = false
+	mm_frame_ref.position = Vector2(1100, 534)
 	hud.add_child(mm_frame_ref)
 	minimap = MapView.new()
 	minimap.game = self
 	minimap.big = false
 	minimap.custom_minimum_size = Vector2(148, 148)
+	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm_frame_ref.add_child(minimap)
-	mm_title_ref = hud_label(hud, "TIDEWALKER · ATLAS — M", 12, C_GOLD)
-	mm_title_ref.position = Vector2(1118, 518)
-	# Toast banner on a dark plate (never bare gold text on sky).
-	toast_panel_ref = PanelContainer.new()
-	toast_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	toast_panel_ref.position = Vector2(420, 610)
+	mm_title_ref = hud_label(hud, "TIDEWALKER · ATLAS — M", 12, C_GOLD, true)
+	mm_title_ref.position = Vector2(1102, 512)
+	# Toast banner: serif lantern-gold on an atlas plate.
+	toast_panel_ref = AtlasPlate.new()
+	toast_panel_ref.pill = true
+	toast_panel_ref.position = Vector2(420, 606)
 	toast_panel_ref.custom_minimum_size = Vector2(440, 0)
 	toast_panel_ref.visible = false
 	hud.add_child(toast_panel_ref)
-	toast_label = hud_label(toast_panel_ref, "", 19, C_GOLD)
+	toast_label = hud_label(toast_panel_ref, "", 19, C_GOLD, true)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# Interact prompt on its own plate, bottom-centre.
-	interact_panel_ref = PanelContainer.new()
-	interact_panel_ref.add_theme_stylebox_override("panel", panel_style())
-	interact_panel_ref.position = Vector2(490, 656)
+	# Interact prompt on its own pill, bottom-centre.
+	interact_panel_ref = AtlasPlate.new()
+	interact_panel_ref.pill = true
+	interact_panel_ref.position = Vector2(490, 652)
 	interact_panel_ref.custom_minimum_size = Vector2(300, 0)
 	interact_panel_ref.visible = false
 	hud.add_child(interact_panel_ref)
 	interact_label = hud_label(interact_panel_ref, "", 16, Color.WHITE)
 	interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help_label = hud_label(hud, "WASD · drag camera · Shift sprint · E interact · M map · F travel", 12, Color(0.88, 0.90, 0.94))
-	help_label.position = Vector2(14, 694)
+	# Controls hint on a slim plate, never bare debug text on the world.
+	help_panel_ref = AtlasPlate.new()
+	help_panel_ref.pill = true
+	help_panel_ref.diamond = false
+	help_panel_ref.position = Vector2(14, 678)
+	hud.add_child(help_panel_ref)
+	help_label = hud_label(help_panel_ref,
+		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 11,
+		Color(0.88, 0.90, 0.94))
 	# Big map overlay. Opening it hides every other HUD plate (rev3:
 	# the modal never cuts quest text or the minimap title again).
-	map_panel = PanelContainer.new()
-	map_panel.add_theme_stylebox_override("panel", panel_style())
+	map_panel = AtlasPlate.new()
 	map_panel.position = Vector2(190, 52)
 	map_panel.visible = false
 	hud.add_child(map_panel)
 	var mv := VBoxContainer.new()
 	mv.add_theme_constant_override("separation", 2)
 	map_panel.add_child(mv)
-	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD)
+	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD, true)
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var map_legend := hud_label(mv, "◆ district deed (5) · gold dot = lit lantern · white arrow = you · red dot = landmark", 13, Color(0.75, 0.88, 0.88))
+	gold_rule(mv)
+	var map_legend := hud_label(mv, "◆ district deed (5) · gold dot = lit lantern · white arrow = you · red dot = landmark", 13, C_TEAL_TEXT)
 	map_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_view = MapView.new()
 	map_view.game = self
 	map_view.big = true
 	map_view.custom_minimum_size = Vector2(860, 512)
+	map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mv.add_child(map_view)
-	# Title screen as pitch: hook, counted content, controls.
-	title_panel = PanelContainer.new()
-	title_panel.add_theme_stylebox_override("panel", panel_style())
-	title_panel.position = Vector2(240, 92)
-	title_panel.custom_minimum_size = Vector2(800, 0)
+	# Title cover (rev6): Nano Banana 3 key art full-bleed, indigo scrim
+	# on the left where the pitch sits, double brass atlas frame over it.
+	title_panel = Control.new()
+	title_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	title_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(title_panel)
+	var keyart := TextureRect.new()
+	keyart.texture = preload("res://assets/hero_keyart.jpg")
+	keyart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	keyart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	keyart.set_anchors_preset(Control.PRESET_FULL_RECT)
+	keyart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_panel.add_child(keyart)
+	for scrim_spec in [[Vector2(0, 0), Vector2(0.66, 0), 0.74],
+			[Vector2(0, 1), Vector2(0, 0.62), 0.55]]:
+		var scrim := TextureRect.new()
+		var sg := Gradient.new()
+		sg.offsets = PackedFloat32Array([0.0, 1.0])
+		sg.colors = PackedColorArray([
+			Color(0.05, 0.07, 0.18, scrim_spec[2]), Color(0.05, 0.07, 0.18, 0.0)])
+		var st := GradientTexture2D.new()
+		st.gradient = sg
+		st.fill = GradientTexture2D.FILL_LINEAR
+		st.fill_from = scrim_spec[0]
+		st.fill_to = scrim_spec[1]
+		st.width = 640
+		st.height = 360
+		scrim.texture = st
+		scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_panel.add_child(scrim)
+	var cover_frame := CoverFrame.new()
+	cover_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_panel.add_child(cover_frame)
 	var tv := VBoxContainer.new()
+	tv.position = Vector2(58, 48)
+	tv.custom_minimum_size = Vector2(640, 0)
+	tv.add_theme_constant_override("separation", 7)
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_panel.add_child(tv)
-	var t1 := hud_label(tv, "TIDEWALKER", 64, C_GOLD)
-	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var t2 := hud_label(tv, "— THE DROWNED ATLAS —", 24, Color(0.85, 0.92, 0.95))
-	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var hook := hud_label(tv, "Walk, sail, cart and glide across a sinking archipelago to relight 8 giant tide-lanterns — until the whole horizon burns again.", 18)
+	hud_label(tv, "T H E   D R O W N E D   A T L A S  ·  A N   O P E N - W O R L D   V O Y A G E",
+		13, Color(1.0, 0.84, 0.48), true)
+	var t1 := hud_label(tv, "TIDEWALKER", 82, C_GOLD, true)
+	t1.add_theme_constant_override("shadow_offset_x", 3)
+	t1.add_theme_constant_override("shadow_offset_y", 3)
+	var rule_row := HBoxContainer.new()
+	rule_row.add_theme_constant_override("separation", 8)
+	rule_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(rule_row)
+	var rule_bar := ColorRect.new()
+	rule_bar.color = Color(1.0, 0.784, 0.341, 0.9)
+	rule_bar.custom_minimum_size = Vector2(300, 2)
+	rule_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule_row.add_child(rule_bar)
+	hud_label(rule_row, "◆", 14, C_GOLD)
+	var rule_bar2 := ColorRect.new()
+	rule_bar2.color = Color(1.0, 0.784, 0.341, 0.45)
+	rule_bar2.custom_minimum_size = Vector2(120, 2)
+	rule_bar2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule_bar2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule_row.add_child(rule_bar2)
+	var hook := hud_label(tv, "Walk, sail, cart and glide across a sinking archipelago to relight 8 giant tide-lanterns — until the whole horizon burns again.", 20, C_CREAM, true)
 	hook.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hook.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var counts := hud_label(tv, "5 districts · 5 district deeds · 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones · 18 islanders · day–night & weather", 16, Color(0.75, 0.88, 0.88))
-	counts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hook.custom_minimum_size = Vector2(560, 0)
+	var counts := hud_label(tv, "5 districts · 5 district deeds · 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones · 18 islanders · day–night & weather", 15, C_TEAL_TEXT)
 	counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var controls := hud_label(tv, "WASD move · drag mouse to look · Shift sprint · Space jump
-E talk / board boat, cart, glider / do a district deed · M atlas map · F fast-travel", 16)
-	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var start := hud_label(tv, "— click or press Enter to begin in Port Lampion —", 19, C_GOLD)
+	counts.custom_minimum_size = Vector2(560, 0)
+	hud_label(tv, "WASD move · drag mouse to look · Shift sprint · Space jump\nE talk / board boat, cart, glider / do a district deed · M atlas map · F fast-travel", 14)
+	var start_plate := AtlasPlate.new()
+	start_plate.pill = true
+	start_plate.position = Vector2(392, 636)
+	start_plate.custom_minimum_size = Vector2(496, 0)
+	title_panel.add_child(start_plate)
+	var start := hud_label(start_plate, "Click or press Enter — begin in Port Lampion", 18, C_GOLD, true)
 	start.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	set_title_visible(true)
 
 func set_map_open(open: bool) -> void:
 	map_panel.visible = open
 	for plate in [quest_panel_ref, compass_panel_ref, status_panel_ref,
-			mm_frame_ref, mm_title_ref, help_label]:
+			mm_frame_ref, mm_title_ref, help_panel_ref]:
 		plate.visible = not open
 	if open:
 		toast_panel_ref.visible = false
@@ -1963,13 +2165,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if not started:
 			started = true
-			title_panel.visible = false
+			set_title_visible(false)
 			toast("Chapter 1 — follow the gold route to Atlas Hall")
 	if event is InputEventKey and event.pressed and not event.echo:
-		if not started and (event.keycode == KEY_ENTER or event.keycode == KEY_SPACE):
-			started = true
-			title_panel.visible = false
-			toast("Chapter 1 — follow the gold route to Atlas Hall")
+		if not started:
+			if event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
+				started = true
+				set_title_visible(false)
+				toast("Chapter 1 — follow the gold route to Atlas Hall")
 			return
 		match event.keycode:
 			KEY_E:
@@ -2313,8 +2516,12 @@ func pose_shot(mode_name: String) -> void:
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
 	# vehicles actually moving, weather varied. No 0 km/h, no 0/40.
 	started = true
-	title_panel.visible = false
+	set_title_visible(false)
 	match mode_name:
+		"title":
+			# Rev6 cover: key-art title screen, clean of HUD plates.
+			started = false
+			set_title_visible(true)
 		"cover":
 			# CLIMAX with hierarchy: deep dusk, the Karang tide-lantern
 			# (lantern 3/8) just lit and DOMINANT centre-frame, striped
@@ -2342,6 +2549,19 @@ func pose_shot(mode_name: String) -> void:
 			light_lantern(1)
 			light_lantern(2)
 			toast("Lantern 3/8 lit — Karang burns again!")
+		"poster":
+			# Verification pose (not in the judged set): the key-art atlas
+			# plate on the Port Lampion dock, courier walking up to it.
+			day_t = 0.70
+			quest_i = 0
+			pearls = 3
+			weather = "clear"
+			speed_now = 4.0
+			player.position = Vector3(5, height_at(5, 297), 297)
+			heading = atan2(12.0 - 5.0, 283.0 - 297.0)
+			cam_yaw = heading
+			cam_pitch = 0.20
+			shot_cam_dist = 19.0
 		"map":
 			day_t = 0.66
 			quest_i = 3
@@ -2416,7 +2636,7 @@ func run_simtest() -> void:
 	# Measured AI playthrough: walk the whole quest chain, board every
 	# vehicle, verify counts. Prints PASS/FAIL lines, exits non-zero on fail.
 	started = true
-	title_panel.visible = false
+	set_title_visible(false)
 	var failures: Array = []
 	var check := func(name: String, ok: bool, detail := "") -> void:
 		print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail != "" else ""))

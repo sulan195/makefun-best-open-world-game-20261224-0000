@@ -53,13 +53,21 @@ chain of lit lanterns becomes your fast-travel network.
   Thousands of instanced grass tufts, flower drifts, shoreline foam and
   gold sparkle keep every quadrant dressed; lighting a tide-lantern
   bursts gold particles and throws its beam across the whole map.
+- **Atlas-plate HUD** — quest, compass, status, minimap, map and toasts
+  share one lantern/atlas skin (translucent indigo, brass, lantern gold
+  `#ffc857`, serif headers), never debug boxes.
 - **Feel** — weighted third-person movement with sprint stamina, jump,
   boat heel and shallows, cart horse that refuses the sea, glider
   banking and thermals, procedural chimes, lantern light at dusk.
 
-Everything is procedural Godot 4.7 (GL Compatibility): terrain, town,
-forest, volcano, people, animals, weather and sound are generated in
-`godot-src/main.gd`. No external assets, no network requests.
+Godot 4.7 (GL Compatibility): terrain, town, forest, volcano, people,
+animals, weather and sound are procedural in `godot-src/main.gd`. The one
+painted asset is the key art (`godot-src/assets/hero_keyart.jpg`, generated
+with Nano Banana 3): it is the title cover, and in the world it hangs as
+"Atlas Plate I — The Karang Lantern", a brass-framed dockside painting in
+Port Lampion. The HUD is built from the same atlas language — translucent
+indigo plates, double brass frames, corner rivets, a gold lantern-diamond,
+serif chapter headers and gold rules. No network requests.
 
 ## Controls
 
