@@ -1,18 +1,22 @@
-# Panel brief — TIDEWALKER rev9 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev10 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
-ronde 1 (submission 01a2a87e) — slot aman; rev9 push keras sesudahnya,
+ronde 1 (submission 01a2a87e) — slot aman; rev10 push keras sesudahnya,
 BELUM tersubmit final. Submit final T-30 menit.
 
-Vonis panel rev8 BERGAMBAR: DUA permukaan TURUN — Gemini web 5,8/10
-win 54%, AI Studio 6,5/10 win 58%, PERBAIKI DULU, diingat TIDAK.
-Membuka gameplay hero mengekspos geometri primitif; skor tertinggi
-rev5 bergambar 6,8 / rev6 6,9 dengan key art membuka dossier.
-Pembunuh: geometri primitif, HUD letterbox, objective bertabrakan
-kotak kompas, atlas checkerboard.
+Vonis panel rev9 BERGAMBAR: Gemini web 5,3/10 win 54%, AI Studio
+6,0/10 win 52%, PERBAIKI DULU, diingat TIDAK. Tiga revisi dossier
+berurutan skor menurun; pembunuh tetap geometri primitif + air mati.
 
-Rev9 belajar dari arah salah itu, terukur:
+Rev10 menyerang mesh dan air langsung, terukur:
+(1) Shader air hidup: normal bergerak dua oktaf, jalur glitter
+    matahari, fresnel peach; foam jadi renda pantai.
+(2) Pinus empat tingkat menjuntai, kanopi lima lobus, batu faset
+    hangat, karang karst faset.
+(3) Boat hull meruncing + layar berpanel + rigging; glider sayap
+    kain berpanel camber + kingpost-kabel.
+Urutan dossier rev9 dipertahankan. Rev9 sebelumnya:
 (1) Screenshot 1 KEMBALI key art judul terbuka (Nano Banana 3, scrim
     tipis) — kekuatan dossier rev6/7; karang lantern raksasa rev8
     tetap dibangun di gameplay dan terlihat di sail.

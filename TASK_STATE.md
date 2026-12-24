@@ -319,3 +319,29 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   prosedural tetap terbaca di sail/glide, jurang key art-gameplay
   belum tertutup mesh, panen pack pasca-R1, panel rev9 bergambar
   menunggu gerbang sesi utama (panel-rev9-1..4 di Drive panel-queue).
+- Panel laptop rev9 BERGAMBAR (25 Des 2026): Gemini web 5,3/10 win
+  54%, AI Studio 6,0/10 win 52%, PERBAIKI DULU, diingat TIDAK. Tiga
+  revisi dossier berurutan skor menurun; pembunuh tetap geometri
+  primitif + air mati.
+- 25 Des 2026 rev10 (push sesi utama, kelas mesh dan air bukan
+  dossier): shader air hidup — dua oktaf noise bergulir menggerakkan
+  normal, jalur glitter matahari rendah + fresnel peach di horizon,
+  glint emas; foam instanced dikecilkan/dipudarkan jadi renda pantai
+  (bukan lily pad), shallow shelf nyaris tint, sparkle instanced
+  pensiun. Pinus empat tingkat menjuntai gelap-ke-mahkota hangat
+  berlean, kanopi bulat lima lobus + underside gelap + lobus kena
+  matahari, rumput lebih terang/pendek. Batu klaster faset hangat
+  (segmen rendah + satelit), karang karst faset. Boat terbaca: hull
+  meruncing bow/stern terangkat, gunwale, stripe vermilion, layar
+  tiga panel membuncit + yard/boom + rigging, kargo dek, lentera
+  bow+stern, wake dipudarkan. Glider sayap kain berpanel camber
+  vermilion/cream/gold + spar tepi depan + kingpost-kabel wingtip.
+  Urutan dossier rev9 dipertahankan (key art membuka). Simtest PASS
+  18/18. Screenshot baru 4 1280x720 (129-250K <256KiB) pindai visual
+  penuh 4/4 nol overflow/tabrak; iterasi shader dua putaran (putaran
+  pertama blobby minyak, diskala ulang). Ekspor pck 1.092.192 byte,
+  game/ 40.941.621 byte (<48MiB), fileSizes diperbarui. BELUM submit
+  — final T-30 sebelum 27 Des 07.00 WIB. Sisa vonis jujur: mesh tetap
+  prosedural low-poly walau terbaca, air dekat kamera masih gelap
+  berpetak, panen pack pasca-R1, panel rev10 bergambar menunggu
+  gerbang sesi utama (panel-rev10-1..4 di Drive panel-queue).

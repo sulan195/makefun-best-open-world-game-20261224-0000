@@ -375,13 +375,13 @@ func cyl(parent: Node, r_top: float, r_bot: float, h: float, pos: Vector3, mater
 	parent.add_child(mi)
 	return mi
 
-func sphere(parent: Node, r: float, pos: Vector3, material: Material, squash := 1.0) -> MeshInstance3D:
+func sphere(parent: Node, r: float, pos: Vector3, material: Material, squash := 1.0, segs := 12) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = r
 	s.height = r * 2.0
-	s.radial_segments = 12
-	s.rings = 8
+	s.radial_segments = segs
+	s.rings = maxi(4, segs * 2 / 3)
 	s.material = material
 	mi.mesh = s
 	mi.position = pos
@@ -591,12 +591,53 @@ func build_water() -> void:
 	plane.size = Vector2(WORLD_R * 16.0, WORLD_R * 16.0) # rev4: edge beyond far plane, no square corner at glider height
 	plane.subdivide_width = 48
 	plane.subdivide_depth = 48
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.015, 0.10, 0.23, 0.92) # rev8 deep navy sea
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.16
-	m.metallic = 0.22
-	plane.material = m
+	# rev10: living water shader — two scrolling noise octaves perturb
+	# the normal so the low sun draws a glitter path and lantern light
+	# breaks on the swell; fresnel lifts the horizon to peach sky.
+	# Flat navy plane was the panel's "dead water" score killer.
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_prepass_alpha, specular_schlick_ggx;
+uniform vec3 deep : source_color = vec3(0.02, 0.09, 0.20);
+uniform vec3 shallow : source_color = vec3(0.03, 0.23, 0.30);
+uniform vec3 sky_tint : source_color = vec3(0.40, 0.30, 0.38);
+uniform vec3 sparkle_tint : source_color = vec3(1.0, 0.72, 0.34);
+varying vec2 wpos;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+		mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+}
+void fragment() {
+	vec2 p1 = wpos * 0.115 + vec2(TIME * 0.07, TIME * 0.05);
+	vec2 p2 = wpos * 0.36 - vec2(TIME * 0.06, TIME * 0.09);
+	float e = 0.35;
+	float h  = vnoise(p1) * 0.65 + vnoise(p2) * 0.35;
+	float hx = vnoise(p1 + vec2(e, 0.0)) * 0.65 + vnoise(p2 + vec2(e * 2.2, 0.0)) * 0.35;
+	float hz = vnoise(p1 + vec2(0.0, e)) * 0.65 + vnoise(p2 + vec2(0.0, e * 2.2)) * 0.35;
+	NORMAL_MAP = normalize(vec3((h - hx) * 0.85, (h - hz) * 0.85, 1.0)) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 1.0;
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	vec3 col = mix(deep, shallow, h * 0.55);
+	col = mix(col, sky_tint, fres * 0.42);
+	ALBEDO = col;
+	ALPHA = 0.94;
+	ROUGHNESS = 0.07;
+	SPECULAR = 0.85;
+	METALLIC = 0.05;
+	float glint = smoothstep(0.86, 0.99, vnoise(wpos * 1.15 + vec2(TIME * 0.30, -TIME * 0.24)));
+	EMISSION = sparkle_tint * glint * (0.10 + fres * 0.30);
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	plane.material = sm
 	water.mesh = plane
 	water.position.y = WATER_Y
 	add_child(water)
@@ -604,7 +645,7 @@ func build_water() -> void:
 	# gold sparkle flecks on the swell. Instanced: one draw call each.
 	var foam_pts: Array = []
 	var shallow_pts: Array = []
-	for i in 2600:
+	for i in 9000:
 		var x := rng.randf_range(-WORLD_R, WORLD_R)
 		var z := rng.randf_range(-WORLD_R, WORLD_R)
 		var h := height_at(x, z)
@@ -612,15 +653,11 @@ func build_water() -> void:
 			foam_pts.append(Vector3(x, 0.16, z))
 		elif h > -5.0 and h <= -1.6:
 			shallow_pts.append(Vector3(x, 0.10, z))
-	multimesh_discs(foam_pts, Color(0.92, 0.99, 0.96, 0.55), 1.5)
-	multimesh_discs(shallow_pts, Color(0.10, 0.42, 0.48, 0.13), 3.4)
-	var spark_pts: Array = []
-	for i in 3200:
-		var x2 := rng.randf_range(-WORLD_R, WORLD_R)
-		var z2 := rng.randf_range(-WORLD_R, WORLD_R)
-		if height_at(x2, z2) < -1.0:
-			spark_pts.append(Vector3(x2, 0.22, z2))
-	multimesh_discs(spark_pts, Color(1.0, 0.72, 0.34, 0.65), 0.8) # rev8 readable gold glitter
+	# rev10: foam lace, not lily pads — small, faint, dense at the
+	# shoreline contour; shallow shelf barely a tint. The shader
+	# carries the glitter now, instanced sparkle retired.
+	multimesh_discs(foam_pts, Color(0.92, 0.99, 0.96, 0.34), 0.85)
+	multimesh_discs(shallow_pts, Color(0.10, 0.42, 0.48, 0.07), 2.0)
 
 func multimesh_discs(points: Array, color: Color, radius: float) -> void:
 	if points.is_empty():
@@ -741,19 +778,39 @@ func build_vegetation() -> void:
 			var s := rng.randf_range(0.8, 1.5)
 			cyl(self, 0.22 * s, 0.34 * s, 2.6 * s, Vector3(x, h + 1.3 * s, z), trunk, 7)
 			if forest > 0.35 or rng.randf() < 0.3:
-				# rev5: three-tier pine, tone varies per tree.
-				var pm: Material = [pine, mat("pine2", C_PINE.lightened(0.18)), mat("pine3", C_PINE.darkened(0.15))][rng.randi_range(0, 2)]
-				cone(self, 2.3 * s, 4.4 * s, Vector3(x, h + 4.2 * s, z), pm)
-				cone(self, 1.8 * s, 3.9 * s, Vector3(x, h + 6.3 * s, z), pm)
-				cone(self, 1.15 * s, 3.2 * s, Vector3(x, h + 8.4 * s, z), pm)
+				# rev10: four drooping tiers, dark skirt to sun-warmed
+				# crown, slight per-tier offset — a layered pine, not a
+				# black triangle. Trunk shows below the skirt.
+				var tone := rng.randi_range(0, 2)
+				var skirt: Material = [mat("pine_skirt", C_PINE.darkened(0.10)), mat("pine_skirt2", C_PINE), mat("pine_skirt3", C_PINE.lightened(0.10))][tone]
+				var crown: Material = [mat("pine_crown", C_PINE.lightened(0.22).lerp(Color(0.45, 0.38, 0.16), 0.35)),
+					mat("pine_crown2", C_PINE.lightened(0.32).lerp(Color(0.45, 0.38, 0.16), 0.35)),
+					mat("pine_crown3", C_PINE.lightened(0.14).lerp(Color(0.45, 0.38, 0.16), 0.30))][tone]
+				var lean := rng.randf_range(-0.35, 0.35)
+				cone(self, 2.6 * s, 3.4 * s, Vector3(x, h + 3.9 * s, z), skirt)
+				cone(self, 2.15 * s, 3.2 * s, Vector3(x + lean * 0.4, h + 5.6 * s, z), skirt)
+				cone(self, 1.65 * s, 3.0 * s, Vector3(x + lean * 0.7, h + 7.3 * s, z), crown)
+				cone(self, 1.05 * s, 2.7 * s, Vector3(x + lean, h + 9.0 * s, z), crown)
+				sphere(self, 0.34 * s, Vector3(x + lean, h + 10.2 * s, z), crown, 1.3)
 			else:
-				sphere(self, 1.9 * s, Vector3(x, h + 4.6 * s, z), leaf if rng.randf() < 0.75 else leaf2, 0.85)
-				sphere(self, 1.25 * s, Vector3(x + 1.2 * s, h + 5.6 * s, z + 0.6), leaf, 0.85)
-				sphere(self, 1.0 * s, Vector3(x - 1.1 * s, h + 5.2 * s, z - 0.5), leaf2 if rng.randf() < 0.4 else leaf, 0.85)
+				# rev10: round canopy in five lobes with a dark
+				# underside and one sun-caught lobe.
+				var base: Material = leaf if rng.randf() < 0.75 else leaf2
+				sphere(self, 1.7 * s, Vector3(x, h + 4.1 * s, z), mat("leaf_dark", Color(0.09, 0.22, 0.11)), 0.72)
+				sphere(self, 1.9 * s, Vector3(x, h + 4.9 * s, z), base, 0.85)
+				sphere(self, 1.25 * s, Vector3(x + 1.3 * s, h + 5.7 * s, z + 0.6), base, 0.85)
+				sphere(self, 1.05 * s, Vector3(x - 1.2 * s, h + 5.4 * s, z - 0.5), leaf2 if rng.randf() < 0.4 else base, 0.85)
+				sphere(self, 0.95 * s, Vector3(x + 0.3 * s, h + 6.3 * s, z - 0.4),
+					mat("leaf_sun", Color(0.42, 0.52, 0.20)), 0.8)
 		elif roll < 0.82:
+			# rev10: faceted warm rock cluster — main boulder plus a
+			# satellite, never a smooth black egg.
 			var r := rng.randf_range(0.7, 2.4)
-			var rock_mi := sphere(self, r, Vector3(x, h + r * 0.35, z), rock, 0.65)
-			rock_mi.rotation.y = rng.randf() * TAU
+			var rm: Material = [rock, mat("rock_warm", Color(0.56, 0.49, 0.41)), mat("rock_cool", Color(0.46, 0.46, 0.48))][rng.randi_range(0, 2)]
+			var rock_mi := sphere(self, r, Vector3(x, h + r * 0.38, z), rm, 0.68, 7)
+			rock_mi.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))
+			var sat := sphere(self, r * 0.55, Vector3(x + r * 0.95, h + r * 0.22, z + rng.randf_range(-0.6, 0.6)), rm, 0.6, 7)
+			sat.rotation.y = rng.randf() * TAU
 		elif roll < 0.93:
 			sphere(self, rng.randf_range(0.6, 1.1), Vector3(x, h + 0.5, z), leaf, 0.7)
 			for f in 3:
@@ -778,7 +835,7 @@ func build_vegetation() -> void:
 		grass_pts.append(Vector3(gx, gh, gz))
 		if rng.randf() < 0.30:
 			flower_pts.append(Vector3(gx + rng.randf_range(-2, 2), gh, gz + rng.randf_range(-2, 2)))
-	multimesh_cones(grass_pts, [Color(0.13, 0.38, 0.11), Color(0.30, 0.55, 0.15), Color(0.62, 0.62, 0.20), Color(0.08, 0.30, 0.13)], 0.70, 2.8) # rev5 denser ground texture
+	multimesh_cones(grass_pts, [Color(0.22, 0.46, 0.16), Color(0.38, 0.60, 0.20), Color(0.66, 0.64, 0.26), Color(0.16, 0.38, 0.18)], 0.62, 2.1) # rev5 denser ground texture
 	multimesh_cones(flower_pts, [Color(0.95, 0.42, 0.52), Color(0.98, 0.78, 0.30), Color(0.88, 0.88, 0.98), Color(0.85, 0.45, 0.85)], 0.38, 1.05)
 	# Sand/ash speckle so pale ground is never a flat wash in frame.
 	var speck_pts: Array = []
@@ -936,26 +993,57 @@ func build_keyart_poster() -> void:
 	label3d(g, "ATLAS PLATE I — THE KARANG LANTERN", Vector3(0, 1.35, 0.3), 64, C_GOLD)
 
 func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
+	# rev10: a boat you can read — tapered hull with raised bow and
+	# stern, gunwale rim, vermilion waterline stripe, belled sail on
+	# yard+boom with rigging, deck cargo, bow and stern lanterns.
 	var g := Node3D.new()
 	g.position = pos
 	g.rotation.y = rot_y
 	add_child(g)
-	var hull := box(g, Vector3(2.6, 1.1, 7.5), Vector3(0, 0.4, 0), mat("hull", Color(0.42, 0.26, 0.15)))
-	hull.scale.x = 1.0
-	box(g, Vector3(2.0, 0.8, 1.8), Vector3(0, 0.7, 4.2), mat("hull", Color(0.42, 0.26, 0.15)))
-	box(g, Vector3(2.9, 0.35, 7.8), Vector3(0, 1.05, 0), mat("deck", Color(0.66, 0.50, 0.32)))
-	cyl(g, 0.14, 0.18, 7.5, Vector3(0, 4.4, 0.4), mat("mast", Color(0.35, 0.24, 0.14)), 8)
+	var hull_m := mat("hull", Color(0.42, 0.26, 0.15))
+	var hull_dark := mat("hull_dark", Color(0.30, 0.18, 0.10))
+	box(g, Vector3(2.6, 1.1, 6.4), Vector3(0, 0.45, -0.4), hull_m)
+	var bow := box(g, Vector3(1.7, 1.15, 2.6), Vector3(0, 0.75, 3.6), hull_m)
+	bow.rotation.x = -0.22
+	var bow_tip := cyl(g, 0.10, 0.85, 2.2, Vector3(0, 0.95, 4.9), hull_m, 4)
+	bow_tip.rotation = Vector3(PI / 2.0 - 0.25, PI / 4.0, 0)
+	var stern := box(g, Vector3(2.3, 1.3, 1.6), Vector3(0, 0.85, -3.9), hull_m)
+	stern.rotation.x = 0.16
+	box(g, Vector3(2.85, 0.28, 7.6), Vector3(0, 1.12, -0.2), mat("deck", Color(0.66, 0.50, 0.32)))
+	for side in [-1.0, 1.0]:
+		box(g, Vector3(0.16, 0.42, 7.4), Vector3(side * 1.42, 1.32, -0.2), hull_dark)
+		box(g, Vector3(0.10, 0.34, 6.6), Vector3(side * 1.33, 0.62, -0.4), mat("sail_stripe", C_VERMILION))
+	box(g, Vector3(1.1, 0.9, 1.1), Vector3(-0.6, 1.7, -2.6), mat("crate", Color(0.58, 0.42, 0.26)))
+	cyl(g, 0.42, 0.48, 0.95, Vector3(0.65, 1.72, -2.4), mat("barrel", Color(0.50, 0.34, 0.20)), 10)
+	cyl(g, 0.14, 0.20, 8.2, Vector3(0, 5.0, 0.4), mat("mast", Color(0.35, 0.24, 0.14)), 8)
 	if with_sail:
-		var sail := box(g, Vector3(0.12, 5.2, 3.6), Vector3(0, 4.9, -0.9), mat("sail", Color(0.96, 0.90, 0.78)))
-		sail.rotation.x = 0.06
-		box(g, Vector3(0.14, 1.1, 3.6), Vector3(0, 3.1, -0.9), mat("sail_stripe", C_VERMILION))
-	sphere(g, 0.36, Vector3(0, 2.2, 3.9), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+		var sail_m := mat("sail", Color(0.96, 0.90, 0.78))
+		# Bellied sail: three panels angled to catch the light.
+		for pi in 3:
+			var panel := box(g, Vector3(0.10, 5.4, 1.35), Vector3(0.30 - absf(float(pi) - 1.0) * 0.30, 5.1, 0.05 - float(pi) * 1.28), sail_m)
+			panel.rotation.y = (float(pi) - 1.0) * 0.20
+		var stripe := box(g, Vector3(0.12, 1.05, 3.7), Vector3(0.16, 3.15, -1.2), mat("sail_stripe", C_VERMILION))
+		stripe.rotation.y = 0.0
+		var yard := cyl(g, 0.07, 0.07, 4.4, Vector3(0, 7.95, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
+		yard.rotation.x = PI / 2.0
+		var boom := cyl(g, 0.07, 0.07, 4.2, Vector3(0, 2.45, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
+		boom.rotation.x = PI / 2.0
+		for rig in [[Vector3(0, 9.0, 0.4), Vector3(0, 1.6, 5.2)], [Vector3(0, 9.0, 0.4), Vector3(0, 1.8, -4.4)],
+				[Vector3(0, 7.95, -3.3), Vector3(0, 1.5, -4.4)]]:
+			var a: Vector3 = rig[0]
+			var b: Vector3 = rig[1]
+			var line := cyl(g, 0.025, 0.025, a.distance_to(b), (a + b) * 0.5, hull_dark, 4)
+			line.look_at_from_position((a + b) * 0.5, b, Vector3.UP)
+			line.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+	sphere(g, 0.36, Vector3(0, 2.3, 4.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+	sphere(g, 0.30, Vector3(0, 2.5, -4.5), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 1.9, -4.5), hull_dark, 6)
 	var wake_mat := StandardMaterial3D.new()
-	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.22)
+	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.13)
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for wi in 4:
-		var wake := sphere(g, 0.7 + float(wi) * 0.4, Vector3(0, -0.22, -4.6 - float(wi) * 2.6), wake_mat, 0.08)
+		var wake := sphere(g, 0.55 + float(wi) * 0.35, Vector3(0, -0.30, -5.2 - float(wi) * 2.4), wake_mat, 0.05)
 		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return g
 
@@ -1132,9 +1220,9 @@ func build_landmarks() -> void:
 # frame is a place, not empty sky over cones.
 func rock_blob(parent: Node, pos: Vector3, r: float, material: Material,
 		sx := 1.0, sy := 1.0, sz := 1.0) -> MeshInstance3D:
-	var b := sphere(parent, r, pos, material)
+	var b := sphere(parent, r, pos, material, 1.0, 8) # rev10 faceted karst
 	b.scale = Vector3(sx, sy, sz)
-	b.rotation.y = rng.randf() * TAU
+	b.rotation = Vector3(rng.randf_range(-0.25, 0.25), rng.randf() * TAU, rng.randf_range(-0.25, 0.25))
 	return b
 
 func build_karang_lantern() -> void:
@@ -1730,20 +1818,42 @@ func build_vehicles() -> void:
 	gpos.y = height_at(gpos.x, gpos.z)
 	glider_node.position = gpos
 	add_child(glider_node)
-	# rev5: segmented wing with dihedral tips + tail fin + hanging lantern.
-	box(glider_node, Vector3(6.4, 0.18, 2.6), Vector3(0, 2.6, 0), mat("glider_wing", C_VERMILION))
+	# rev10: panelled fabric wing — cambered chord segments in
+	# vermilion/cream/gold, leading-edge spars, kingpost + cables to
+	# the wingtips, tailplane with fin. Not red planks.
+	var wing_m := mat("glider_wing", C_VERMILION)
+	var cream_m := mat("glider_cream", Color(0.96, 0.90, 0.78))
+	var gold_m := mat("glider_stripe", C_GOLD)
+	var frame_m := mat("glider_frame", Color(0.35, 0.24, 0.14))
+	for seg in 3:
+		var chord := box(glider_node, Vector3(6.4, 0.14, 0.95),
+			Vector3(0, 2.62 - float(seg) * 0.10, 0.95 - float(seg) * 0.92),
+			[gold_m, wing_m, cream_m][seg])
+		chord.rotation.x = -0.10 + float(seg) * 0.09
 	for side in [-1.0, 1.0]:
-		var tip := box(glider_node, Vector3(3.4, 0.15, 2.1), Vector3(side * 4.7, 2.95, -0.1), mat("glider_wing", C_VERMILION))
-		tip.rotation.z = side * -0.20
-		var tip2 := box(glider_node, Vector3(3.4, 0.17, 0.7), Vector3(side * 4.7, 2.97, 0.75), mat("glider_stripe", C_GOLD))
-		tip2.rotation.z = side * -0.20
-	box(glider_node, Vector3(6.4, 0.2, 0.8), Vector3(0, 2.62, 0.9), mat("glider_stripe", C_GOLD))
-	box(glider_node, Vector3(0.16, 1.5, 1.3), Vector3(0, 3.1, -2.2), mat("glider_wing", C_VERMILION))
+		for seg in 3:
+			var tip := box(glider_node, Vector3(3.4, 0.12, 0.80),
+				Vector3(side * 4.7, 2.97 - float(seg) * 0.09, 0.72 - float(seg) * 0.78),
+				[gold_m, wing_m, cream_m][seg])
+			tip.rotation.z = side * -0.20
+			tip.rotation.x = -0.10 + float(seg) * 0.09
+		var spar := cyl(glider_node, 0.09, 0.09, 6.6, Vector3(side * 3.2, 2.78, 1.28), frame_m, 6)
+		spar.rotation.z = PI / 2.0 + side * 0.10
+		# Kingpost cables out to each wingtip.
+		var a := Vector3(0, 4.15, 0.1)
+		var b := Vector3(side * 6.1, 3.25, 0.5)
+		var cable := cyl(glider_node, 0.025, 0.025, a.distance_to(b), (a + b) * 0.5, frame_m, 4)
+		cable.look_at_from_position((a + b) * 0.5, b, Vector3.UP)
+		cable.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+	cyl(glider_node, 0.09, 0.11, 1.6, Vector3(0, 3.4, 0.1), frame_m, 6) # kingpost
+	box(glider_node, Vector3(0.16, 1.5, 1.3), Vector3(0, 3.1, -2.2), wing_m)
+	box(glider_node, Vector3(0.18, 0.55, 1.3), Vector3(0, 3.55, -2.2), gold_m)
 	sphere(glider_node, 0.42, Vector3(0, 1.55, 0.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
-	box(glider_node, Vector3(0.5, 0.5, 4.6), Vector3(0, 2.2, 0.4), mat("glider_frame", Color(0.35, 0.24, 0.14)))
-	box(glider_node, Vector3(3.4, 0.16, 1.2), Vector3(0, 2.5, -2.2), mat("glider_wing", C_VERMILION))
+	box(glider_node, Vector3(0.5, 0.5, 4.6), Vector3(0, 2.2, 0.4), frame_m)
+	box(glider_node, Vector3(3.4, 0.14, 0.65), Vector3(0, 2.52, -1.95), wing_m)
+	box(glider_node, Vector3(3.4, 0.14, 0.55), Vector3(0, 2.46, -2.55), cream_m)
 	for lx in [-2.6, 2.6]:
-		cyl(glider_node, 0.1, 0.1, 2.6, Vector3(lx, 1.3, 0), mat("glider_frame", Color(0.35, 0.24, 0.14)), 6)
+		cyl(glider_node, 0.1, 0.1, 2.6, Vector3(lx, 1.3, 0), frame_m, 6)
 	label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
 
 # -------------------------------------------------------------- collectibles
