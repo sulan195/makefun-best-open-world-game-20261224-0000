@@ -497,3 +497,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev16 bergambar
   menunggu gerbang sesi utama (panel-rev16-1..4 di Drive panel-queue).
+
+- Panel laptop rev16 BERGAMBAR (25 Des 2026): Gemini web 5,6/10 win
+  55%, AI Studio 5,6/10 win 47%, PERBAIKI DULU. Pembunuh: sail/glide
+  datar/kosong, jurang key art bertahan.
+- 25 Des 2026 rev17 (push sesi utama menjawab vonis rev16 — komposisi
+  sail/glide sinematik): kamera kendaraan sinematik di gameplay —
+  FOV melebar ikut kecepatan (boat 62-69, glider 64-72), offset
+  sepertiga frame + look-ahead di pose; wake busa bentuk V panjang +
+  spray haluan di semua perahu; streamer pita bersegmen di ujung
+  sayap glider. Pose sail: kamera rendah 3/4, boat besar foreground
+  heel menembus Gate 2, armada midground, torii membingkai kanan,
+  karst latar. Pose glide: glider besar banking foreground kanan
+  streamer menjuntai, lengkung lentera + teras kuil midground,
+  glider kawan + jalur matahari laut latar, horizon sepertiga atas.
+  Iterasi pindai tiga putaran (pertama subjek terpotong kanan/bawah,
+  kedua glide kecil/langit kosong). Simtest PASS 23/23 (baru
+  cinematic_fx wake=228 streamers=12). Screenshot baru 4 1280x720
+  (150.801-200.940 byte <256KiB) pindai visual penuh 4/4 nol
+  overflow/tabrak. Ekspor pck 1.128.560 byte, game/ 40.977.989 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
+  rev17 bergambar menunggu gerbang sesi utama (panel-rev17-1..4 di
+  Drive panel-queue).

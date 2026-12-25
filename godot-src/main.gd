@@ -137,6 +137,11 @@ var trial_gates: Array = [] # rev13 {pos,kind,cleared,node,label}
 var gates_cleared := 0
 var clouds: Array = []
 var shot_cam_dist := 0.0
+var shot_cam_side := 0.0 # rev17 cinematic thirds offset
+var shot_cam_ahead := 0.0
+var shot_cam_fov := 0.0
+var wake_nodes: Array = []
+var streamer_nodes: Array = []
 var mats := {}
 var detail_textures := {} # rev16 procedural albedo+normal pairs by surface kind
 var detail_material_count := 0
@@ -1347,6 +1352,16 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	for wi in 4:
 		var wake := sphere(g, 0.55 + float(wi) * 0.35, Vector3(0, -0.30, -5.2 - float(wi) * 2.4), wake_mat, 0.05)
 		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# rev17 cinematic wake: long foam V + bow spray, reads at speed.
+	for side in [-1.0, 1.0]:
+		var arm := box(g, Vector3(0.55, 0.06, 17.0), Vector3(side * 3.4, -0.28, -11.5), wake_mat)
+		arm.rotation.y = side * 0.30
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wake_nodes.append(arm)
+		for si in 5:
+			var spray := sphere(g, 0.30 - float(si) * 0.035, Vector3(side * (1.25 + float(si) * 0.42), 0.15 + float(si) * 0.30, 3.6 - float(si) * 0.85), wake_mat, 0.55)
+			spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			wake_nodes.append(spray)
 	return g
 
 func tide_lantern(pos2: Vector2, idx: int) -> void:
@@ -2479,6 +2494,11 @@ func build_vehicles() -> void:
 		var pen := box(glider_node, Vector3(1.25, 0.34, 0.07), Vector3(side * 6.65, 3.18, -0.35), wing_m)
 		pen.rotation.z = side * 0.16
 		sphere(glider_node, 0.30, Vector3(side * 6.15, 2.78, 0.45), mat("lamp_glow", C_GOLD, 0.4, 2.2), 1.1, 10)
+		# rev17 wingtip streamers: segmented ribbons trailing the bank.
+		for seg_i in 6:
+			var seg := box(glider_node, Vector3(0.34, 0.05, 1.15), Vector3(side * (6.15 + sin(float(seg_i) * 0.9) * 0.35), 2.78 - float(seg_i) * 0.16, -0.6 - float(seg_i) * 1.05), wing_m if seg_i % 2 == 0 else gold_m)
+			seg.rotation.y = side * sin(float(seg_i) * 0.9) * 0.35
+			streamer_nodes.append(seg)
 		beam_between(glider_node, Vector3(side * 0.85, 0.55, -1.7), Vector3(side * 0.85, 0.55, 1.55), 0.075, frame_m, 6)
 		beam_between(glider_node, Vector3(side * 0.85, 0.55, 1.55), Vector3(side * 0.85, 0.95, 2.15), 0.075, frame_m, 6)
 	box(glider_node, Vector3(0.95, 0.22, 1.15), Vector3(0, 1.55, 0.15), mat("seat_leather", Color(0.42, 0.24, 0.14)))
@@ -3754,7 +3774,19 @@ func update_camera(delta: float) -> void:
 		cam_dist = lerpf(cam_dist, 25.0, delta * 2.0)
 	if shot_cam_dist > 0.0:
 		cam_dist = shot_cam_dist
-	var target := player.position + Vector3(0, 4.2, 0)
+	# rev17 cinematic camera: speed FOV kick in vehicles, thirds offset
+	# and look-ahead in staged shots: subject off-centre, layered depth.
+	var want_fov := 58.0
+	if mode == "boat":
+		want_fov = 62.0 + clampf(absf(speed_now) * 0.35, 0.0, 7.0)
+	elif mode == "glider":
+		want_fov = 64.0 + clampf(absf(speed_now) * 0.30, 0.0, 8.0)
+	if shot_cam_fov > 0.0:
+		want_fov = shot_cam_fov
+	camera.fov = want_fov if shot_mode != "" else lerpf(camera.fov, want_fov, clampf(delta * 2.5, 0, 1))
+	var fwd := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
+	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
+	var target := player.position + Vector3(0, 4.2, 0) + fwd * shot_cam_ahead + right * shot_cam_side
 	# Camera sits behind the courier: W walks away from the camera.
 	var offset := Vector3(
 		-sin(cam_yaw) * cos(cam_pitch),
@@ -3907,15 +3939,22 @@ func pose_shot(mode_name: String) -> void:
 			gates_cleared = 2
 			trial_gates[0]["cleared"] = true
 			trial_gates[1]["cleared"] = true
-			boat_node.position = Vector3(-362, 0.35, 282)
-			heading = atan2(-370.0 + 361.0, 222.0 - 252.0)
+			# rev17 peak moment: low camera astern-starboard, boat large
+			# lower-left foreground heeling through Gate 2, torii framing
+			# midground, lighthouse + karang lantern background.
+			boat_node.position = Vector3(-359, 0.35, 266)
+			heading = atan2(-370.0 + 359.0, 222.0 - 266.0)
 			boat_node.rotation.y = heading
+			boat_node.rotation.z = -0.10
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.46
-			cam_pitch = 0.17
-			shot_cam_dist = 30.0 # rev16: boat mesh detail must read
-			burst(Vector3(-360, 8, 258), C_GOLD, 70)
-			popup(Vector3(-360, 20, 258), "GATE 2 — TAILWIND!", C_GOLD)
+			cam_yaw = heading + 0.58
+			cam_pitch = 0.13
+			shot_cam_dist = 24.0
+			shot_cam_side = 2.0
+			shot_cam_ahead = 3.0
+			shot_cam_fov = 66.0
+			burst(Vector3(-360, 7, 258), C_GOLD, 90)
+			popup(Vector3(-360, 19, 258), "GATE 2 — TAILWIND!", C_GOLD)
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -3939,15 +3978,22 @@ func pose_shot(mode_name: String) -> void:
 			gates_cleared = 9
 			for gi in 9:
 				trial_gates[gi]["cleared"] = true
-			glider_node.position = Vector3(247, 50, -259)
-			heading = atan2(274.0 - 258.0, -282.0 + 270.0)
+			# rev17 peak moment: glider large banking foreground left,
+			# streamers trailing, lantern arch framing right, temple
+			# terraces below-ahead, sea horizon in the upper third.
+			glider_node.position = Vector3(240, 52, -254)
+			heading = atan2(274.0 - 240.0, -282.0 + 254.0)
 			glider_node.rotation.y = heading
+			glider_node.rotation.z = -0.38
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.27
-			cam_pitch = 0.25
-			shot_cam_dist = 22.0 # rev16: glider ribs/pennants must read
-			burst(Vector3(252, 50, -264), C_GOLD, 70)
-			popup(Vector3(252, 63, -264), "LANTERN ARCH — LIFT!", C_GOLD)
+			cam_yaw = heading + 0.58
+			cam_pitch = 0.10
+			shot_cam_dist = 20.0
+			shot_cam_side = 4.0
+			shot_cam_ahead = 6.0
+			shot_cam_fov = 68.0
+			burst(Vector3(252, 50, -264), C_GOLD, 90)
+			popup(Vector3(252, 62, -264), "LANTERN ARCH — LIFT!", C_GOLD)
 	update_objective()
 	update_camera(1.0)
 
@@ -3972,6 +4018,7 @@ func run_simtest() -> void:
 	check.call("trial_gates", trial_gates.size() == 12, str(trial_gates.size()))
 	check.call("living_routes", living_counts["route_boats"] >= 6 and living_counts["route_walkers"] >= 18 and living_counts["fellow_gliders"] == 3,
 		"boats=%d walkers=%d gliders=%d" % [living_counts["route_boats"], living_counts["route_walkers"], living_counts["fellow_gliders"]])
+	check.call("cinematic_fx", wake_nodes.size() >= 10 and streamer_nodes.size() >= 10, "wake=%d streamers=%d" % [wake_nodes.size(), streamer_nodes.size()])
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,

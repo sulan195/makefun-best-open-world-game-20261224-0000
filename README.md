@@ -85,6 +85,11 @@ chain of lit lanterns becomes your fast-travel network.
 - **Feel** — weighted third-person movement with sprint stamina, jump,
   boat heel and shallows, cart horse that refuses the sea, glider
   banking and thermals, procedural chimes, lantern light at dusk.
+- **Cinematic vehicle camera** — sailing and gliding widen the FOV with
+  speed; the courier boat throws a foam wake-V and bow spray, and the
+  summit glider trails segmented wingtip streamers through its bank,
+  so the peak moments (threading a lantern gate, catching a thermal
+  arch) read as motion, not scenery.
 
 Godot 4.7 (GL Compatibility): terrain, town, forest, volcano, people,
 animals, weather, sound and all surface detail textures are procedural
