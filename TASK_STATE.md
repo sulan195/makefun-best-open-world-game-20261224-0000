@@ -576,3 +576,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
   rev19 bergambar menunggu gerbang sesi utama (panel-rev19-1..4 di
   Drive panel-queue).
+- Panel laptop rev19 BERGAMBAR (25 Des 2026): Gemini web 5,3/10 win
+  54%, AI Studio 5,5/10 win 44%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: sail/glide datar, spektakel diakui tetapi belum mengangkat.
+- 25 Des 2026 rev20 (push sesi utama — dossier terkuat: gabungan rev6
+  skor tertinggi 6,9/64-65% dengan perbaikan terbaru, bukan spektakel
+  baru): pose sail kembali rute pemandangan rev6 (boat berlayar menuju
+  Karang Lighthouse + karang lantern raksasa, gates/armada/paus sebagai
+  kehidupan midground, torii tidak lagi memenuhi frame, popup/burst
+  dicabut); pose glide kembali garis rev6 ke Sunyi Temple (kuil +
+  teras + lengkung lentera tujuan terbaca, Lantern Ascension/kembang
+  api jadi langit, iterasi tiga putaran pose). Grade mendekati key art:
+  zenit navy dalam, fog senja tidak lagi wash merah muda, fog_sky_affect
+  0,55->0,32, glow/bloom diturunkan (lentera menyala, tidak membloom
+  menutupi frame), saturasi 1,24/kontras 1,12. HUD kembali bobot rev6:
+  pelat alpha 0,86->0,74, quest/status 282->262px, teks tetap terbaca.
+  Judul: baris pitch rev6 dalam kata dunia ("Five districts · eight
+  lanterns · one last light to carry home"), tanpa kebocoran spesifikasi.
+  README/outline ditulis ulang meyakinkan: hook + loop satu penyeberangan
+  (baca atlas -> menyeberang beda moda -> deed distrik -> gerbang
+  lentera -> nyalakan lentera) sebelum daftar sistem. Simtest PASS
+  25/25 (baru dossier_systems 10 landmark/8 bab/12 gates/5 deeds).
+  Screenshot baru 4 1280x720 (156.900-248.683 byte <256KiB) pindai
+  visual penuh 4/4 nol overflow/tabrak/potong. Ekspor pck 1.135.776
+  byte, game/ 40.985.205 byte (<48MiB), fileSizes diperbarui, layout
+  vendor dipertahankan. BELUM submit — beku 27 Des 06.00, submit final
+  06.30 WIB. Panel rev20 bergambar menunggu gerbang sesi utama
+  (panel-rev20-1..4 di Drive panel-queue).

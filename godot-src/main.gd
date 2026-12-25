@@ -195,7 +195,7 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
-	var plate_alpha := 0.86 # rev14: tegas — panel rev13 HUD tipis/tembus, teks tenggelam
+	var plate_alpha := 0.74 # rev20: rev6 dossier weight — readable, world shows through
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
@@ -671,17 +671,17 @@ func build_environment() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.62, 0.44, 0.42)
 	e.fog_density = 0.00065
-	e.fog_sky_affect = 0.55 # rev7: indigo zenith survives above dusk band
+	e.fog_sky_affect = 0.32 # rev20: navy zenith of the key art, not lavender wash
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.05
 	e.tonemap_white = 1.15
 	e.glow_enabled = true
-	e.glow_intensity = 0.85
+	e.glow_intensity = 0.55 # rev20: lanterns glow, they do not bloom over the frame
 	e.glow_strength = 1.1
-	e.glow_bloom = 0.12
+	e.glow_bloom = 0.05
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.18 # rev8: key-art navy/peach, not orange wash
-	e.adjustment_contrast = 1.08
+	e.adjustment_saturation = 1.24 # rev20: key-art navy/peach grade
+	e.adjustment_contrast = 1.12
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -2906,20 +2906,20 @@ func build_hud() -> void:
 	quest_panel_ref = AtlasPlate.new()
 	quest_panel_ref.accent = true
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(282, 0)
+	quest_panel_ref.custom_minimum_size = Vector2(262, 0) # rev20 lighter dossier HUD
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 19, C_GOLD, true)
+	quest_title = hud_label(qv, "", 18, C_GOLD, true)
 	gold_rule(qv)
 	quest_task = hud_label(qv, "", 15)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(252, 0)
+	quest_task.custom_minimum_size = Vector2(232, 0)
 	chain_label = hud_label(qv, "", 15, Color(1.0, 0.82, 0.42))
 	quest_meta = hud_label(qv, "", 13, C_TEAL_TEXT)
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_meta.custom_minimum_size = Vector2(252, 0)
+	quest_meta.custom_minimum_size = Vector2(232, 0)
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
@@ -2945,9 +2945,9 @@ func build_hud() -> void:
 	status_panel_ref = AtlasPlate.new()
 	status_panel_ref.accent = true
 	status_panel_ref.position = Vector2(14, 584)
-	status_panel_ref.custom_minimum_size = Vector2(282, 0)
+	status_panel_ref.custom_minimum_size = Vector2(262, 0)
 	hud.add_child(status_panel_ref)
-	status_label = hud_label(status_panel_ref, "", 14)
+	status_label = hud_label(status_panel_ref, "", 13)
 	# Minimap, bottom-right, in its own atlas frame.
 	mm_frame_ref = AtlasPlate.new()
 	mm_frame_ref.diamond = false
@@ -3088,6 +3088,7 @@ func build_hud() -> void:
 	counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	counts.custom_minimum_size = Vector2(560, 0)
 	hud_label(tv, "WASD · mouse to look · E interact · M atlas", 14)
+	hud_label(tv, "Five districts · eight lanterns · one last light to carry home", 14, C_GOLD, true) # rev20 rev6 pitch, in-world words
 	var start_plate := AtlasPlate.new()
 	start_plate.pill = true
 	start_plate.position = Vector2(392, 636)
@@ -3806,9 +3807,9 @@ func update_world(delta: float) -> void:
 	# of rev7's burnt-orange wash that flattened gameplay detail.
 	sun.light_color = Color(1.0, 0.70 + clampf(sun_h, 0, 1) * 0.20, 0.50 + clampf(sun_h, 0, 1) * 0.28)
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
-	sky_mat.sky_top_color = Color(0.035, 0.07, 0.26).lerp(Color(0.13, 0.27, 0.55), clampf(sun_h * 1.4, 0, 1))
+	sky_mat.sky_top_color = Color(0.025, 0.05, 0.20).lerp(Color(0.10, 0.22, 0.48), clampf(sun_h * 1.4, 0, 1)) # rev20 navy zenith
 	sky_mat.sky_horizon_color = Color(0.93, 0.52, 0.32).lerp(Color(0.76, 0.62, 0.62), clampf(sun_h * 1.5, 0, 1))
-	env.environment.fog_light_color = Color(0.58, 0.40, 0.40).lerp(Color(0.58, 0.56, 0.64), clampf(sun_h, 0, 1))
+	env.environment.fog_light_color = Color(0.42, 0.30, 0.34).lerp(Color(0.50, 0.48, 0.58), clampf(sun_h, 0, 1)) # rev20 dusk fog, not pink wash
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
@@ -4117,22 +4118,21 @@ func pose_shot(mode_name: String) -> void:
 			gates_cleared = 2
 			trial_gates[0]["cleared"] = true
 			trial_gates[1]["cleared"] = true
-			# rev17 peak moment: low camera astern-starboard, boat large
-			# lower-left foreground heeling through Gate 2, torii framing
-			# midground, lighthouse + karang lantern background.
-			boat_node.position = Vector3(-359, 0.35, 266)
-			heading = atan2(-370.0 + 359.0, 222.0 - 266.0)
+			# rev20 dossier curation: back to the rev6 scenic route —
+			# courier boat under way toward Karang Lighthouse and the
+			# giant karang lantern, gates/fleet/whale as midground life,
+			# not a torii filling the frame. Gates 2/12 already cleared.
+			boat_node.position = Vector3(-262, 0.35, 300)
+			heading = atan2(-305.0 + 262.0, 175.0 - 300.0)
 			boat_node.rotation.y = heading
-			boat_node.rotation.z = -0.10
+			boat_node.rotation.z = -0.06
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.42 # rev19 torii off the whale
-			cam_pitch = 0.16
-			shot_cam_dist = 27.0 # rev19 room for the whale arc left of frame
+			cam_yaw = heading + 0.34
+			cam_pitch = 0.19
+			shot_cam_dist = 36.0
 			shot_cam_side = 0.0
-			shot_cam_ahead = 5.0
-			shot_cam_fov = 66.0
-			burst(Vector3(-360, 7, 258), C_GOLD, 90)
-			popup(Vector3(-360, 19, 258), "GATE 2 — TAILWIND!", C_GOLD)
+			shot_cam_ahead = 4.0
+			shot_cam_fov = 64.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -4156,22 +4156,20 @@ func pose_shot(mode_name: String) -> void:
 			gates_cleared = 9
 			for gi in 9:
 				trial_gates[gi]["cleared"] = true
-			# rev17 peak moment: glider large banking foreground left,
-			# streamers trailing, lantern arch framing right, temple
-			# terraces below-ahead, sea horizon in the upper third.
-			glider_node.position = Vector3(240, 52, -254)
-			heading = atan2(274.0 - 240.0, -282.0 + 254.0)
+			# rev20 dossier curation: rev6 glide line into Sunyi Temple —
+			# stepped pyramid and terraces fill the destination, the
+			# Lantern Ascension and fireworks stay sky, not clutter.
+			glider_node.position = Vector3(240, 52, -280) # rev20 farther out: temple is the destination, ascension is sky
+			heading = atan2(300.0 - 240.0, -300.0 + 280.0)
 			glider_node.rotation.y = heading
-			glider_node.rotation.z = -0.38
+			glider_node.rotation.z = -0.30
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.58
-			cam_pitch = 0.10
-			shot_cam_dist = 27.0 # rev19 glider smaller, bursts + temple in frame
-			shot_cam_side = 2.0
-			shot_cam_ahead = 10.0
-			shot_cam_fov = 68.0
-			burst(Vector3(252, 50, -264), C_GOLD, 90)
-			popup(Vector3(252, 62, -264), "LANTERN ARCH — LIFT!", C_GOLD)
+			cam_yaw = heading + 0.22
+			cam_pitch = 0.18
+			shot_cam_dist = 34.0
+			shot_cam_side = 0.0
+			shot_cam_ahead = 7.0
+			shot_cam_fov = 66.0
 	update_objective()
 	update_camera(1.0)
 
@@ -4199,6 +4197,7 @@ func run_simtest() -> void:
 	check.call("cinematic_fx", wake_nodes.size() >= 10 and streamer_nodes.size() >= 10, "wake=%d streamers=%d" % [wake_nodes.size(), streamer_nodes.size()])
 	check.call("world_events", event_counts["whales"] >= 2 and event_counts["sky_lanterns"] >= 72 and event_counts["fireworks"] >= 3,
 		"whales=%d sky_lanterns=%d fireworks=%d" % [event_counts["whales"], event_counts["sky_lanterns"], event_counts["fireworks"]])
+	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,
