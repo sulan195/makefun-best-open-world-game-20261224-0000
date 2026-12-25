@@ -1,30 +1,31 @@
-# Panel brief — TIDEWALKER rev25 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev26 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
-ronde 1 (submission 01a2a87e) — slot aman; rev25 push keras sesudahnya,
+ronde 1 (submission 01a2a87e) — slot aman; rev26 push keras sesudahnya,
 BELUM tersubmit final. Beku 27 Des 06.00, submit final 06.30 WIB.
 
-Vonis panel rev24 BERGAMBAR: Gemini web 4,8/10 win 47%, AI Studio
-5,3/10 win 42%, PERBAIKI DULU. Pembunuh: gameplay primitif.
+Vonis panel rev25 BERGAMBAR: Gemini web 4,5/10 win 44%, AI Studio
+5,4/10 win 43%, PERBAIKI DULU. Pembunuh: belum daya tarik.
 Dossier terkuat rev6 6,9/64-65%.
 
-Rev25 = grade hero + declutter, tanpa melemahkan dossier
-(key art membuka, atlas malam, HUD bobot rev6): cahaya kunci
-sun 1,48, ambient 0,38 (bentuk terbaca bayangan, bukan wash
-datar), glow 0,34 (lentera tidak blob putih), saturasi 1,15/
-kontras 1,17, awan/pita awan ditipiskan. Pose sail ditarik
-(dist 35) torii jadi bingkai midground; pose glide rev24
-dijaga. Simtest PASS 30/30 (baru hero_grade). Screenshot 1280x720
-(157.548-222.769 byte <256KiB): 1-title-keyart, 2-atlas-map,
-3-sail-to-karang (36 km/h, Gates 2/12), 4-glide-last-light
-(57 km/h, Gates 9/12). Pindai visual penuh 4/4: nol overflow/tabrak.
-Ekspor web pck 1.143.200 byte, game/ 40.992.629 byte (<48MiB),
-layout vendor dipertahankan.
+Rev26 = daya tarik diegetik, tanpa melemahkan dossier
+(key art membuka, atlas malam, HUD bobot rev6): chevron aliran
+alpha 0,18/0,24 lebih tipis/kecil (bukan neon/overlay arcade),
+Lantern Ascension 110 titik confetti -> 80 lentera kertas besar
+terbaca bentuknya, kembang api lebih halus, kendaraan hero
+diperbesar (boat 1,28, glider 1,15) pose sail/glide didekatkan
+(dist 31/27). Simtest PASS 31/31 (baru signature_crossing).
+Screenshot 1280x720 (157.254-221.117 byte <256KiB):
+1-title-keyart, 2-atlas-map, 3-sail-to-karang (36 km/h,
+Gates 2/12), 4-glide-last-light (57 km/h, Gates 9/12). Pindai
+visual penuh 4/4: nol overflow/tabrak. Ekspor web pck
+1.143.360 byte, game/ 40.992.789 byte (<48MiB), layout vendor
+dipertahankan.
 
 Sisa jujur: mesh tetap prosedural low-poly walau bertekstur+berdetail;
 jurang key art-gameplay belum tertutup aset mesh eksternal; panel
-bergambar rev5-rev24 win 40-66% tanpa arah naik bertahan, jauh dari
+bergambar rev5-rev25 win 40-66% tanpa arah naik bertahan, jauh dari
 zona hadiah.
 
 Baseline zona: batas top-50 edisi sejenis flight 73,67%, escape-room

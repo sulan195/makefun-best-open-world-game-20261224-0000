@@ -2514,15 +2514,15 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 	root.position = center
 	add_child(root)
 	var spark_m := mat("firework_" + tag, color, 0.4, 1.9) # rev23 saturated but not blown yellow discs
-	sphere(root, 1.6, Vector3.ZERO, spark_m, 1.0, 12)
+	sphere(root, 1.1, Vector3.ZERO, spark_m, 1.0, 12) # rev26
 	for i in 42:
 		var fy := 1.0 - float(i) / 41.0 * 2.0
 		var fr := sqrt(maxf(0.0, 1.0 - fy * fy))
 		var theta := float(i) * 2.39996
 		var dir := Vector3(cos(theta) * fr, fy, sin(theta) * fr)
 		var reach := radius * (0.80 + 0.20 * detail_hash(i, 7, 99))
-		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.20, spark_m, 5) # rev23 finer trails
-		sphere(root, 0.80, dir * reach, spark_m, 1.0, 8) # rev23 spark heads, not discs
+		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.13, spark_m, 5) # rev26 finer trails
+		sphere(root, 0.55, dir * reach, spark_m, 1.0, 8) # rev26 spark heads, not confetti
 	# Launch trail falling back toward the temple terraces.
 	beam_between(root, Vector3(0, -radius * 0.5, 0), Vector3(1.5, -radius * 2.1, 1.0),
 		0.09, mat("lamp_glow", C_GOLD, 0.4, 2.0), 5)
@@ -2540,24 +2540,24 @@ func build_world_events() -> void:
 	make_tide_whale(Vector3(-384, 0, 268), 2.49, 0.68, 2.4, false)
 	# Lantern Ascension: paper lanterns spiral up from the Sunyi
 	# terraces, through the glide line, into the dusk.
-	for i in 110: # rev22 smaller/higher/wider still: panel rev21 lanterns read as blobs over the glider
+	for i in 80: # rev26 fewer, larger paper lanterns (panel rev25: confetti dots, no attraction)
 		var ang := float(i) * 2.39996
-		var rad := 34.0 + float(i % 28) * 5.2 # rev23 wider column, sky breathes
+		var rad := 42.0 + float(i % 24) * 6.0 # rev26 wider column, sky breathes
 		var base := Vector3(292.0 + cos(ang) * rad,
-			64.0 + float((i * 7) % 72), -292.0 + sin(ang) * rad * 0.82)
+			70.0 + float((i * 7) % 64), -292.0 + sin(ang) * rad * 0.82)
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.30 + float(i % 4) * 0.08, i % 3 != 0) # rev23 smaller sky lanterns
+		paper_lantern(node, Vector3.ZERO, 0.58 + float(i % 4) * 0.12, i % 3 != 0) # rev26 lantern shape reads, not dots
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
 	# Three bursts over the temple and the Ember Sea behind it.
 	# rev19: bursts pulled in over the temple and near-doubled, so the
 	# glide frame carries three coloured starbursts, not white specks.
-	make_firework(Vector3(300, 80, -330), 26.0, Color(1.0, 0.62, 0.15), 2.9, "gold")
-	make_firework(Vector3(345, 66, -300), 20.0, Color(1.0, 0.38, 0.22), 2.2, "verm")
-	make_firework(Vector3(255, 88, -330), 22.0, Color(0.30, 0.95, 0.90), 3.6, "teal")
+	make_firework(Vector3(300, 80, -330), 22.0, Color(1.0, 0.62, 0.15), 2.9, "gold")
+	make_firework(Vector3(345, 66, -300), 17.0, Color(1.0, 0.38, 0.22), 2.2, "verm")
+	make_firework(Vector3(255, 88, -330), 19.0, Color(0.30, 0.95, 0.90), 3.6, "teal")
 
 # Rev16 detailed glider visual shared by fellow couriers: cambered
 # three-strip fabric wing with dihedral tips, exposed ribs, leading-edge
@@ -2611,7 +2611,7 @@ func make_glider_visual(parent: Node, wing_m: Material) -> void:
 func build_vehicles() -> void:
 	# Courier boat at the west dock.
 	boat_node = make_boat(Vector3(-32, 0.35, 312), 0.4)
-	boat_node.scale = Vector3.ONE * 1.16 # rev16 courier boat presence
+	boat_node.scale = Vector3.ONE * 1.28 # rev26 hero presence (panel rev25: no attraction)
 	vehicle_labels["boat"] = label3d(boat_node, "COURIER BOAT — E", Vector3(0, 10.5, 0), 72, C_GOLD)
 	# Grain cart near Atlas Hall, horse included.
 	cart_node = Node3D.new()
@@ -2645,6 +2645,7 @@ func build_vehicles() -> void:
 	var gpos := Vector3(vb.x + 16, 0, vb.y + 26)
 	gpos.y = height_at(gpos.x, gpos.z)
 	glider_node.position = gpos
+	glider_node.scale = Vector3.ONE * 1.15 # rev26 hero presence
 	add_child(glider_node)
 	# rev10: panelled fabric wing — cambered chord segments in
 	# vermilion/cream/gold, leading-edge spars, kingpost + cables to
@@ -2895,18 +2896,18 @@ func make_flow_chevron(a: Vector3, b: Vector3, u: float, speed: float, material:
 	node.scale = Vector3.ONE * s
 	add_child(node)
 	for side in [-1.0, 1.0]:
-		var arm := box(node, Vector3(0.55, 0.10, 5.4), Vector3(side * 1.65, 0, -0.55), material)
+		var arm := box(node, Vector3(0.34, 0.07, 4.2), Vector3(side * 1.25, 0, -0.45), material) # rev26 finer, diegetic
 		arm.rotation.y = -side * 0.64 # tip points along travel
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flow_ribbons.append({"node": node, "a": a, "b": b, "u": u, "speed": speed})
 
 func build_flow_ribbons() -> void:
 	var current_mat := StandardMaterial3D.new()
-	current_mat.albedo_color = Color(0.45, 0.95, 0.88, 0.42)
+	current_mat.albedo_color = Color(0.55, 0.90, 0.82, 0.18) # rev26 foam-current whisper, not neon signage
 	current_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	current_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var thermal_mat := StandardMaterial3D.new()
-	thermal_mat.albedo_color = Color(1.0, 0.72, 0.30, 0.55)
+	thermal_mat.albedo_color = Color(1.0, 0.74, 0.36, 0.24) # rev26 warm thermal wisp, not arcade overlay
 	thermal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	thermal_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var sail_pts := [Vector2(-314, 330), Vector2(-330, 310), Vector2(-348, 294),
@@ -2916,14 +2917,14 @@ func build_flow_ribbons() -> void:
 		var a := Vector3(sail_pts[seg].x, 0.55, sail_pts[seg].y)
 		var b := Vector3(sail_pts[seg + 1].x, 0.55, sail_pts[seg + 1].y)
 		for k in 3:
-			make_flow_chevron(a, b, (float(k) + 0.5) / 3.0, 0.055, current_mat, 1.0)
+			make_flow_chevron(a, b, (float(k) + 0.5) / 3.0, 0.055, current_mat, 0.78)
 	var glide_pts := [Vector3(170, 65, -194), Vector3(196, 58, -218),
 		Vector3(226, 54, -244), Vector3(252, 50, -264), Vector3(274, 46, -282),
 		Vector3(292, 42, -295), Vector3(306, 38, -306), Vector3(320, 34, -320)]
 	for seg in glide_pts.size() - 1:
 		for k in 3:
 			make_flow_chevron(glide_pts[seg], glide_pts[seg + 1],
-				(float(k) + 0.5) / 3.0, 0.075, thermal_mat, 1.8)
+				(float(k) + 0.5) / 3.0, 0.075, thermal_mat, 1.25)
 
 # rev13: readable action, not empty scenery (panel rev12: sail/glide
 # minimal and flat). Six lantern gates thread the Karang channel —
@@ -4373,11 +4374,12 @@ func pose_shot(mode_name: String) -> void:
 			player.position = boat_node.position + Vector3(-sin(heading) * 4.2, 2.0, -cos(heading) * 4.2)
 			# rev25: pulled back so the torii is midground framing, not
 			# giant foreground poles crowding the boat (panel rev24).
+			# rev26: hero boat closer (scale 1.28), torii still midground.
 			cam_yaw = heading + 0.34
 			cam_pitch = 0.19
-			shot_cam_dist = 35.0
-			shot_cam_side = -3.0
-			shot_cam_ahead = 10.0
+			shot_cam_dist = 31.0
+			shot_cam_side = -2.0
+			shot_cam_ahead = 8.0
 			shot_cam_fov = 64.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
@@ -4423,11 +4425,12 @@ func pose_shot(mode_name: String) -> void:
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			# rev25: rev24 glide pose kept (closer poses cluttered the
 			# temple roof into frame); grade carries the improvement.
+			# rev26: hero glider closer (scale 1.15), temple below not roof-first.
 			cam_yaw = heading + 0.42
-			cam_pitch = 0.11
-			shot_cam_dist = 30.0
-			shot_cam_side = -4.0
-			shot_cam_ahead = 8.0
+			cam_pitch = 0.14
+			shot_cam_dist = 27.0
+			shot_cam_side = -3.0
+			shot_cam_ahead = 6.0
 			shot_cam_fov = 67.0
 	update_objective()
 	update_camera(1.0)
@@ -4461,6 +4464,7 @@ func run_simtest() -> void:
 	check.call("flow_ribbons", flow_ribbons.size() >= 40, str(flow_ribbons.size())) # rev23
 	check.call("sky_depth", sky_depth_count >= 280, str(sky_depth_count)) # rev24
 	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.4, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
+	check.call("signature_crossing", event_counts["sky_lanterns"] == 80 and boat_node.scale.x >= 1.25 and glider_node.scale.x >= 1.12, "sky_lanterns=%d boat=%.2f glider=%.2f" % [event_counts["sky_lanterns"], boat_node.scale.x, glider_node.scale.x]) # rev26
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

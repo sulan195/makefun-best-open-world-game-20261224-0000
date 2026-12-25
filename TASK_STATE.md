@@ -731,3 +731,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit — beku 27 Des 06.00, submit final
   06.30 WIB. Panel rev25 bergambar menunggu gerbang sesi utama
   (panel-rev25-1..4 di Drive panel-queue).
+
+- Panel laptop rev25 BERGAMBAR (25 Des 2026): Gemini web 4,5/10 win
+  44%, AI Studio 5,4/10 win 43%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: perbaikan membersihkan, belum menciptakan daya tarik;
+  gameplay primitif, jurang key art bertahan.
+- 26 Des 2026 rev26 (push sesi utama menjawab vonis rev25 — daya
+  tarik diegetik, dossier rev20-25 dipertahankan): chevron aliran
+  jadi bisikan arus/thermal diegetik (alpha 0,42/0,55->0,18/0,24,
+  lengan lebih tipis/pendek, skala sail 0,78 glide 1,25 — bukan
+  papan neon/overlay arcade); Lantern Ascension 110 lentera titik
+  confetti -> 80 lentera kertas lebih besar (0,58-0,94) kolom lebih
+  lebar/tinggi, bentuk lentera terbaca; kembang api lebih halus
+  (inti 1,6->1,1, percik 0,80->0,55, radius 26/20/22->22/17/19);
+  kendaraan hero diperbesar (boat 1,16->1,28, glider 1,15) dan
+  pose sail/glide didekatkan (dist 35->31 / 30->27) subjek mengisi
+  frame, torii tetap midground, kuil di bawah sayap bukan atap
+  dulu. Simtest PASS 31/31 (baru signature_crossing sky_lanterns=80
+  boat=1,28 glider=1,15), dijalankan ulang sesudah perubahan
+  terakhir. Screenshot 4 1280x720 (157.254-221.117 byte <256KiB;
+  judul identik) pindai visual penuh 4/4 nol overflow/tabrak HUD.
+  Ekspor pck 1.143.360 byte, game/ 40.992.789 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev26 bergambar
+  menunggu gerbang sesi utama (panel-rev26-1..4 di Drive panel-queue).

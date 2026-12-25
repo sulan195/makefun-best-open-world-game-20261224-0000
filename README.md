@@ -72,7 +72,7 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   lit windows, a spiral stair, rope bridges, a lantern-buoy channel and
   reef stacks on the sail in. A tide-whale with paper lanterns strung
   along its back breaches beside the gate lane with its calf; over
-  Sunyi Temple the Lantern Ascension sends 110 paper lanterns spiralling
+  Sunyi Temple the Lantern Ascension sends 80 paper lanterns spiralling
   through the glide line under three firework bursts. Both are charted
   on the atlas. Thirty-two lantern route beacons mark the way you
   actually travel — bobbing buoys up the Karang channel and floating
