@@ -83,7 +83,10 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   The crossing itself is visible: forty-five translucent flow
   chevrons stream with the tide current up the Karang channel and
   along the summit-to-temple thermal line, and the objective route
-  is a string of paper lanterns, not debug dots.
+  is a string of paper lanterns, not debug dots. Overhead the dusk
+  has depth: 260 stars prick the zenith, a crescent moon hangs over
+  the western sea, and long cloud bands layer warm undersides under
+  dark tops.
 - **Atlas-plate HUD + night chart** — quest, compass, status, minimap,
   map and toasts share one lantern/atlas skin: translucent indigo,
   double brass frames, lantern gold `#ffc857`, serif chapter headers,

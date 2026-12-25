@@ -680,3 +680,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00, submit final 06.30 WIB. Panel rev23 bergambar
   menunggu gerbang sesi utama (panel-rev23-1..4 di Drive panel-queue).
+
+- Panel laptop rev23 BERGAMBAR (25 Des 2026): Gemini web 5,1/10 win
+  49%, AI Studio 5,4/10 win 44%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: sail/glide datar, chevron/wake membantu tipis, jurang
+  key art bertahan.
+- 25 Des 2026 rev24 (push sesi utama menjawab vonis rev23 — kedalaman
+  langit + pose subjek, dossier rev20-23 dipertahankan): build_sky_props
+  diperluas — 260 bintang zenit, bulan sabit di atas laut barat, 18
+  pita awan panjang berlapis underside hangat/puncak gelap (langit
+  tidak lagi wash ungu datar di kedua frame terjuri). Pose sail:
+  perahu di air kanal terbuka (-330,292), kamera sisi laut menghadap
+  utara menyusuri kanal (yaw heading+0,50, dist 26) — gerbang torii
+  foreground, garis beacon + chevron arus terbaca, kurir terlihat di
+  buritan berlentera, mercusuar+karang tujuan, pantai strip bukan
+  separuh pasir kosong. Pose glide: kamera menyamping (yaw
+  heading+0,42, dist 30, pitch 0,11) glider utuh bersiluet melawan
+  laut/langit, kurir tergantung bawah sayap, teras kuil tujuan di
+  bawah. Iterasi pindai: sail pertama salah sisi menghadap darat +
+  pita awan blob merah muda — yaw dibalik, pita ditipiskan
+  (alpha 0,34/0,42, squash 0,08/0,07), diambil ulang. Simtest PASS
+  29/29 (baru sky_depth 298). Screenshot 4 1280x720
+  (157.034-221.308 byte <256KiB) pindai visual penuh 4/4 nol
+  overflow/tabrak HUD. Ekspor pck 1.143.152 byte, game/ 40.992.581
+  byte (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
+  rev24 bergambar menunggu gerbang sesi utama (panel-rev24-1..4 di
+  Drive panel-queue).
