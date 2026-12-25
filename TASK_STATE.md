@@ -651,3 +651,32 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev22 bergambar
   menunggu gerbang sesi utama (panel-rev22-1..4 di Drive panel-queue).
+
+- Panel laptop rev22 BERGAMBAR (25 Des 2026): Gemini web 5,2/10 win
+  51%, AI Studio 5,3/10 win 43%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: sail/glide datar, prop pantai membantu tipis, jurang
+  key art bertahan.
+- 25 Des 2026 rev23 (push sesi utama menjawab vonis rev22 — penyeberangan
+  terlihat, bukan prop lagi, dossier rev20-22 dipertahankan):
+  build_flow_ribbons() 45 chevron aliran tembus cahaya bergerak di
+  update_world — 24 chevron arus pasang teal mengalir naik kanal
+  Karang, 21 chevron thermal emas sepanjang garis summit-temple;
+  rute objektif jadi untaian lentera kertas (bukan titik debug kuning
+  di darat); wake-V + spray ditegaskan (alpha 0,13->0,38, lengan
+  lebih lebar/panjang/naik ke permukaan); layar ber-livery pelabuhan
+  dua muka (pita vermilion + emas); sayap glider krem di depan,
+  emas tengah, vermilion tepi belakang (pemain + kawan); langit
+  glide dideclutter — lentera langit lebih kecil/tinggi/kolom lebar,
+  kembang api emisi 2,8->1,9 inti/percik diperkecil (bukan cakram
+  kuning), beacon glide 0,72->0,55. Pose sail kamera 3/4 (yaw +0,42,
+  dist 27) livery layar terbaca + garis arus diagonal; pose glide
+  ditarik (dist 26, yaw +0,28) kuil terbaca utuh bawah sayap.
+  Iterasi pindai: glide pertama lentera arch raksasa foreground +
+  glider kecil, chevron pertama menunjuk mundur — diperbaiki dan
+  diambil ulang. Simtest PASS 28/28 (baru flow_ribbons 45).
+  Screenshot 4 1280x720 (156.790-227.903 byte <256KiB; judul identik)
+  pindai visual penuh 4/4 nol overflow/tabrak HUD. Ekspor pck
+  1.141.552 byte, game/ 40.990.981 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00, submit final 06.30 WIB. Panel rev23 bergambar
+  menunggu gerbang sesi utama (panel-rev23-1..4 di Drive panel-queue).

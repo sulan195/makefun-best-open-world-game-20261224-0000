@@ -147,6 +147,7 @@ var sky_lanterns: Array = [] # rev18 {node,base,phase,speed}
 var firework_bursts: Array = [] # rev18 {node,phase}
 var route_beacons: Array = [] # rev21 {node,base,phase} lantern route markers
 var shore_detail_count := 0 # rev22 layered shore props sail/glide coasts
+var flow_ribbons: Array = [] # rev23 {node,a,b,u,speed} current + thermal chevrons
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -645,6 +646,7 @@ func _ready() -> void:
 	build_world_events()
 	build_route_beacons()
 	build_shore_depth()
+	build_flow_ribbons()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -1337,6 +1339,11 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 			panel.rotation.y = (float(pi) - 1.0) * 0.20
 		var stripe := box(g, Vector3(0.12, 1.05, 3.7), Vector3(0.16, 3.15, -1.2), mat("sail_stripe", C_VERMILION))
 		stripe.rotation.y = 0.0
+		# rev23 painted bands on both faces: the sail reads as cloth
+		# with a harbour livery from either quarter, not a white board.
+		for band_x in [0.20, -0.20]:
+			box(g, Vector3(0.10, 0.55, 3.7), Vector3(band_x, 6.95, -1.2), mat("sail_stripe", C_VERMILION))
+			box(g, Vector3(0.10, 0.40, 3.7), Vector3(band_x, 4.35, -1.2), mat("gate_flag", C_GOLD))
 		# Horizontal battens + reef lines over the woven cloth texture.
 		for batten_y in [3.95, 5.05, 6.15, 7.25]:
 			beam_between(g, Vector3(0.38, batten_y, 0.55), Vector3(0.38, batten_y, -2.95), 0.045, hull_dark, 5)
@@ -1357,7 +1364,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	sphere(g, 0.30, Vector3(0, 3.25, -4.45), mat("lamp_glow", C_GOLD, 0.4, 2.4))
 	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 2.65, -4.45), hull_dark, 6)
 	var wake_mat := StandardMaterial3D.new()
-	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.13)
+	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.38) # rev23 wake reads at screenshot scale
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for wi in 4:
@@ -1365,12 +1372,12 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# rev17 cinematic wake: long foam V + bow spray, reads at speed.
 	for side in [-1.0, 1.0]:
-		var arm := box(g, Vector3(0.55, 0.06, 17.0), Vector3(side * 3.4, -0.28, -11.5), wake_mat)
+		var arm := box(g, Vector3(0.95, 0.07, 20.0), Vector3(side * 3.8, -0.05, -13.0), wake_mat)
 		arm.rotation.y = side * 0.30
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wake_nodes.append(arm)
 		for si in 5:
-			var spray := sphere(g, 0.30 - float(si) * 0.035, Vector3(side * (1.25 + float(si) * 0.42), 0.15 + float(si) * 0.30, 3.6 - float(si) * 0.85), wake_mat, 0.55)
+			var spray := sphere(g, 0.42 - float(si) * 0.045, Vector3(side * (1.25 + float(si) * 0.48), 0.15 + float(si) * 0.34, 3.6 - float(si) * 0.85), wake_mat, 0.55)
 			spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			wake_nodes.append(spray)
 	return g
@@ -2457,16 +2464,16 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 	var root := Node3D.new()
 	root.position = center
 	add_child(root)
-	var spark_m := mat("firework_" + tag, color, 0.4, 2.8) # rev19 saturated, not white dots
-	sphere(root, 3.0, Vector3.ZERO, spark_m, 1.0, 12)
+	var spark_m := mat("firework_" + tag, color, 0.4, 1.9) # rev23 saturated but not blown yellow discs
+	sphere(root, 1.6, Vector3.ZERO, spark_m, 1.0, 12)
 	for i in 42:
 		var fy := 1.0 - float(i) / 41.0 * 2.0
 		var fr := sqrt(maxf(0.0, 1.0 - fy * fy))
 		var theta := float(i) * 2.39996
 		var dir := Vector3(cos(theta) * fr, fy, sin(theta) * fr)
 		var reach := radius * (0.80 + 0.20 * detail_hash(i, 7, 99))
-		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.32, spark_m, 5) # rev19 thick trails
-		sphere(root, 1.25, dir * reach, spark_m, 1.0, 8) # rev19 fat spark heads
+		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.20, spark_m, 5) # rev23 finer trails
+		sphere(root, 0.80, dir * reach, spark_m, 1.0, 8) # rev23 spark heads, not discs
 	# Launch trail falling back toward the temple terraces.
 	beam_between(root, Vector3(0, -radius * 0.5, 0), Vector3(1.5, -radius * 2.1, 1.0),
 		0.09, mat("lamp_glow", C_GOLD, 0.4, 2.0), 5)
@@ -2486,13 +2493,13 @@ func build_world_events() -> void:
 	# terraces, through the glide line, into the dusk.
 	for i in 110: # rev22 smaller/higher/wider still: panel rev21 lanterns read as blobs over the glider
 		var ang := float(i) * 2.39996
-		var rad := 26.0 + float(i % 28) * 4.4
+		var rad := 34.0 + float(i % 28) * 5.2 # rev23 wider column, sky breathes
 		var base := Vector3(292.0 + cos(ang) * rad,
-			56.0 + float((i * 7) % 72), -292.0 + sin(ang) * rad * 0.82)
+			64.0 + float((i * 7) % 72), -292.0 + sin(ang) * rad * 0.82)
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.40 + float(i % 4) * 0.10, i % 3 != 0)
+		paper_lantern(node, Vector3.ZERO, 0.30 + float(i % 4) * 0.08, i % 3 != 0) # rev23 smaller sky lanterns
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
@@ -2514,13 +2521,13 @@ func make_glider_visual(parent: Node, wing_m: Material) -> void:
 	for seg in 3:
 		var chord := box(parent, Vector3(6.4, 0.14, 0.95),
 			Vector3(0, 2.62 - float(seg) * 0.10, 0.95 - float(seg) * 0.92),
-			[gold_m, wing_m, cream_m][seg])
+			[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
 		chord.rotation.x = -0.10 + float(seg) * 0.09
 	for side in [-1.0, 1.0]:
 		for seg in 3:
 			var tip := box(parent, Vector3(3.4, 0.12, 0.80),
 				Vector3(side * 4.7, 2.97 - float(seg) * 0.09, 0.72 - float(seg) * 0.78),
-				[gold_m, wing_m, cream_m][seg])
+				[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
 			tip.rotation.z = side * -0.20
 			tip.rotation.x = -0.10 + float(seg) * 0.09
 		var spar := cyl(parent, 0.09, 0.09, 6.6, Vector3(side * 3.2, 2.78, 1.28), frame_m, 6)
@@ -2600,13 +2607,13 @@ func build_vehicles() -> void:
 	for seg in 3:
 		var chord := box(glider_node, Vector3(6.4, 0.14, 0.95),
 			Vector3(0, 2.62 - float(seg) * 0.10, 0.95 - float(seg) * 0.92),
-			[gold_m, wing_m, cream_m][seg])
+			[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
 		chord.rotation.x = -0.10 + float(seg) * 0.09
 	for side in [-1.0, 1.0]:
 		for seg in 3:
 			var tip := box(glider_node, Vector3(3.4, 0.12, 0.80),
 				Vector3(side * 4.7, 2.97 - float(seg) * 0.09, 0.72 - float(seg) * 0.78),
-				[gold_m, wing_m, cream_m][seg])
+				[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
 			tip.rotation.z = side * -0.20
 			tip.rotation.x = -0.10 + float(seg) * 0.09
 		var spar := cyl(glider_node, 0.09, 0.09, 6.6, Vector3(side * 3.2, 2.78, 1.28), frame_m, 6)
@@ -2744,7 +2751,7 @@ func build_route_beacons() -> void:
 		var node := Node3D.new()
 		node.position = pos
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.72)
+		paper_lantern(node, Vector3.ZERO, 0.55) # rev23 not a foreground blob
 		route_beacons.append({"node": node, "base": pos, "phase": 20.0 + float(i) * 0.9})
 
 
@@ -2826,6 +2833,48 @@ func build_shore_depth() -> void:
 			var pool2 := cyl(self, 2.8, 3.1, 0.16, Vector3(x2, 0.32, z2), pool_m, 14)
 			pool2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			shore_detail_count += 1
+
+# rev23: flow ribbons — the crossing itself made visible (panel rev22:
+# sail/glide still flat). Translucent chevrons stream up the Karang
+# channel with the tide current and along the summit-to-temple thermal
+# line, so both judged frames carry direction, depth and motion even
+# in a still. They animate in update_world along their segments.
+func make_flow_chevron(a: Vector3, b: Vector3, u: float, speed: float, material: Material, s: float) -> void:
+	var node := Node3D.new()
+	node.position = a.lerp(b, u)
+	node.rotation.y = atan2(b.x - a.x, b.z - a.z)
+	node.scale = Vector3.ONE * s
+	add_child(node)
+	for side in [-1.0, 1.0]:
+		var arm := box(node, Vector3(0.55, 0.10, 5.4), Vector3(side * 1.65, 0, -0.55), material)
+		arm.rotation.y = -side * 0.64 # tip points along travel
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flow_ribbons.append({"node": node, "a": a, "b": b, "u": u, "speed": speed})
+
+func build_flow_ribbons() -> void:
+	var current_mat := StandardMaterial3D.new()
+	current_mat.albedo_color = Color(0.45, 0.95, 0.88, 0.42)
+	current_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	current_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var thermal_mat := StandardMaterial3D.new()
+	thermal_mat.albedo_color = Color(1.0, 0.72, 0.30, 0.55)
+	thermal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	thermal_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var sail_pts := [Vector2(-314, 330), Vector2(-330, 310), Vector2(-348, 294),
+		Vector2(-360, 258), Vector2(-370, 222), Vector2(-376, 188),
+		Vector2(-368, 154), Vector2(-348, 126), Vector2(-328, 102)]
+	for seg in sail_pts.size() - 1:
+		var a := Vector3(sail_pts[seg].x, 0.55, sail_pts[seg].y)
+		var b := Vector3(sail_pts[seg + 1].x, 0.55, sail_pts[seg + 1].y)
+		for k in 3:
+			make_flow_chevron(a, b, (float(k) + 0.5) / 3.0, 0.055, current_mat, 1.0)
+	var glide_pts := [Vector3(170, 65, -194), Vector3(196, 58, -218),
+		Vector3(226, 54, -244), Vector3(252, 50, -264), Vector3(274, 46, -282),
+		Vector3(292, 42, -295), Vector3(306, 38, -306), Vector3(320, 34, -320)]
+	for seg in glide_pts.size() - 1:
+		for k in 3:
+			make_flow_chevron(glide_pts[seg], glide_pts[seg + 1],
+				(float(k) + 0.5) / 3.0, 0.075, thermal_mat, 1.8)
 
 # rev13: readable action, not empty scenery (panel rev12: sail/glide
 # minimal and flat). Six lantern gates thread the Karang channel —
@@ -3546,7 +3595,12 @@ func update_objective() -> void:
 		var t := float(s + 1) / 27.0
 		var p := from.lerp(target, t) + Vector2(sin(t * PI) * 18.0, 0)
 		var y := maxf(height_at(p.x, p.y), 0.3)
-		var dot := sphere(self, 0.38, Vector3(p.x, y + 1.1, p.y), mat("route_dot", Color(1.0, 0.62, 0.12), 0.3, 1.3))
+		# rev23: the objective route is a string of paper lanterns,
+		# not debug dots (panel rev22 sail frame).
+		var dot := Node3D.new()
+		dot.position = Vector3(p.x, y + 1.1, p.y)
+		add_child(dot)
+		paper_lantern(dot, Vector3.ZERO, 0.34)
 		route_markers.append(dot)
 
 func burst(pos: Vector3, color: Color, amount := 180) -> void:
@@ -4061,6 +4115,11 @@ func update_world(delta: float) -> void:
 		var rbase: Vector3 = rb["base"]
 		rb["node"].position = rbase + Vector3(0, sin(time_played * 1.1 + rb["phase"]) * 0.45, 0)
 		rb["node"].rotation.z = sin(time_played * 0.9 + rb["phase"]) * 0.06
+	for fr in flow_ribbons: # rev23 current/thermal chevrons stream along their line
+		var fu := fposmod(fr["u"] + time_played * fr["speed"], 1.0)
+		var fa: Vector3 = fr["a"]
+		var fb: Vector3 = fr["b"]
+		fr["node"].position = fa.lerp(fb, fu)
 	for fw in firework_bursts:
 		var pulse := 0.86 + 0.16 * sin(time_played * 0.9 + fw["phase"])
 		fw["node"].scale = Vector3.ONE * pulse
@@ -4251,17 +4310,19 @@ func pose_shot(mode_name: String) -> void:
 			# rev22: rev21 composition kept (two closer poses cropped
 			# boat/gate); depth now comes from shore detail + beacon
 			# reflection streaks in the world itself.
+			# rev23: three-quarter camera so the sail livery reads and
+			# the current-ribbon line runs diagonally through frame.
 			boat_node.position = Vector3(-302, 0.35, 302)
 			heading = atan2(-340.0 + 302.0, 200.0 - 302.0)
 			boat_node.rotation.y = heading
 			boat_node.rotation.z = -0.08
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.20
-			cam_pitch = 0.17
-			shot_cam_dist = 30.0
-			shot_cam_side = -2.0
-			shot_cam_ahead = 9.0
-			shot_cam_fov = 66.0
+			cam_yaw = heading + 0.42
+			cam_pitch = 0.19
+			shot_cam_dist = 27.0
+			shot_cam_side = -3.0
+			shot_cam_ahead = 7.0
+			shot_cam_fov = 64.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -4293,17 +4354,19 @@ func pose_shot(mode_name: String) -> void:
 			# rev22: rev21 composition kept; smaller/higher sky
 			# lanterns + thin objective beam + Sunyi shore detail
 			# carry the improvement (closer poses cropped the wing).
-			glider_node.position = Vector3(254, 50, -284)
-			heading = atan2(300.0 - 254.0, -300.0 + 284.0)
+			# rev23: pulled back/up so the temple reads whole under
+			# the wing and the thermal ribbons lead into it.
+			glider_node.position = Vector3(252, 51, -282)
+			heading = atan2(300.0 - 252.0, -300.0 + 282.0)
 			glider_node.rotation.y = heading
 			glider_node.rotation.z = -0.34
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.24
-			cam_pitch = 0.16
-			shot_cam_dist = 24.0
+			cam_yaw = heading + 0.28
+			cam_pitch = 0.19
+			shot_cam_dist = 26.0
 			shot_cam_side = -2.0
-			shot_cam_ahead = 10.0
-			shot_cam_fov = 68.0
+			shot_cam_ahead = 11.0
+			shot_cam_fov = 67.0
 	update_objective()
 	update_camera(1.0)
 
@@ -4333,6 +4396,7 @@ func run_simtest() -> void:
 		"whales=%d sky_lanterns=%d fireworks=%d" % [event_counts["whales"], event_counts["sky_lanterns"], event_counts["fireworks"]])
 	check.call("route_beacons", route_beacons.size() >= 30, str(route_beacons.size())) # rev21
 	check.call("shore_depth", shore_detail_count >= 60, str(shore_detail_count)) # rev22
+	check.call("flow_ribbons", flow_ribbons.size() >= 40, str(flow_ribbons.size())) # rev23
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

@@ -80,6 +80,10 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   doubled by an amber reflection streak on the water. Both judged
   coasts carry layered shore detail — rock stacks, dune grass,
   driftwood, glassy tide pools and foam collars along the waterline.
+  The crossing itself is visible: forty-five translucent flow
+  chevrons stream with the tide current up the Karang channel and
+  along the summit-to-temple thermal line, and the objective route
+  is a string of paper lanterns, not debug dots.
 - **Atlas-plate HUD + night chart** — quest, compass, status, minimap,
   map and toasts share one lantern/atlas skin: translucent indigo,
   double brass frames, lantern gold `#ffc857`, serif chapter headers,
@@ -96,10 +100,11 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   temple cornice trim and corner stupas, the Karang Lantern timber
   balconies and banners.
 - **Feel** — weighted third-person movement with sprint stamina and
-  jump, boat heel and shallows with a foam wake-V and bow spray, a cart
-  horse that refuses the sea, glider banking with wingtip streamers and
-  thermals, a speed-widening vehicle camera, procedural chimes, and
-  lantern light at dusk.
+  jump, boat heel and shallows with a foam wake-V and bow spray under
+  a harbour-livery sail, a cart horse that refuses the sea, glider
+  banking with wingtip streamers and thermals under a cream wing with
+  a vermilion trailing edge, a speed-widening vehicle camera,
+  procedural chimes, and lantern light at dusk.
 
 Godot 4.7 (GL Compatibility): terrain, town, forest, volcano, people,
 animals, weather, sound and all surface detail textures are procedural
