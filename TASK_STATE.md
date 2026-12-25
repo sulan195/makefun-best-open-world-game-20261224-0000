@@ -603,3 +603,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   vendor dipertahankan. BELUM submit — beku 27 Des 06.00, submit final
   06.30 WIB. Panel rev20 bergambar menunggu gerbang sesi utama
   (panel-rev20-1..4 di Drive panel-queue).
+- Panel laptop rev20 BERGAMBAR (25 Des 2026): Gemini web 5,6/10 win
+  55%, AI Studio 5,0/10 win 40%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: sail/glide datar, pemulihan komposisi rev6 belum
+  mengangkat, jurang key art bertahan.
+- 25 Des 2026 rev21 (push sesi utama menjawab vonis rev20 — perkuat
+  sail/glide tanpa melemahkan dossier rev20): build_route_beacons()
+  32 lantern route beacons nyata (18 pelampung lentera berayun di
+  kanal Karang + 14 penanda melayang jalur glide summit-temple,
+  bergerak di update_world) — garis navigasi yang diikuti pemain.
+  Lantern Ascension: lentera langit lebih kecil (0,52-0,91), kolom
+  lebih lebar/tinggi; emisi paper lantern diturunkan + amber
+  (2,4->1,25) tidak lagi blob putih overexposed. Label kendaraan
+  sembunyi saat dinaiki. Pose sail: boat besar di kanal, garis
+  beacon + gerbang torii + mercusuar + karang satu frame (dist 30);
+  pose glide: sayap glider foreground, teras Sunyi Temple +
+  lengkung lentera + ascension hangat (dist 24). Iterasi pindai
+  tiga putaran (terlalu dekat/ramai + label raksasa -> tengah ->
+  diterima). Simtest PASS 26/26 (baru route_beacons 32). Screenshot
+  baru 4 1280x720 (157.000-231.647 byte <256KiB; judul identik
+  rev20) pindai visual penuh 4/4 nol overflow/tabrak. Ekspor pck
+  1.136.656 byte, game/ 40.986.085 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00, submit final 06.30 WIB. Panel rev21 bergambar
+  menunggu gerbang sesi utama (panel-rev21-1..4 di Drive panel-queue).

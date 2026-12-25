@@ -74,7 +74,9 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   along its back breaches beside the gate lane with its calf; over
   Sunyi Temple the Lantern Ascension sends 110 paper lanterns spiralling
   through the glide line under three firework bursts. Both are charted
-  on the atlas.
+  on the atlas. Thirty-two lantern route beacons mark the way you
+  actually travel — bobbing buoys up the Karang channel and floating
+  markers along the summit-to-temple glide line.
 - **Atlas-plate HUD + night chart** — quest, compass, status, minimap,
   map and toasts share one lantern/atlas skin: translucent indigo,
   double brass frames, lantern gold `#ffc857`, serif chapter headers,

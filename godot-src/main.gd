@@ -145,6 +145,8 @@ var streamer_nodes: Array = []
 var tide_whales: Array = [] # rev18 {root,body,center,phase,base_yaw}
 var sky_lanterns: Array = [] # rev18 {node,base,phase,speed}
 var firework_bursts: Array = [] # rev18 {node,phase}
+var route_beacons: Array = [] # rev21 {node,base,phase} lantern route markers
+var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
 var detail_textures := {} # rev16 procedural albedo+normal pairs by surface kind
@@ -640,6 +642,7 @@ func _ready() -> void:
 	build_trial_gates()
 	build_living_routes()
 	build_world_events()
+	build_route_beacons()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -2479,15 +2482,15 @@ func build_world_events() -> void:
 	make_tide_whale(Vector3(-384, 0, 268), 2.49, 0.68, 2.4, false)
 	# Lantern Ascension: paper lanterns spiral up from the Sunyi
 	# terraces, through the glide line, into the dusk.
-	for i in 110: # rev19 denser ascension column
+	for i in 110: # rev21 wider, higher, smaller: warm sky, not white blobs over the glider
 		var ang := float(i) * 2.39996
-		var rad := 10.0 + float(i % 28) * 2.7 # rev19 tighter column over the glide line
+		var rad := 18.0 + float(i % 28) * 3.6
 		var base := Vector3(292.0 + cos(ang) * rad,
-			36.0 + float((i * 7) % 80), -292.0 + sin(ang) * rad * 0.82)
+			48.0 + float((i * 7) % 72), -292.0 + sin(ang) * rad * 0.82)
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.95 + float(i % 4) * 0.25, i % 3 != 0) # rev19 lanterns read as lanterns, not dots
+		paper_lantern(node, Vector3.ZERO, 0.52 + float(i % 4) * 0.13, i % 3 != 0)
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
@@ -2551,7 +2554,7 @@ func build_vehicles() -> void:
 	# Courier boat at the west dock.
 	boat_node = make_boat(Vector3(-32, 0.35, 312), 0.4)
 	boat_node.scale = Vector3.ONE * 1.16 # rev16 courier boat presence
-	label3d(boat_node, "COURIER BOAT — E", Vector3(0, 10.5, 0), 72, C_GOLD)
+	vehicle_labels["boat"] = label3d(boat_node, "COURIER BOAT — E", Vector3(0, 10.5, 0), 72, C_GOLD)
 	# Grain cart near Atlas Hall, horse included.
 	cart_node = Node3D.new()
 	var cart_pos := Vector3(44, 0, 222)
@@ -2577,7 +2580,7 @@ func build_vehicles() -> void:
 	for lx in [-0.38, 0.38]:
 		for lz in [-1.0, 1.0]:
 			cyl(horse, 0.15, 0.18, 1.35, Vector3(lx, 0.67, lz), mat("horse", Color(0.45, 0.30, 0.20)), 8)
-	label3d(cart_node, "GRAIN CART — E", Vector3(0, 5.6, 0), 72, C_GOLD)
+	vehicle_labels["cart"] = label3d(cart_node, "GRAIN CART — E", Vector3(0, 5.6, 0), 72, C_GOLD)
 	# Glider frame on the summit.
 	glider_node = Node3D.new()
 	var vb: Vector2 = LANDMARKS[5]["pos"]
@@ -2641,7 +2644,7 @@ func build_vehicles() -> void:
 	box(glider_node, Vector3(0.95, 0.22, 1.15), Vector3(0, 1.55, 0.15), mat("seat_leather", Color(0.42, 0.24, 0.14)))
 	var seat_back := box(glider_node, Vector3(0.95, 1.05, 0.20), Vector3(0, 2.05, -0.48), mat("seat_leather", Color(0.42, 0.24, 0.14)))
 	seat_back.rotation.x = -0.18
-	label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
+	vehicle_labels["glider"] = label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
 
 # -------------------------------------------------------------- collectibles
 func build_collectibles() -> void:
@@ -2704,11 +2707,38 @@ func build_collectibles() -> void:
 # vermilion caps, gold tassel. Panel rev13: gates read as generic
 # rings/orbs; every gate light is now a harbour paper lantern.
 func paper_lantern(parent: Node, pos: Vector3, r: float, warm := true) -> void:
-	var body_mat := mat("lamp_glow", C_GOLD, 0.4, 2.4) if warm else mat("lamp_cream", Color(0.98, 0.88, 0.66), 0.4, 1.9)
+	var body_mat := mat("lamp_glow", Color(1.0, 0.62, 0.22), 0.4, 1.25) if warm else mat("lamp_cream", Color(0.98, 0.80, 0.52), 0.4, 1.0) # rev21 amber, not blown white
 	sphere(parent, r, pos, body_mat, 0.82, 14)
 	cyl(parent, r * 0.55, r * 0.62, r * 0.34, pos + Vector3(0, r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
 	cyl(parent, r * 0.62, r * 0.55, r * 0.34, pos + Vector3(0, -r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
 	cone(parent, r * 0.30, r * 0.85, pos + Vector3(0, -r * 1.35, 0), mat("gate_flag", C_GOLD))
+
+# rev21: lantern route beacons — a readable golden line the player
+# actually follows: buoys up the Karang channel, floating markers on
+# the summit-to-temple glide line. Navigation, not decoration.
+func build_route_beacons() -> void:
+	var sail_pts := [Vector2(-330, 310), Vector2(-348, 294), Vector2(-360, 258),
+		Vector2(-370, 222), Vector2(-376, 188), Vector2(-368, 154), Vector2(-348, 126)]
+	for seg in sail_pts.size() - 1:
+		for k in 3:
+			var t := float(k) / 3.0
+			var c: Vector2 = sail_pts[seg].lerp(sail_pts[seg + 1], t)
+			var side := 7.0 if (seg * 3 + k) % 2 == 0 else -7.0
+			var node := Node3D.new()
+			node.position = Vector3(c.x + side, 0.4, c.y)
+			add_child(node)
+			cyl(node, 1.5, 1.9, 1.0, Vector3(0, 0.2, 0), mat("gate_float", Color(0.42, 0.28, 0.16)), 9)
+			cyl(node, 0.16, 0.22, 3.6, Vector3(0, 2.2, 0), mat("gate_post", C_VERMILION), 7)
+			paper_lantern(node, Vector3(0, 4.6, 0), 0.85)
+			route_beacons.append({"node": node, "base": node.position, "phase": float(seg * 3 + k) * 0.7})
+	for i in 14:
+		var t := float(i) / 13.0
+		var pos := Vector3(lerpf(214.0, 296.0, t), lerpf(66.0, 40.0, t) + sin(t * PI) * 7.0, lerpf(-252.0, -296.0, t))
+		var node := Node3D.new()
+		node.position = pos
+		add_child(node)
+		paper_lantern(node, Vector3.ZERO, 0.72)
+		route_beacons.append({"node": node, "base": pos, "phase": 20.0 + float(i) * 0.9})
 
 # rev13: readable action, not empty scenery (panel rev12: sail/glide
 # minimal and flat). Six lantern gates thread the Karang channel —
@@ -3794,6 +3824,8 @@ func check_discovery() -> void:
 				chime(523.0, 0.5, 0.2)
 
 func update_world(delta: float) -> void:
+	for vk in vehicle_labels: # rev21 no giant label over your own vehicle
+		vehicle_labels[vk].visible = mode != vk
 	# Day-night: a full cycle in 6 minutes; dusk is the game's home light.
 	if shot_mode == "":
 		day_t = fposmod(day_t + delta / 360.0, 1.0)
@@ -3938,6 +3970,10 @@ func update_world(delta: float) -> void:
 		var sb: Vector3 = sl["base"]
 		sl["node"].position = sb + Vector3(sin(time_played * 0.35 + sl["phase"]) * 2.2,
 			rise - 13.0, cos(time_played * 0.29 + sl["phase"]) * 1.6)
+	for rb in route_beacons: # rev21 beacons bob on water / drift on the glide line
+		var rbase: Vector3 = rb["base"]
+		rb["node"].position = rbase + Vector3(0, sin(time_played * 1.1 + rb["phase"]) * 0.45, 0)
+		rb["node"].rotation.z = sin(time_played * 0.9 + rb["phase"]) * 0.06
 	for fw in firework_bursts:
 		var pulse := 0.86 + 0.16 * sin(time_played * 0.9 + fw["phase"])
 		fw["node"].scale = Vector3.ONE * pulse
@@ -4122,17 +4158,20 @@ func pose_shot(mode_name: String) -> void:
 			# courier boat under way toward Karang Lighthouse and the
 			# giant karang lantern, gates/fleet/whale as midground life,
 			# not a torii filling the frame. Gates 2/12 already cleared.
-			boat_node.position = Vector3(-262, 0.35, 300)
-			heading = atan2(-305.0 + 262.0, 175.0 - 300.0)
+			# rev21: subject large in the channel itself — boat fills
+			# the lower frame, beacon line + gate + lighthouse ahead,
+			# no empty sand half-frame (panel rev20 sail flat).
+			boat_node.position = Vector3(-302, 0.35, 302)
+			heading = atan2(-340.0 + 302.0, 200.0 - 302.0)
 			boat_node.rotation.y = heading
-			boat_node.rotation.z = -0.06
+			boat_node.rotation.z = -0.08
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.34
-			cam_pitch = 0.19
-			shot_cam_dist = 36.0
-			shot_cam_side = 0.0
-			shot_cam_ahead = 4.0
-			shot_cam_fov = 64.0
+			cam_yaw = heading + 0.20
+			cam_pitch = 0.17
+			shot_cam_dist = 30.0
+			shot_cam_side = -2.0
+			shot_cam_ahead = 9.0
+			shot_cam_fov = 66.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -4159,17 +4198,19 @@ func pose_shot(mode_name: String) -> void:
 			# rev20 dossier curation: rev6 glide line into Sunyi Temple —
 			# stepped pyramid and terraces fill the destination, the
 			# Lantern Ascension and fireworks stay sky, not clutter.
-			glider_node.position = Vector3(240, 52, -280) # rev20 farther out: temple is the destination, ascension is sky
-			heading = atan2(300.0 - 240.0, -300.0 + 280.0)
+			# rev21: glider large banking foreground, beacon line and
+			# temple terraces as destination, ascension as warm sky.
+			glider_node.position = Vector3(254, 50, -284)
+			heading = atan2(300.0 - 254.0, -300.0 + 284.0)
 			glider_node.rotation.y = heading
-			glider_node.rotation.z = -0.30
+			glider_node.rotation.z = -0.34
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.22
-			cam_pitch = 0.18
-			shot_cam_dist = 34.0
-			shot_cam_side = 0.0
-			shot_cam_ahead = 7.0
-			shot_cam_fov = 66.0
+			cam_yaw = heading + 0.24
+			cam_pitch = 0.16
+			shot_cam_dist = 24.0
+			shot_cam_side = -2.0
+			shot_cam_ahead = 10.0
+			shot_cam_fov = 68.0
 	update_objective()
 	update_camera(1.0)
 
@@ -4197,6 +4238,7 @@ func run_simtest() -> void:
 	check.call("cinematic_fx", wake_nodes.size() >= 10 and streamer_nodes.size() >= 10, "wake=%d streamers=%d" % [wake_nodes.size(), streamer_nodes.size()])
 	check.call("world_events", event_counts["whales"] >= 2 and event_counts["sky_lanterns"] >= 72 and event_counts["fireworks"] >= 3,
 		"whales=%d sky_lanterns=%d fireworks=%d" % [event_counts["whales"], event_counts["sky_lanterns"], event_counts["fireworks"]])
+	check.call("route_beacons", route_beacons.size() >= 30, str(route_beacons.size())) # rev21
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
