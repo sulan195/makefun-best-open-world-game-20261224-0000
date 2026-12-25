@@ -707,3 +707,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
   rev24 bergambar menunggu gerbang sesi utama (panel-rev24-1..4 di
   Drive panel-queue).
+
+- Panel laptop rev24 BERGAMBAR (25 Des 2026): Gemini web 4,8/10 win
+  47%, AI Studio 5,3/10 win 42%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif, langit/pose membantu tipis, jurang
+  key art bertahan.
+- 25 Des 2026 rev25 (push sesi utama menjawab vonis rev24 — grade
+  hero + declutter, dossier rev20-24 dipertahankan): cahaya kunci
+  diperkuat (sun 1,25->1,48), ambient diturunkan (0,50->0,38) supaya
+  bentuk terbaca bayangan bukan wash datar, glow 0,55->0,34 lentera
+  tidak lagi blob putih meledak, saturasi 1,24->1,15 kontras
+  1,12->1,17. Awan puff alpha 0,62->0,36, pita awan 0,34/0,42->
+  0,22/0,28. Pose sail ditarik (dist 26->35, yaw +0,34, pitch 0,19)
+  torii jadi bingkai midground bukan tiang foreground raksasa;
+  pose glide rev24 dipertahankan sesudah pose lebih dekat terbukti
+  menenggelamkan atap kuil ke frame dan pose sail lebih jauh ke
+  utara menabrak batu karang (iterasi pindai tiga putaran, dua
+  ditolak). Simtest PASS 30/30 (baru hero_grade sun=1,48
+  ambient=0,38 glow=0,34). Screenshot 4 1280x720
+  (157.548-222.769 byte <256KiB; judul identik) pindai visual penuh
+  4/4 nol overflow/tabrak HUD. Ekspor pck 1.143.200 byte, game/
+  40.992.629 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit — beku 27 Des 06.00, submit final
+  06.30 WIB. Panel rev25 bergambar menunggu gerbang sesi utama
+  (panel-rev25-1..4 di Drive panel-queue).

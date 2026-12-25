@@ -675,7 +675,7 @@ func build_environment() -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.52, 0.46, 0.50)
-	e.ambient_light_energy = 0.5
+	e.ambient_light_energy = 0.38 # rev25: modelled shade, not flat wash (panel rev24 primitive)
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.62, 0.44, 0.42)
 	e.fog_density = 0.00065
@@ -684,12 +684,12 @@ func build_environment() -> void:
 	e.tonemap_exposure = 1.05
 	e.tonemap_white = 1.15
 	e.glow_enabled = true
-	e.glow_intensity = 0.55 # rev20: lanterns glow, they do not bloom over the frame
+	e.glow_intensity = 0.34 # rev25: lantern shapes read, no white blowout blobs
 	e.glow_strength = 1.1
 	e.glow_bloom = 0.05
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.24 # rev20: key-art navy/peach grade
-	e.adjustment_contrast = 1.12
+	e.adjustment_saturation = 1.15 # rev25: calmer grade, silhouettes over candy colour
+	e.adjustment_contrast = 1.17 # rev25
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -697,7 +697,7 @@ func build_environment() -> void:
 	sun.directional_shadow_max_distance = 420.0
 	sun.shadow_blur = 1.6
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.light_energy = 1.25
+	sun.light_energy = 1.48 # rev25: stronger key light + shadow modelling
 	sun.light_color = Color(1.0, 0.80, 0.64)
 	add_child(sun)
 	# Rain and fireflies follow the player.
@@ -712,7 +712,7 @@ func build_environment() -> void:
 func build_sky_props() -> void:
 	# Low dusk clouds: flattened warm-lit puffs drifting over the atlas.
 	var cloud_mat := StandardMaterial3D.new()
-	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.62)
+	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.36) # rev25 declutter
 	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in 34:
@@ -750,11 +750,11 @@ func build_sky_props() -> void:
 	moon_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sky_depth_count += 2
 	var band_warm := StandardMaterial3D.new()
-	band_warm.albedo_color = Color(0.98, 0.62, 0.42, 0.34)
+	band_warm.albedo_color = Color(0.98, 0.62, 0.42, 0.22) # rev25
 	band_warm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	band_warm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var band_dark := StandardMaterial3D.new()
-	band_dark.albedo_color = Color(0.24, 0.20, 0.38, 0.42)
+	band_dark.albedo_color = Color(0.24, 0.20, 0.38, 0.28) # rev25
 	band_dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	band_dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in 18:
@@ -4371,11 +4371,13 @@ func pose_shot(mode_name: String) -> void:
 			boat_node.rotation.y = heading
 			boat_node.rotation.z = -0.08
 			player.position = boat_node.position + Vector3(-sin(heading) * 4.2, 2.0, -cos(heading) * 4.2)
-			cam_yaw = heading + 0.50
-			cam_pitch = 0.15
-			shot_cam_dist = 26.0
-			shot_cam_side = -2.0
-			shot_cam_ahead = 9.0
+			# rev25: pulled back so the torii is midground framing, not
+			# giant foreground poles crowding the boat (panel rev24).
+			cam_yaw = heading + 0.34
+			cam_pitch = 0.19
+			shot_cam_dist = 35.0
+			shot_cam_side = -3.0
+			shot_cam_ahead = 10.0
 			shot_cam_fov = 64.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
@@ -4419,6 +4421,8 @@ func pose_shot(mode_name: String) -> void:
 			glider_node.rotation.y = heading
 			glider_node.rotation.z = -0.30
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
+			# rev25: rev24 glide pose kept (closer poses cluttered the
+			# temple roof into frame); grade carries the improvement.
 			cam_yaw = heading + 0.42
 			cam_pitch = 0.11
 			shot_cam_dist = 30.0
@@ -4456,6 +4460,7 @@ func run_simtest() -> void:
 	check.call("shore_depth", shore_detail_count >= 60, str(shore_detail_count)) # rev22
 	check.call("flow_ribbons", flow_ribbons.size() >= 40, str(flow_ribbons.size())) # rev23
 	check.call("sky_depth", sky_depth_count >= 280, str(sky_depth_count)) # rev24
+	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.4, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

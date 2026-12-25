@@ -1,37 +1,30 @@
-# Panel brief — TIDEWALKER rev24 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev25 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
-ronde 1 (submission 01a2a87e) — slot aman; rev24 push keras sesudahnya,
+ronde 1 (submission 01a2a87e) — slot aman; rev25 push keras sesudahnya,
 BELUM tersubmit final. Beku 27 Des 06.00, submit final 06.30 WIB.
 
-Vonis panel rev23 BERGAMBAR: Gemini web 5,1/10 win 49%, AI Studio
-5,4/10 win 44%, PERBAIKI DULU. Pembunuh: sail/glide datar.
+Vonis panel rev24 BERGAMBAR: Gemini web 4,8/10 win 47%, AI Studio
+5,3/10 win 42%, PERBAIKI DULU. Pembunuh: gameplay primitif.
 Dossier terkuat rev6 6,9/64-65%.
 
-Rev24 = kedalaman langit + pose subjek, tanpa melemahkan dossier
-(key art membuka, atlas malam, grade navy/peach, HUD bobot rev6):
-langit senja tidak lagi wash ungu datar — 260 bintang di zenit,
-bulan sabit di atas laut barat, 18 pita awan panjang berlapis
-(underside hangat di bawah puncak gelap). Pose sail: perahu di air
-kanal terbuka, kamera sisi laut menghadap utara menyusuri kanal —
-gerbang torii foreground, garis beacon + chevron arus, kurir terlihat
-di buritan berlentera, mercusuar + karang tujuan, pantai jadi strip
-bukan separuh frame pasir kosong. Pose glide: kamera menyamping,
-glider utuh bersiluet melawan laut/langit senja, kurir tergantung di
-bawah sayap, teras kuil di bawah sebagai tujuan, Lantern Ascension
-jadi langit. Iterasi pindai: sail pertama salah sisi menghadap darat,
-pita awan pertama blob merah muda — diperbaiki dan diambil ulang.
-Simtest PASS 29/29 (baru sky_depth 298). Screenshot 1280x720
-(157.034-221.308 byte <256KiB): 1-title-keyart, 2-atlas-map,
+Rev25 = grade hero + declutter, tanpa melemahkan dossier
+(key art membuka, atlas malam, HUD bobot rev6): cahaya kunci
+sun 1,48, ambient 0,38 (bentuk terbaca bayangan, bukan wash
+datar), glow 0,34 (lentera tidak blob putih), saturasi 1,15/
+kontras 1,17, awan/pita awan ditipiskan. Pose sail ditarik
+(dist 35) torii jadi bingkai midground; pose glide rev24
+dijaga. Simtest PASS 30/30 (baru hero_grade). Screenshot 1280x720
+(157.548-222.769 byte <256KiB): 1-title-keyart, 2-atlas-map,
 3-sail-to-karang (36 km/h, Gates 2/12), 4-glide-last-light
 (57 km/h, Gates 9/12). Pindai visual penuh 4/4: nol overflow/tabrak.
-Ekspor web pck 1.143.152 byte, game/ 40.992.581 byte (<48MiB),
+Ekspor web pck 1.143.200 byte, game/ 40.992.629 byte (<48MiB),
 layout vendor dipertahankan.
 
 Sisa jujur: mesh tetap prosedural low-poly walau bertekstur+berdetail;
 jurang key art-gameplay belum tertutup aset mesh eksternal; panel
-bergambar rev5-rev23 win 40-66% tanpa arah naik bertahan, jauh dari
+bergambar rev5-rev24 win 40-66% tanpa arah naik bertahan, jauh dari
 zona hadiah.
 
 Baseline zona: batas top-50 edisi sejenis flight 73,67%, escape-room
