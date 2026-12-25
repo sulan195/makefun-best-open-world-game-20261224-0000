@@ -7,7 +7,7 @@
 **TIDEWALKER — The Drowned Atlas · 5 districts · 5 district deeds ·
 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls ·
 12 lore stones · 12 lantern gates/arches ·
-18 islanders + harbour/pilgrim route crowds · crewed channel fleet & floating lantern market · fellow gliders · breaching tide-whale & calf · Lantern Ascension (84 sky lanterns + fireworks) · sheep, deer, cats, gulls & butterflies · day–night & weather**
+18 islanders + harbour/pilgrim route crowds · crewed channel fleet & floating lantern market · fellow gliders · breaching tide-whale & calf · Lantern Ascension (110 sky lanterns + fireworks) · sheep, deer, cats, gulls & butterflies · day–night & weather**
 
 You are the atlas courier of a sinking archipelago. Walk the stone roads
 of Port Lampion, sail to Karang Lighthouse, ride the grain cart across
@@ -91,9 +91,9 @@ chain of lit lanterns becomes your fast-travel network.
   so the peak moments (threading a lantern gate, catching a thermal
   arch) read as motion, not scenery.
 - **World events** — a giant tide-whale, paper lanterns strung along
-  its back, breaches through the Karang channel traffic on a slow
+  its back, breaches beside the Karang gate lane on a slow
   cycle with its calf behind it, foam collar and blowhole spray and
-  all; over Sunyi Temple the Lantern Ascension sends 84 paper lanterns
+  all; over Sunyi Temple the Lantern Ascension sends 110 paper lanterns
   spiralling up from the pilgrim terraces through the glide line
   under three firework bursts. Both are charted on the atlas, and
   both run whether or not you are watching.

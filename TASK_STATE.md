@@ -546,3 +546,33 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00, submit final 06.30 WIB. Panel rev18 bergambar
   menunggu gerbang sesi utama (panel-rev18-1..4 di Drive panel-queue).
+
+- Panel laptop rev18 BERGAMBAR (25 Des 2026): Gemini web 5,3/10 win
+  53%, AI Studio 5,6/10 win 47%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: spektakel paus/Lantern Ascension tidak terbaca cukup kuat
+  di screenshot, aset primitif, jurang key art bertahan.
+- 25 Des 2026 rev19 (push sesi utama menjawab vonis rev18 — spektakel
+  lebih besar/dekat kamera, terbaca contact sheet): paus induk
+  1,0->1,15x dipindah dari pantai jauh (-442,232) ke samping jalur
+  gerbang (-412,216), anak 0,50->0,68x di air terbuka barat Gate 2;
+  lengkung breach 9->12, segmen 15->21 lebih halus, kulit diterangi,
+  lentera punggung 0,74->1,5, label TIDE-WHALE pixel_size 0,022 di
+  atas punggung. Lantern Ascension: lentera langit 84->110, kolom
+  lebih rapat di atas jalur glide, ukuran naik; kembang api ditarik
+  ke atas kuil dan diperbesar (radius 26/20/22), percik tebal
+  berwarna jenuh (emas-oranye/vermilion/teal, bukan titik putih).
+  Pose sail kamera yaw offset 0,58->0,42 dist 27 (torii tidak lagi
+  menutupi paus), glide dist 27 ahead 10 (glider lebih kecil, ledakan
+  + teras kuil masuk frame). Iterasi pindai tiga putaran: pertama
+  paus massa biru rendah + kembang api overexposed, kedua paus
+  terlalu dekat memenuhi frame + label raksasa, ketiga seimbang —
+  lengkung paus + kerah busa + lentera punggung terbaca kiri frame
+  sail, tiga ledakan berwarna + 110 lentera terbaca di glide.
+  Simtest PASS 24/24 (world_events whales=2 sky_lanterns=110
+  fireworks=3). Screenshot baru 4 1280x720 (154.246-232.337 byte
+  <256KiB; judul identik) pindai visual penuh 4/4 nol overflow/
+  tabrak HUD. Ekspor pck 1.135.584 byte, game/ 40.985.013 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
+  rev19 bergambar menunggu gerbang sesi utama (panel-rev19-1..4 di
+  Drive panel-queue).

@@ -2382,17 +2382,17 @@ func make_tide_whale(center: Vector3, yaw: float, s: float, phase: float, named:
 	add_child(root)
 	var body := Node3D.new()
 	root.add_child(body)
-	var skin := mat("rock_whale", Color(0.17, 0.40, 0.54), 0.55)
+	var skin := mat("rock_whale", Color(0.30, 0.62, 0.74), 0.5) # rev19 lighter: silhouette reads at contact-sheet size
 	var skin_dark := mat("rock_whale_dark", Color(0.11, 0.27, 0.42), 0.6)
 	var belly_m := mat("wall_whale_belly", Color(0.82, 0.86, 0.80), 0.7)
 	var foam_m := mat("foam_event", C_FOAM, 0.5)
 	# Breaching arc: fifteen overlapping segments in one skin tone,
 	# tail low, back high, head driving down toward the water ahead.
-	for i in 15:
-		var t := float(i) / 14.0
+	for i in 21: # rev19 smoother silhouette
+		var t := float(i) / 20.0
 		var r := (1.5 + 3.4 * pow(sin(t * PI), 0.7)) * (1.0 - 0.22 * smoothstep(0.8, 1.0, t))
 		var pz := lerpf(-36.0, 36.0, t)
-		var py := 1.0 + sin(t * PI) * 9.0
+		var py := 1.0 + sin(t * PI) * 12.0 # rev19 tall breach arc, profile reads in thumbnail
 		var px := sin(t * PI) * 2.0
 		var seg := sphere(body, r, Vector3(px, py, pz), skin, 0.88, 18)
 		seg.scale = Vector3(0.92, 0.88, 1.55)
@@ -2427,7 +2427,7 @@ func make_tide_whale(center: Vector3, yaw: float, s: float, phase: float, named:
 		var t2 := 0.16 + float(k) * 0.085
 		var r2 := 2.8 + sin(t2 * PI) * 2.1
 		paper_lantern(body, Vector3(sin(t2 * PI) * 2.0 + (2.6 if k % 2 == 0 else -2.6),
-			1.0 + sin(t2 * PI) * 9.0 + r2 * 0.86, lerpf(-36.0, 36.0, t2)), 0.74, k % 3 != 0)
+			1.0 + sin(t2 * PI) * 12.0 + r2 * 0.86, lerpf(-36.0, 36.0, t2)), 1.5, k % 3 != 0) # rev19 bigger back lanterns
 	# Foam collar + spray where the body leaves and re-enters the sea.
 	var collar := torus(root, 23.5, 26.5, Vector3(0, 0.35, 0), foam_m)
 	collar.scale = Vector3(0.62, 0.30, 1.0)
@@ -2442,7 +2442,8 @@ func make_tide_whale(center: Vector3, yaw: float, s: float, phase: float, named:
 			Vector3(sin(u2 * 9.0) * 5.0, 0.6 + sin(u2 * PI) * 4.6, lerpf(-42.0, 39.0, u2)),
 			foam_m, 1.0, 8)
 	if named:
-		label3d(root, "TIDE-WHALE", Vector3(0, 19.0, 18.0), 72, C_GOLD)
+		var wl := label3d(root, "TIDE-WHALE", Vector3(0, 20.0, -2.0), 120, C_GOLD) # rev19 over the back, clear of the torii
+		wl.pixel_size = 0.022 # rev19 label readable in thumbnail
 	tide_whales.append({"root": root, "body": body, "center": center,
 		"phase": phase, "base_yaw": yaw})
 	event_counts["whales"] += 1
@@ -2451,16 +2452,16 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 	var root := Node3D.new()
 	root.position = center
 	add_child(root)
-	var spark_m := mat("firework_" + tag, color, 0.4, 2.6)
-	sphere(root, 1.8, Vector3.ZERO, spark_m, 1.0, 12)
+	var spark_m := mat("firework_" + tag, color, 0.4, 2.8) # rev19 saturated, not white dots
+	sphere(root, 3.0, Vector3.ZERO, spark_m, 1.0, 12)
 	for i in 42:
 		var fy := 1.0 - float(i) / 41.0 * 2.0
 		var fr := sqrt(maxf(0.0, 1.0 - fy * fy))
 		var theta := float(i) * 2.39996
 		var dir := Vector3(cos(theta) * fr, fy, sin(theta) * fr)
 		var reach := radius * (0.80 + 0.20 * detail_hash(i, 7, 99))
-		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.16, spark_m, 5)
-		sphere(root, 0.85, dir * reach, spark_m, 1.0, 8)
+		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.32, spark_m, 5) # rev19 thick trails
+		sphere(root, 1.25, dir * reach, spark_m, 1.0, 8) # rev19 fat spark heads
 	# Launch trail falling back toward the temple terraces.
 	beam_between(root, Vector3(0, -radius * 0.5, 0), Vector3(1.5, -radius * 2.1, 1.0),
 		0.09, mat("lamp_glow", C_GOLD, 0.4, 2.0), 5)
@@ -2470,26 +2471,32 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 func build_world_events() -> void:
 	# Mother breaching across the Karang channel lanes, calf behind her:
 	# the sail frame's open water now has a resident, not just traffic.
-	make_tide_whale(Vector3(-442, 0, 232), 2.49, 1.0, 0.0, true)
-	make_tide_whale(Vector3(-420, 0, 270), 2.49, 0.50, 2.4, false)
+	# rev19 (panel rev18: spectacle unreadable): mother 1.35x and moved
+	# in from the far shore to breach beside the gate lane itself, calf
+	# 0.68x trailing in open water west of Gate 2 — the sail frame's
+	# left half is now whale, not empty sea behind the fleet.
+	make_tide_whale(Vector3(-412, 0, 216), 2.49, 1.15, 0.0, true)
+	make_tide_whale(Vector3(-384, 0, 268), 2.49, 0.68, 2.4, false)
 	# Lantern Ascension: paper lanterns spiral up from the Sunyi
 	# terraces, through the glide line, into the dusk.
-	for i in 84:
+	for i in 110: # rev19 denser ascension column
 		var ang := float(i) * 2.39996
-		var rad := 16.0 + float(i % 28) * 3.4
+		var rad := 10.0 + float(i % 28) * 2.7 # rev19 tighter column over the glide line
 		var base := Vector3(292.0 + cos(ang) * rad,
 			36.0 + float((i * 7) % 80), -292.0 + sin(ang) * rad * 0.82)
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.78 + float(i % 4) * 0.22, i % 3 != 0)
+		paper_lantern(node, Vector3.ZERO, 0.95 + float(i % 4) * 0.25, i % 3 != 0) # rev19 lanterns read as lanterns, not dots
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
 	# Three bursts over the temple and the Ember Sea behind it.
-	make_firework(Vector3(262, 92, -340), 19.0, C_GOLD, 2.9, "gold")
-	make_firework(Vector3(318, 82, -326), 16.0, Color(1.0, 0.45, 0.30), 2.2, "verm")
-	make_firework(Vector3(292, 112, -372), 21.0, Color(0.45, 0.90, 0.88), 3.6, "teal")
+	# rev19: bursts pulled in over the temple and near-doubled, so the
+	# glide frame carries three coloured starbursts, not white specks.
+	make_firework(Vector3(300, 80, -330), 26.0, Color(1.0, 0.62, 0.15), 2.9, "gold")
+	make_firework(Vector3(345, 66, -300), 20.0, Color(1.0, 0.38, 0.22), 2.2, "verm")
+	make_firework(Vector3(255, 88, -330), 22.0, Color(0.30, 0.95, 0.90), 3.6, "teal")
 
 # Rev16 detailed glider visual shared by fellow couriers: cambered
 # three-strip fabric wing with dihedral tips, exposed ribs, leading-edge
@@ -3221,7 +3228,7 @@ func draw_map(view: Control, big: bool) -> void:
 			view.draw_line(gp + Vector2(-4, -6), gp + Vector2(4, -6), C_VERMILION, 2.2)
 		# rev18 world events charted: tide-whale in the Karang channel,
 		# Lantern Ascension starburst over Sunyi Temple.
-		var wp2: Vector2 = to_map.call(Vector2(-442, 232))
+		var wp2: Vector2 = to_map.call(Vector2(-412, 216)) # rev19 follows the mother
 		view.draw_arc(wp2, 13.0, PI * 1.05, PI * 1.95, 20, Color(0.62, 0.84, 0.88, 0.95), 3.0)
 		view.draw_colored_polygon(PackedVector2Array([wp2 + Vector2(-13, -2), wp2 + Vector2(-21, -9),
 			wp2 + Vector2(-19, 2)]), Color(0.62, 0.84, 0.88, 0.95))
@@ -4118,11 +4125,11 @@ func pose_shot(mode_name: String) -> void:
 			boat_node.rotation.y = heading
 			boat_node.rotation.z = -0.10
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.58
-			cam_pitch = 0.13
-			shot_cam_dist = 24.0
-			shot_cam_side = 2.0
-			shot_cam_ahead = 3.0
+			cam_yaw = heading + 0.42 # rev19 torii off the whale
+			cam_pitch = 0.16
+			shot_cam_dist = 27.0 # rev19 room for the whale arc left of frame
+			shot_cam_side = 0.0
+			shot_cam_ahead = 5.0
 			shot_cam_fov = 66.0
 			burst(Vector3(-360, 7, 258), C_GOLD, 90)
 			popup(Vector3(-360, 19, 258), "GATE 2 — TAILWIND!", C_GOLD)
@@ -4159,9 +4166,9 @@ func pose_shot(mode_name: String) -> void:
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			cam_yaw = heading + 0.58
 			cam_pitch = 0.10
-			shot_cam_dist = 20.0
-			shot_cam_side = 4.0
-			shot_cam_ahead = 6.0
+			shot_cam_dist = 27.0 # rev19 glider smaller, bursts + temple in frame
+			shot_cam_side = 2.0
+			shot_cam_ahead = 10.0
 			shot_cam_fov = 68.0
 			burst(Vector3(252, 50, -264), C_GOLD, 90)
 			popup(Vector3(252, 62, -264), "LANTERN ARCH — LIFT!", C_GOLD)
