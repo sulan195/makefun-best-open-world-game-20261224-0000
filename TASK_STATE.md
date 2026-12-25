@@ -787,31 +787,35 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   Panel rev27 bergambar menunggu gerbang sesi utama
   (panel-rev27-1..4 di Drive panel-queue).
 
-- Panel laptop rev27 BERGAMBAR (25 Des 2026): Gemini web 4,5/10 win
+- Panel laptop rev27 BERGAMBAR (26 Des 2026): Gemini web 4,5/10 win
   46%, AI Studio 5,7/10 win 48%, PERBAIKI DULU, diingat TIDAK.
-  Dossier terkuat tetap rev6 6,9/10 win 64-65%; micro-revisi
-  rev13-27 tidak mengangkat win keluar rentang 40-66%.
-- 26 Des 2026 rev28 (arah berubah berdasarkan angka — BUKAN
-  micro-tweak): perbandingan screenshot/kode rev6 (e588ddf) vs
-  rev27 — rev6 terang pastel, frame lebar bersih, tujuan terbaca
-  utuh; rev27 gelap ungu, foreground torii/lentera penuh, subjek
-  dekat. Rev28 memulihkan bingkai/pose/grade rev6 persis sejauh
-  bisa: grade (sky pastel, fog peach fog_sky 1,0, exposure 1,12,
-  saturasi 1,22 kontras 1,06, ambient 0,40+sun_h*0,38, sun lunak
-  sun_h*1,5), air pastel (deep/shallow/sky_tint dicerahkan, shader
-  rev10 dipertahankan), pose sail rev6 (boat -262,300 heading
-  Karang, dist 36 pitch 0,19 yaw +0,34 day 0,705 toast chapter),
-  glide rev6 (256,47,-288 dist 30 pitch 0,16 yaw +0,26 toast),
-  map day 0,66. Sistem rev27 dipertahankan semua (12 gate,
-  atlas kaya, paper_warm amber, whale, 80 sky lantern, beacon,
-  chevron diegetik); wake alpha 0,38->0,16 + streak beacon
-  0,32->0,18 agar tidak jadi marka jalan di air pastel. Judul
-  rev27 dipertahankan (tanpa spec leak, lebih kuat dari rev6).
-  Simtest PASS 32/32 (dossier_grade_rev6 fog_sky=1,00 sat=1,22
-  exposure=1,12). Screenshot 4 1280x720 (152.317-200.965 byte
-  <256KiB) pindai visual penuh 4/4 nol overflow/tabrak HUD.
-  Ekspor pck 1.143.728 byte, game/ 40.993.157 byte (<48MiB),
-  fileSizes diperbarui, layout vendor dipertahankan. BELUM
-  submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
-  rev28 bergambar menunggu gerbang sesi utama (panel-rev28-1..4
-  di Drive panel-queue).
+  Pembunuh: gameplay primitif, arch lentera glide besar kanan frame,
+  jurang key art-gameplay.
+- 26 Des 2026 rev28 (commit 735925d, cabang pemulihan frame/grade
+  rev6): panel bergambar Gemini web 5,2/10 win 55%, AI Studio 6,1/10
+  win ±53% — naik dari rev27, masih di bawah rev6 6,9 win 64-65% dan
+  zona 72,19-73,67%. ARAH DIHENTIKAN atas perintah user 26 Des
+  02.30 WIB: acuan jangan dari rev6, terasa mundur, rev27 sudah lebih
+  bagus. ATURAN USER: acuan revisi tetap straight dari rev-rev
+  terbaru, bukan melihat rev lama sebagai basis pemulihan; rev6/rev28
+  hanya catatan sejarah/panel, bukan acuan visual.
+- 26 Des 2026 rev29 (basis rev27 commit 0274563 terbukti diff kosong
+  sebelum edit; BUKAN rev28/rev6): identitas senja indigo rev27 +
+  lentera amber dipertahankan utuh, dikembangkan ke depan menjawab
+  panel rev27 — arch glide diperkecil (lentera 0,95/0,68->0,78/0,55,
+  mahkota 1,7->1,35) + kamera glide mundur dist 23->27 yaw
+  +0,46->+0,40 arch terbaca utuh bukan cropped kanan; lamp_glow
+  ter-cache jadi amber hangat emission 2,2->1,15 (orb putih hilang);
+  awan/pita langit ditipiskan; tide-pool/foam tembus cahaya lebih
+  kecil (bukan cakram/rings solid); hint objektif saat underway
+  ("Under sail"/"Gliding", bukan press E di dermaga/summit) + toast
+  event gate/arch menggantikan prompt E-leave. Pose sail rev27
+  dipertahankan persis sesudah iterasi pullback terbukti cropped
+  lebih buruk. Simtest PASS 33/33 (baru rev29_on_rev27 lamp_glow
+  em=1,15 g=0,55 fog_sky<0,5 — bukti bukan grade pastel rev6).
+  Screenshot 4 1280x720 (159.444-230.217 byte <256KiB; judul
+  identik) pindai visual penuh 4/4 nol overflow/tabrak HUD.
+  Ekspor pck 1.144.304 byte, game/ 40.993.733 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev29 bergambar
+  menunggu gerbang sesi utama (panel-rev29-1..4 di Drive panel-queue).
