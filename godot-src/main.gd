@@ -142,6 +142,10 @@ var shot_cam_ahead := 0.0
 var shot_cam_fov := 0.0
 var wake_nodes: Array = []
 var streamer_nodes: Array = []
+var tide_whales: Array = [] # rev18 {root,body,center,phase,base_yaw}
+var sky_lanterns: Array = [] # rev18 {node,base,phase,speed}
+var firework_bursts: Array = [] # rev18 {node,phase}
+var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
 var detail_textures := {} # rev16 procedural albedo+normal pairs by surface kind
 var detail_material_count := 0
@@ -590,7 +594,8 @@ func torus(parent: Node, inner_r: float, outer_r: float, pos: Vector3, material:
 
 func beam_between(parent: Node, a: Vector3, b: Vector3, r: float, material: Material, sides := 6) -> MeshInstance3D:
 	var seg := cyl(parent, r, r, a.distance_to(b), (a + b) * 0.5, material, sides)
-	seg.look_at_from_position((a + b) * 0.5, b, Vector3.UP)
+	var up := Vector3.RIGHT if absf((b - a).normalized().y) > 0.92 else Vector3.UP
+	seg.look_at_from_position((a + b) * 0.5, b, up)
 	seg.rotate_object_local(Vector3.RIGHT, PI / 2.0)
 	return seg
 
@@ -634,6 +639,7 @@ func _ready() -> void:
 	build_collectibles()
 	build_trial_gates()
 	build_living_routes()
+	build_world_events()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -2361,6 +2367,130 @@ func build_living_routes() -> void:
 		living_counts["fellow_gliders"] += 1
 
 
+# ------------------------------------------------------------- world events
+# rev18 (panel rev17 Gemini 5.4 / AI Studio 5.7: gameplay flat/empty):
+# peak moments that belong to the world, not the screenshot — a giant
+# tide-whale breaching through the Karang channel traffic with a calf
+# behind it, and the Lantern Ascension over Sunyi Temple: 84 paper
+# lanterns spiralling up from the pilgrim terraces under three firework
+# bursts. Everything animates in update_world on its own cycle.
+func make_tide_whale(center: Vector3, yaw: float, s: float, phase: float, named: bool) -> void:
+	var root := Node3D.new()
+	root.position = center
+	root.rotation.y = yaw
+	root.scale = Vector3.ONE * s
+	add_child(root)
+	var body := Node3D.new()
+	root.add_child(body)
+	var skin := mat("rock_whale", Color(0.17, 0.40, 0.54), 0.55)
+	var skin_dark := mat("rock_whale_dark", Color(0.11, 0.27, 0.42), 0.6)
+	var belly_m := mat("wall_whale_belly", Color(0.82, 0.86, 0.80), 0.7)
+	var foam_m := mat("foam_event", C_FOAM, 0.5)
+	# Breaching arc: fifteen overlapping segments in one skin tone,
+	# tail low, back high, head driving down toward the water ahead.
+	for i in 15:
+		var t := float(i) / 14.0
+		var r := (1.5 + 3.4 * pow(sin(t * PI), 0.7)) * (1.0 - 0.22 * smoothstep(0.8, 1.0, t))
+		var pz := lerpf(-36.0, 36.0, t)
+		var py := 1.0 + sin(t * PI) * 9.0
+		var px := sin(t * PI) * 2.0
+		var seg := sphere(body, r, Vector3(px, py, pz), skin, 0.88, 18)
+		seg.scale = Vector3(0.92, 0.88, 1.55)
+		var belly := sphere(body, r * 0.86, Vector3(px, py - r * 0.42, pz), belly_m, 0.62, 14)
+		belly.scale = Vector3(0.80, 0.62, 1.45)
+	# Head: jaw, gold eyes, blowhole spray arcing back over the back.
+	var jaw := sphere(body, 3.0, Vector3(2.0, 0.4, 38.5), belly_m, 0.55, 14)
+	jaw.scale = Vector3(0.90, 0.55, 1.30)
+	for side in [-1.0, 1.0]:
+		sphere(body, 0.55, Vector3(2.0 + side * 3.1, 3.4, 36.6),
+			mat("lamp_glow", C_GOLD, 0.4, 2.4), 1.0, 10)
+	for k in 18:
+		var u := float(k) / 17.0
+		sphere(body, 0.34 + u * 0.30,
+			Vector3(2.0 + sin(u * 5.0) * 2.4 * u, 5.6 + sin(u * PI) * 6.5, 32.0 - u * 20.0),
+			foam_m, 1.0, 8)
+	# Dorsal fin + pectoral fins, flattened and swept.
+	var dorsal := cone(body, 2.8, 6.0, Vector3(1.2, 12.6, -10.0), skin_dark)
+	dorsal.scale = Vector3(0.16, 1.0, 1.35)
+	dorsal.rotation.x = -0.55
+	for side in [-1.0, 1.0]:
+		var fin := box(body, Vector3(11.5, 0.55, 3.8), Vector3(side * 7.6, 4.2, 18.0), skin_dark)
+		fin.rotation = Vector3(0.0, side * 0.38, side * -0.42)
+	# Tail stock rising to a broad fluke, still dripping.
+	beam_between(body, Vector3(0, 2.0, -36.0), Vector3(0, 7.6, -43.0), 1.35, skin, 10)
+	for side in [-1.0, 1.0]:
+		var fluke := box(body, Vector3(14.5, 0.6, 4.8), Vector3(side * 7.2, 8.2, -45.0), skin_dark)
+		fluke.rotation = Vector3(0.0, side * -0.44, side * 0.20)
+	# Festival barnacles: paper lanterns strung along the back, so the
+	# whale belongs to the same lantern world as the gates and market.
+	for k in 9:
+		var t2 := 0.16 + float(k) * 0.085
+		var r2 := 2.8 + sin(t2 * PI) * 2.1
+		paper_lantern(body, Vector3(sin(t2 * PI) * 2.0 + (2.6 if k % 2 == 0 else -2.6),
+			1.0 + sin(t2 * PI) * 9.0 + r2 * 0.86, lerpf(-36.0, 36.0, t2)), 0.74, k % 3 != 0)
+	# Foam collar + spray where the body leaves and re-enters the sea.
+	var collar := torus(root, 23.5, 26.5, Vector3(0, 0.35, 0), foam_m)
+	collar.scale = Vector3(0.62, 0.30, 1.0)
+	collar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k in 36:
+		var a := float(k) / 36.0 * TAU
+		sphere(root, 0.65 + float(k % 4) * 0.22,
+			Vector3(cos(a) * 15.5, 0.45, sin(a) * 35.0), foam_m, 0.55, 8)
+	for k in 22:
+		var u2 := float(k) / 21.0
+		sphere(root, 0.40 + u2 * 0.45,
+			Vector3(sin(u2 * 9.0) * 5.0, 0.6 + sin(u2 * PI) * 4.6, lerpf(-42.0, 39.0, u2)),
+			foam_m, 1.0, 8)
+	if named:
+		label3d(root, "TIDE-WHALE", Vector3(0, 19.0, 18.0), 72, C_GOLD)
+	tide_whales.append({"root": root, "body": body, "center": center,
+		"phase": phase, "base_yaw": yaw})
+	event_counts["whales"] += 1
+
+func make_firework(center: Vector3, radius: float, color: Color, phase: float, tag: String) -> void:
+	var root := Node3D.new()
+	root.position = center
+	add_child(root)
+	var spark_m := mat("firework_" + tag, color, 0.4, 2.6)
+	sphere(root, 1.8, Vector3.ZERO, spark_m, 1.0, 12)
+	for i in 42:
+		var fy := 1.0 - float(i) / 41.0 * 2.0
+		var fr := sqrt(maxf(0.0, 1.0 - fy * fy))
+		var theta := float(i) * 2.39996
+		var dir := Vector3(cos(theta) * fr, fy, sin(theta) * fr)
+		var reach := radius * (0.80 + 0.20 * detail_hash(i, 7, 99))
+		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.16, spark_m, 5)
+		sphere(root, 0.85, dir * reach, spark_m, 1.0, 8)
+	# Launch trail falling back toward the temple terraces.
+	beam_between(root, Vector3(0, -radius * 0.5, 0), Vector3(1.5, -radius * 2.1, 1.0),
+		0.09, mat("lamp_glow", C_GOLD, 0.4, 2.0), 5)
+	firework_bursts.append({"node": root, "phase": phase})
+	event_counts["fireworks"] += 1
+
+func build_world_events() -> void:
+	# Mother breaching across the Karang channel lanes, calf behind her:
+	# the sail frame's open water now has a resident, not just traffic.
+	make_tide_whale(Vector3(-442, 0, 232), 2.49, 1.0, 0.0, true)
+	make_tide_whale(Vector3(-420, 0, 270), 2.49, 0.50, 2.4, false)
+	# Lantern Ascension: paper lanterns spiral up from the Sunyi
+	# terraces, through the glide line, into the dusk.
+	for i in 84:
+		var ang := float(i) * 2.39996
+		var rad := 16.0 + float(i % 28) * 3.4
+		var base := Vector3(292.0 + cos(ang) * rad,
+			36.0 + float((i * 7) % 80), -292.0 + sin(ang) * rad * 0.82)
+		var node := Node3D.new()
+		node.position = base
+		add_child(node)
+		paper_lantern(node, Vector3.ZERO, 0.78 + float(i % 4) * 0.22, i % 3 != 0)
+		sky_lanterns.append({"node": node, "base": base,
+			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
+		event_counts["sky_lanterns"] += 1
+	# Three bursts over the temple and the Ember Sea behind it.
+	make_firework(Vector3(262, 92, -340), 19.0, C_GOLD, 2.9, "gold")
+	make_firework(Vector3(318, 82, -326), 16.0, Color(1.0, 0.45, 0.30), 2.2, "verm")
+	make_firework(Vector3(292, 112, -372), 21.0, Color(0.45, 0.90, 0.88), 3.6, "teal")
+
 # Rev16 detailed glider visual shared by fellow couriers: cambered
 # three-strip fabric wing with dihedral tips, exposed ribs, leading-edge
 # spars, kingpost cables, tailplane + fin, seat, skids and pennants.
@@ -3089,6 +3219,26 @@ func draw_map(view: Control, big: bool) -> void:
 			view.draw_circle(gp, 7.5, Color(1.0, 0.72, 0.30, 0.22))
 			view.draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -6), gp + Vector2(4.5, 0), gp + Vector2(0, 6), gp + Vector2(-4.5, 0)]), gc)
 			view.draw_line(gp + Vector2(-4, -6), gp + Vector2(4, -6), C_VERMILION, 2.2)
+		# rev18 world events charted: tide-whale in the Karang channel,
+		# Lantern Ascension starburst over Sunyi Temple.
+		var wp2: Vector2 = to_map.call(Vector2(-442, 232))
+		view.draw_arc(wp2, 13.0, PI * 1.05, PI * 1.95, 20, Color(0.62, 0.84, 0.88, 0.95), 3.0)
+		view.draw_colored_polygon(PackedVector2Array([wp2 + Vector2(-13, -2), wp2 + Vector2(-21, -9),
+			wp2 + Vector2(-19, 2)]), Color(0.62, 0.84, 0.88, 0.95))
+		view.draw_circle(wp2 + Vector2(10, -6), 2.4, C_GOLD)
+		view.draw_string_outline(ThemeDB.fallback_font, wp2 + Vector2(-8, 24), "TIDE-WHALE",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0.04, 0.06, 0.14, 0.9))
+		view.draw_string(ThemeDB.fallback_font, wp2 + Vector2(-8, 24), "TIDE-WHALE",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.62, 0.84, 0.88))
+		var fp: Vector2 = to_map.call(Vector2(332, -340))
+		for k in 8:
+			var fa2 := float(k) * PI / 4.0
+			view.draw_line(fp, fp + Vector2(sin(fa2), -cos(fa2)) * 13.0, C_GOLD, 2.0)
+			view.draw_circle(fp + Vector2(sin(fa2), -cos(fa2)) * 15.0, 2.2, C_GOLD)
+		view.draw_string_outline(ThemeDB.fallback_font, fp + Vector2(-58, -20), "LANTERN ASCENSION",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0.04, 0.06, 0.14, 0.9))
+		view.draw_string(ThemeDB.fallback_font, fp + Vector2(-58, -20), "LANTERN ASCENSION",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, C_GOLD)
 		# Scale bar.
 		var sb := Vector2(24, view.size.y - 34)
 		view.draw_line(sb, sb + Vector2(90, 0), Color(0.97, 0.94, 0.86, 0.8), 3.0)
@@ -3764,6 +3914,27 @@ func update_world(delta: float) -> void:
 			-288.0 + sin(fa) * fg["r"])
 		fg["node"].rotation.y = -fa
 		fg["node"].rotation.z = 0.28
+	# rev18 world events: the tide-whale breaches on a slow cycle in the
+	# channel, sky lanterns rise and drift over Sunyi, fireworks breathe.
+	for w in tide_whales:
+		var breach := 0.5 + 0.5 * sin(time_played * 0.22 + w["phase"])
+		var wc: Vector3 = w["center"]
+		w["root"].position = wc + Vector3(sin(time_played * 0.045 + w["phase"]) * 7.0, 0,
+			cos(time_played * 0.038 + w["phase"]) * 6.0)
+		w["root"].rotation.y = w["base_yaw"] + sin(time_played * 0.06 + w["phase"]) * 0.08
+		w["body"].position.y = -3.4 + breach * 6.2
+		w["body"].rotation.x = lerpf(0.20, -0.16, breach)
+		w["body"].rotation.z = sin(time_played * 0.30 + w["phase"]) * 0.045
+	for sl in sky_lanterns:
+		var rise := fposmod(time_played * sl["speed"] + sl["phase"] * 3.0, 26.0)
+		var sb: Vector3 = sl["base"]
+		sl["node"].position = sb + Vector3(sin(time_played * 0.35 + sl["phase"]) * 2.2,
+			rise - 13.0, cos(time_played * 0.29 + sl["phase"]) * 1.6)
+	for fw in firework_bursts:
+		var pulse := 0.86 + 0.16 * sin(time_played * 0.9 + fw["phase"])
+		fw["node"].scale = Vector3.ONE * pulse
+		fw["node"].rotation.y += delta * 0.25
+		fw["node"].rotation.x = sin(time_played * 0.4 + fw["phase"]) * 0.10
 
 func update_camera(delta: float) -> void:
 	if mode == "glider":
@@ -4019,6 +4190,8 @@ func run_simtest() -> void:
 	check.call("living_routes", living_counts["route_boats"] >= 6 and living_counts["route_walkers"] >= 18 and living_counts["fellow_gliders"] == 3,
 		"boats=%d walkers=%d gliders=%d" % [living_counts["route_boats"], living_counts["route_walkers"], living_counts["fellow_gliders"]])
 	check.call("cinematic_fx", wake_nodes.size() >= 10 and streamer_nodes.size() >= 10, "wake=%d streamers=%d" % [wake_nodes.size(), streamer_nodes.size()])
+	check.call("world_events", event_counts["whales"] >= 2 and event_counts["sky_lanterns"] >= 72 and event_counts["fireworks"] >= 3,
+		"whales=%d sky_lanterns=%d fireworks=%d" % [event_counts["whales"], event_counts["sky_lanterns"], event_counts["fireworks"]])
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,

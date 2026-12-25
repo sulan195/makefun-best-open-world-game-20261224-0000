@@ -520,3 +520,29 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
   rev17 bergambar menunggu gerbang sesi utama (panel-rev17-1..4 di
   Drive panel-queue).
+- Panel laptop rev17 BERGAMBAR (25 Des 2026): Gemini web 5,4/10 win
+  53%, AI Studio 5,7/10 win 49%, PERBAIKI DULU. Pembunuh: gameplay
+  datar/kosong, kamera sinematik/wake/spray tidak terbaca cukup kuat,
+  jurang key art bertahan.
+- 25 Des 2026 rev18 (push sesi utama menjawab vonis rev17 — momen
+  puncak dunia): build_world_events() — paus pasang raksasa (induk
+  72m + anak) melompat siklus lambat di kanal Karang menembus lalu
+  lintas armada: 15 segmen lengkung breach, perut terang, mata emas,
+  semburan blowhole, sirip dorsal/pektoral, fluke ekor terangkat,
+  9 lentera kertas di punggung, kerah busa + spray; Lantern Ascension
+  di Sunyi Temple: 84 lentera kertas spiral naik dari teras peziarah
+  menembus jalur glide + 3 ledakan kembang api (emas/vermilion/teal,
+  42 percik per ledakan) di atas kuil/Ember Sea. Semua bergerak di
+  update_world, bukan properti screenshot; kedua peristiwa terpetakan
+  di atlas (glif TIDE-WHALE + starburst LANTERN ASCENSION). Iterasi
+  pindai: paus pertama tertutup armada/torii, kedua terbaca ulat
+  gelap, ketiga dipanjangkan/ditipiskan — siluet ekor-punggung-kepala
+  terbaca di air terbuka kiri frame sail; kembang api pertama titik
+  kecil, diperbesar percik/beam-nya. Simtest PASS 24/24 (baru
+  world_events whales=2 sky_lanterns=84 fireworks=3). Screenshot baru
+  4 1280x720 (153.607-220.433 byte <256KiB; judul identik rev17)
+  pindai visual penuh 4/4 nol overflow/tabrak HUD. Ekspor pck
+  1.135.392 byte, game/ 40.984.821 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00, submit final 06.30 WIB. Panel rev18 bergambar
+  menunggu gerbang sesi utama (panel-rev18-1..4 di Drive panel-queue).
