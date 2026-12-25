@@ -819,3 +819,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev29 bergambar
   menunggu gerbang sesi utama (panel-rev29-1..4 di Drive panel-queue).
+
+- Panel laptop rev29 BERGAMBAR (26 Des 2026): Gemini web 4,8/10 win
+  48%, AI Studio 5,8/10 win 50%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif, belum daya tarik menang.
+- 26 Des 2026 rev30 (straight dari rev29; perintah user 02.48-02.50
+  WIB: kurir jangan terlihat digantung di bawah sayap, bentuk glider
+  dibenerin, referensi anatomi hang glider saja bukan salin aset):
+  glider player+fellow dirombak jadi hang glider utuh — sayap delta
+  segitiga lebar cream/gold/vermilion, leading edge tegas, keel
+  tengah, crossbar/batten, kingpost+kabel, rangka kontrol segitiga
+  dengan base bar; pilot prone horizontal sejajar arah terbang dalam
+  harness cocoon vermilion di bawah titik gantung, tangan memegang
+  base bar, kaki/boots menyatu ke belakang (bukan tegak menjuntai).
+  Badan pemain vertikal disembunyikan saat mode glider. Pose glide
+  samping-bawah sayap sesudah iterasi visual: delta + pilot prone +
+  control frame terbaca, crop-zoom terverifikasi. Boat hero 1,38,
+  emblem layar dua sisi, wake/gate lantern lebih ramping, batu
+  karang lebih hangat, HUD plate alpha 0,66 + quest/status/toast
+  lebih ramping. Simtest PASS 35/35 (baru rev30_prone_pilot +
+  rev30_hero_hud). Screenshot 4 1280x720 (159.289-206.874 byte
+  <256KiB) pindai visual penuh 4/4 nol overflow/tabrak HUD.
+  Ekspor pck 1.145.216 byte, game/ 40.994.645 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev30 bergambar
+  menunggu gerbang sesi utama (panel-rev30-1..4 di Drive panel-queue).

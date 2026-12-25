@@ -129,6 +129,7 @@ var fireflies: GPUParticles3D
 var boat_node: Node3D
 var cart_node: Node3D
 var glider_node: Node3D
+var glider_pilot: Node3D # rev30 seated pilot rig, visible only while gliding
 var objective_beam: MeshInstance3D
 var butterflies: Array = []
 var popups: Array = []
@@ -200,7 +201,7 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
-	var plate_alpha := 0.74 # rev20: rev6 dossier weight — readable, world shows through
+	var plate_alpha := 0.66 # rev30: lighter HUD, world/subject reads first
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
@@ -603,6 +604,24 @@ func beam_between(parent: Node, a: Vector3, b: Vector3, r: float, material: Mate
 	seg.look_at_from_position((a + b) * 0.5, b, up)
 	seg.rotate_object_local(Vector3.RIGHT, PI / 2.0)
 	return seg
+
+# Rev30 triangular sail panel (hang-glider delta wing), double-sided.
+func tri_panel(parent: Node, a: Vector3, b: Vector3, c: Vector3, material: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var mesh := ArrayMesh.new()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([a, b, c, a, c, b])
+	var n := (b - a).cross(c - a).normalized()
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([n, n, n, -n, -n, -n])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.UP, Vector2.ZERO, Vector2.UP, Vector2.RIGHT])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var m := material.duplicate() as StandardMaterial3D
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.surface_set_material(0, m)
+	mi.mesh = mesh
+	parent.add_child(mi)
+	return mi
 
 func label3d(parent: Node, text: String, pos: Vector3, size := 96, color := Color.WHITE) -> Label3D:
 	var l := Label3D.new()
@@ -1401,6 +1420,10 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		emblem.rotation.y = PI / 2.0
 		var heart := cyl(g, 0.52, 0.52, 0.10, Vector3(0.42, 5.65, -1.2), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
 		heart.rotation.z = PI / 2.0
+		var emblem_back := torus(g, 0.78, 1.02, Vector3(-0.42, 5.65, -1.2), mat("sail_stripe", C_VERMILION)) # rev30 emblem reads either quarter
+		emblem_back.rotation.y = PI / 2.0
+		var heart_back := cyl(g, 0.52, 0.52, 0.10, Vector3(-0.42, 5.65, -1.2), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
+		heart_back.rotation.z = PI / 2.0
 		var yard := cyl(g, 0.07, 0.07, 4.4, Vector3(0, 7.95, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
 		yard.rotation.x = PI / 2.0
 		var boom := cyl(g, 0.07, 0.07, 4.2, Vector3(0, 2.45, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
@@ -1413,7 +1436,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	sphere(g, 0.30, Vector3(0, 3.25, -4.45), mat("lamp_glow", C_GOLD, 0.4, 2.4))
 	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 2.65, -4.45), hull_dark, 6)
 	var wake_mat := StandardMaterial3D.new()
-	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.38) # rev23 wake reads at screenshot scale
+	wake_mat.albedo_color = Color(0.82, 0.96, 0.94, 0.24) # rev30 foam, not white slabs
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for wi in 4:
@@ -1421,7 +1444,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# rev17 cinematic wake: long foam V + bow spray, reads at speed.
 	for side in [-1.0, 1.0]:
-		var arm := box(g, Vector3(0.95, 0.07, 20.0), Vector3(side * 3.8, -0.05, -13.0), wake_mat)
+		var arm := box(g, Vector3(0.62, 0.07, 18.0), Vector3(side * 3.4, -0.05, -12.0), wake_mat) # rev30
 		arm.rotation.y = side * 0.30
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wake_nodes.append(arm)
@@ -1703,9 +1726,9 @@ func rock_blob(parent: Node, pos: Vector3, r: float, material: Material,
 	return b
 
 func build_karang_lantern() -> void:
-	var rock_a := mat("karang_rock", Color(0.60, 0.52, 0.44), 0.95)
-	var rock_b := mat("karang_rock_b", Color(0.70, 0.60, 0.48), 0.95)
-	var rock_c := mat("karang_rock_c", Color(0.50, 0.45, 0.42), 0.95)
+	var rock_a := mat("karang_rock", Color(0.50, 0.42, 0.36), 0.95) # rev30 warmer strata, less grey blob
+	var rock_b := mat("karang_rock_b", Color(0.66, 0.52, 0.38), 0.95) # rev30
+	var rock_c := mat("karang_rock_c", Color(0.38, 0.34, 0.34), 0.95) # rev30
 	var moss := mat("karang_moss", Color(0.20, 0.38, 0.22), 1.0)
 	var glow := mat("cavern_glow", Color(1.0, 0.72, 0.30), 0.35, 2.8)
 	var glow_soft := mat("window_glow", Color(1.0, 0.80, 0.42), 0.35, 2.2)
@@ -2417,10 +2440,7 @@ func build_living_routes() -> void:
 		var g := Node3D.new()
 		add_child(g)
 		var wing_cols := [C_VERMILION, Color(0.16, 0.45, 0.48), C_GOLD]
-		make_glider_visual(g, mat("fellow_wing_" + str(i), wing_cols[i]))
-		var pilot := make_person(g, coats[(i + 1) % coats.size()], C_GOLD, 0.95)
-		pilot.position = Vector3(0, 0.75, 0.3)
-		pilot.rotation.x = 0.5
+		make_hang_glider(g, mat("fellow_wing_" + str(i), wing_cols[i]), coats[(i + 1) % coats.size()], C_GOLD) # rev30 delta + prone pilot
 		paper_lantern(g, Vector3(0, 1.15, 2.15), 0.36)
 		fellow_gliders.append({"node": g, "phase": float(i) * 2.1,
 			"r": 42.0 + float(i) * 13.0, "h": 54.0 + float(i) * 5.0,
@@ -2559,59 +2579,117 @@ func build_world_events() -> void:
 	make_firework(Vector3(345, 66, -300), 17.0, Color(1.0, 0.38, 0.22), 2.2, "verm")
 	make_firework(Vector3(255, 88, -330), 19.0, Color(0.30, 0.95, 0.90), 3.6, "teal")
 
-# Rev16 detailed glider visual shared by fellow couriers: cambered
-# three-strip fabric wing with dihedral tips, exposed ribs, leading-edge
-# spars, kingpost cables, tailplane + fin, seat, skids and pennants.
-# Panel rev15 fellow gliders were single planks.
-func make_glider_visual(parent: Node, wing_m: Material) -> void:
-	var cream_m := mat("glider_cream", Color(0.96, 0.90, 0.78))
-	var gold_m := mat("glider_stripe", C_GOLD)
-	var frame_m := mat("glider_frame", Color(0.35, 0.24, 0.14))
-	for seg in 3:
-		var chord := box(parent, Vector3(6.4, 0.14, 0.95),
-			Vector3(0, 2.62 - float(seg) * 0.10, 0.95 - float(seg) * 0.92),
-			[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
-		chord.rotation.x = -0.10 + float(seg) * 0.09
+# Rev30 hang glider (user 26 Des 02.48-02.50 WIB, reference anatomy
+# only): wide delta sail with firm leading edges and centre keel,
+# kingpost + cables, triangular control frame, and the pilot prone
+# horizontal in a harness cocoon under the hang point — body parallel
+# to flight, hands on the base bar, never upright/dangling. Local
+# forward is +Z (nose). Livery stays TIDEWALKER cream/gold/vermilion.
+func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -> Node3D:
+	# Sail cloth gets its own bright dusk materials (no dark detail
+	# texture): the delta planform must read against sea/sky.
+	var cream_m := StandardMaterial3D.new()
+	cream_m.albedo_color = Color(0.98, 0.92, 0.80)
+	cream_m.roughness = 0.85
+	cream_m.emission_enabled = true
+	cream_m.emission = Color(0.98, 0.88, 0.68)
+	cream_m.emission_energy_multiplier = 0.12
+	var gold_m := StandardMaterial3D.new()
+	gold_m.albedo_color = C_GOLD
+	gold_m.roughness = 0.85
+	gold_m.emission_enabled = true
+	gold_m.emission = C_GOLD
+	gold_m.emission_energy_multiplier = 0.20
+	var sail_wing_m := StandardMaterial3D.new()
+	sail_wing_m.albedo_color = wing_m.albedo_color
+	sail_wing_m.roughness = 0.85
+	sail_wing_m.emission_enabled = true
+	sail_wing_m.emission = wing_m.albedo_color
+	sail_wing_m.emission_energy_multiplier = 0.20
+	var frame_m := mat("glider_frame", Color(0.30, 0.21, 0.13))
+	var nose := Vector3(0, 3.02, 2.65)
+	var keel_rear := Vector3(0, 2.94, -2.55)
 	for side in [-1.0, 1.0]:
-		for seg in 3:
-			var tip := box(parent, Vector3(3.4, 0.12, 0.80),
-				Vector3(side * 4.7, 2.97 - float(seg) * 0.09, 0.72 - float(seg) * 0.78),
-				[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
-			tip.rotation.z = side * -0.20
-			tip.rotation.x = -0.10 + float(seg) * 0.09
-		var spar := cyl(parent, 0.09, 0.09, 6.6, Vector3(side * 3.2, 2.78, 1.28), frame_m, 6)
-		spar.rotation.z = PI / 2.0 + side * 0.10
-		beam_between(parent, Vector3(0, 4.15, 0.1), Vector3(side * 6.1, 3.25, 0.5), 0.028, frame_m, 4)
-		beam_between(parent, Vector3(0, 1.15, 0.7), Vector3(side * 5.9, 3.05, -0.5), 0.024, frame_m, 4)
-		# Wingtip pennant + lantern.
-		var pen := box(parent, Vector3(1.25, 0.34, 0.07), Vector3(side * 6.65, 3.18, -0.35), wing_m)
-		pen.rotation.z = side * 0.16
-		sphere(parent, 0.30, Vector3(side * 6.15, 2.78, 0.45), mat("lamp_glow", C_GOLD, 0.4, 2.2), 1.1, 10)
-		# Landing skid with upturned nose.
-		beam_between(parent, Vector3(side * 0.85, 0.55, -1.7), Vector3(side * 0.85, 0.55, 1.55), 0.075, frame_m, 6)
-		beam_between(parent, Vector3(side * 0.85, 0.55, 1.55), Vector3(side * 0.85, 0.95, 2.15), 0.075, frame_m, 6)
-		cyl(parent, 0.07, 0.07, 1.15, Vector3(side * 0.85, 1.12, 0.55), frame_m, 6)
-		cyl(parent, 0.07, 0.07, 1.15, Vector3(side * 0.85, 1.12, -1.15), frame_m, 6)
-	# Exposed wing ribs over the cloth.
-	for rib_x in [-5.6, -4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2, 5.6]:
-		var rib_y := 2.78 + absf(rib_x) * 0.055
-		beam_between(parent, Vector3(rib_x, rib_y, 1.32), Vector3(rib_x, rib_y - 0.22, -1.35), 0.035, frame_m, 5)
-	cyl(parent, 0.09, 0.11, 1.6, Vector3(0, 3.4, 0.1), frame_m, 6) # kingpost
-	box(parent, Vector3(0.16, 1.5, 1.3), Vector3(0, 3.1, -2.2), wing_m)
-	box(parent, Vector3(0.18, 0.55, 1.3), Vector3(0, 3.55, -2.2), gold_m)
-	box(parent, Vector3(0.5, 0.5, 4.6), Vector3(0, 2.2, 0.4), frame_m)
-	box(parent, Vector3(3.4, 0.14, 0.65), Vector3(0, 2.52, -1.95), wing_m)
-	box(parent, Vector3(3.4, 0.14, 0.55), Vector3(0, 2.46, -2.55), cream_m)
-	# Seat, harness back and nose lantern.
-	box(parent, Vector3(0.95, 0.22, 1.15), Vector3(0, 1.55, 0.15), mat("seat_leather", Color(0.42, 0.24, 0.14)))
-	var seat_back := box(parent, Vector3(0.95, 1.05, 0.20), Vector3(0, 2.05, -0.48), mat("seat_leather", Color(0.42, 0.24, 0.14)))
-	seat_back.rotation.x = -0.18
-	sphere(parent, 0.42, Vector3(0, 1.55, 0.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+		var tip := Vector3(side * 7.25, 3.38, -1.72)
+		# Sail fan: nose to trailing-edge points, coloured bands.
+		var trail := [Vector3(side * 7.25, 3.38, -1.72), Vector3(side * 5.45, 3.24, -2.18),
+			Vector3(side * 3.55, 3.12, -2.42), Vector3(side * 1.75, 3.02, -2.52), keel_rear]
+		var band_cols := [sail_wing_m, gold_m, cream_m, sail_wing_m]
+		for i in 4:
+			tri_panel(parent, nose, trail[i], trail[i + 1], band_cols[i])
+		# Firm leading edge + crossbar + battens following the sail.
+		beam_between(parent, nose, tip, 0.115, frame_m, 8)
+		beam_between(parent, Vector3(0, 3.08, 0.28), Vector3(side * 4.55, 3.27, -0.62), 0.075, frame_m, 6)
+		for i in range(1, 4):
+			var bp: Vector3 = trail[i]
+			beam_between(parent, nose.lerp(bp, 0.22) + Vector3(0, 0.035, 0), bp + Vector3(0, 0.035, 0), 0.032, frame_m, 5)
+		# Kingpost cables to tip and trailing edge.
+		beam_between(parent, Vector3(0, 4.28, -0.22), tip, 0.028, frame_m, 4)
+		beam_between(parent, Vector3(0, 4.28, -0.22), trail[2], 0.024, frame_m, 4)
+		# Wingtip lantern + pennant.
+		sphere(parent, 0.30, tip + Vector3(0, -0.18, -0.10), mat("lamp_glow", C_GOLD, 0.4, 1.6), 1.1, 10)
+		var pen := box(parent, Vector3(0.10, 0.34, 1.25), tip + Vector3(side * 0.18, -0.05, -0.72), wing_m)
+		pen.rotation.y = side * 0.18
+	# Centre keel, nose plate, kingpost and its fore/aft cables.
+	beam_between(parent, nose, keel_rear, 0.095, frame_m, 8)
+	sphere(parent, 0.24, nose, mat("brass", C_BRASS, 0.4), 0.8, 10)
+	beam_between(parent, Vector3(0, 2.96, -0.22), Vector3(0, 4.28, -0.22), 0.075, frame_m, 6)
+	beam_between(parent, Vector3(0, 4.28, -0.22), nose, 0.028, frame_m, 4)
+	beam_between(parent, Vector3(0, 4.28, -0.22), keel_rear, 0.028, frame_m, 4)
+	# Hang strap from keel hang point down to the pilot harness.
+	beam_between(parent, Vector3(0, 2.96, 0.18), Vector3(0, 2.28, 0.12), 0.075, mat("harness_strap", Color(0.78, 0.26, 0.17)), 6)
+	# Triangular control frame: apex at keel, downtubes to base bar.
+	beam_between(parent, Vector3(-1.08, 1.34, 1.06), Vector3(1.08, 1.34, 1.06), 0.075, frame_m, 6)
+	for side in [-1.0, 1.0]:
+		beam_between(parent, Vector3(0, 2.88, 0.58), Vector3(side * 1.08, 1.34, 1.06), 0.075, frame_m, 6)
+		beam_between(parent, Vector3(side * 1.08, 1.34, 1.06), Vector3(side * 5.65, 3.22, -0.85), 0.024, frame_m, 4)
+	# Prone pilot: head/shoulders forward, hips and legs trailing in
+	# one horizontal line inside the harness cocoon.
+	var pilot := Node3D.new()
+	pilot.name = "prone_pilot"
+	parent.add_child(pilot)
+	var coat_m := StandardMaterial3D.new() # rev30 pilot reads in dusk shade
+	coat_m.albedo_color = coat.lightened(0.25)
+	coat_m.roughness = 0.85
+	coat_m.emission_enabled = true
+	coat_m.emission = coat
+	coat_m.emission_energy_multiplier = 0.18
+	var hat_m := mat("hat_" + str(hat.to_html()), hat)
+	var skin_m := mat("skin", Color(0.85, 0.62, 0.45))
+	var strap_m := mat("harness_strap", Color(0.78, 0.26, 0.17))
+	var leather_m := mat("seat_leather", Color(0.42, 0.24, 0.14))
+	# Harness cocoon enclosing hips/legs, tapered toward the boots.
+	var cocoon := box(pilot, Vector3(0.78, 0.52, 2.05), Vector3(0, 1.98, -1.08), strap_m) # rev30 vermilion harness cocoon
+	cocoon.rotation.x = 0.035
+	var cocoon_tail := box(pilot, Vector3(0.58, 0.40, 0.85), Vector3(0, 1.94, -2.28), mat("trousers", Color(0.30, 0.26, 0.30)))
+	cocoon_tail.rotation.x = 0.035
+	for side in [-1.0, 1.0]:
+		box(pilot, Vector3(0.28, 0.20, 0.58), Vector3(side * 0.20, 1.92, -2.82), leather_m) # boots together aft
+	# Torso prone, slightly head-up; head looking along flight path.
+	beam_between(pilot, Vector3(0, 2.02, -0.28), Vector3(0, 2.18, 0.72), 0.42, coat_m, 10)
+	sphere(pilot, 0.38, Vector3(0, 2.30, 1.08), skin_m)
+	cyl(pilot, 0.55, 0.59, 0.14, Vector3(0, 2.54, 1.08), hat_m, 12)
+	cyl(pilot, 0.31, 0.37, 0.40, Vector3(0, 2.76, 1.08), hat_m, 12)
+	var scarf := box(pilot, Vector3(0.68, 0.14, 1.05), Vector3(0, 2.28, 0.18), mat("scarf", C_GOLD))
+	scarf.rotation.x = -0.10
+	# Harness straps over torso/hips up to the hang point.
+	for side in [-1.0, 1.0]:
+		beam_between(pilot, Vector3(side * 0.36, 2.24, 0.62), Vector3(0, 2.34, 0.12), 0.070, strap_m, 6)
+		beam_between(pilot, Vector3(side * 0.38, 2.10, -0.42), Vector3(0, 2.30, 0.10), 0.065, strap_m, 6)
+	box(pilot, Vector3(0.88, 0.16, 0.30), Vector3(0, 2.18, -0.18), strap_m)
+	# Arms reaching down/forward, both hands gripping the base bar.
+	for side in [-1.0, 1.0]:
+		beam_between(pilot, Vector3(side * 0.42, 2.16, 0.68), Vector3(side * 0.82, 1.76, 0.90), 0.150, coat_m, 8)
+		beam_between(pilot, Vector3(side * 0.82, 1.76, 0.90), Vector3(side * 1.04, 1.37, 1.06), 0.130, coat_m, 8)
+		sphere(pilot, 0.17, Vector3(side * 1.04, 1.35, 1.06), skin_m)
+		var grip := cyl(pilot, 0.10, 0.10, 0.34, Vector3(side * 1.04, 1.34, 1.06), gold_m, 8)
+		grip.rotation.z = PI / 2.0
+	return pilot
 
 func build_vehicles() -> void:
 	# Courier boat at the west dock.
 	boat_node = make_boat(Vector3(-32, 0.35, 312), 0.4)
-	boat_node.scale = Vector3.ONE * 1.28 # rev26 hero presence (panel rev25: no attraction)
+	boat_node.scale = Vector3.ONE * 1.38 # rev30 hero subject straight from rev29
 	vehicle_labels["boat"] = label3d(boat_node, "COURIER BOAT — E", Vector3(0, 10.5, 0), 72, C_GOLD)
 	# Grain cart near Atlas Hall, horse included.
 	cart_node = Node3D.new()
@@ -2645,64 +2723,16 @@ func build_vehicles() -> void:
 	var gpos := Vector3(vb.x + 16, 0, vb.y + 26)
 	gpos.y = height_at(gpos.x, gpos.z)
 	glider_node.position = gpos
-	glider_node.scale = Vector3.ONE * 1.15 # rev26 hero presence
+	glider_node.scale = Vector3.ONE * 1.22 # rev30 hero subject straight from rev29
 	add_child(glider_node)
-	# rev10: panelled fabric wing — cambered chord segments in
-	# vermilion/cream/gold, leading-edge spars, kingpost + cables to
-	# the wingtips, tailplane with fin. Not red planks.
-	var wing_m := mat("glider_wing", C_VERMILION)
-	var cream_m := mat("glider_cream", Color(0.96, 0.90, 0.78))
-	var gold_m := mat("glider_stripe", C_GOLD)
-	var frame_m := mat("glider_frame", Color(0.35, 0.24, 0.14))
-	for seg in 3:
-		var chord := box(glider_node, Vector3(6.4, 0.14, 0.95),
-			Vector3(0, 2.62 - float(seg) * 0.10, 0.95 - float(seg) * 0.92),
-			[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
-		chord.rotation.x = -0.10 + float(seg) * 0.09
-	for side in [-1.0, 1.0]:
-		for seg in 3:
-			var tip := box(glider_node, Vector3(3.4, 0.12, 0.80),
-				Vector3(side * 4.7, 2.97 - float(seg) * 0.09, 0.72 - float(seg) * 0.78),
-				[cream_m, gold_m, wing_m][seg]) # rev23 cream wing, vermilion trailing edge
-			tip.rotation.z = side * -0.20
-			tip.rotation.x = -0.10 + float(seg) * 0.09
-		var spar := cyl(glider_node, 0.09, 0.09, 6.6, Vector3(side * 3.2, 2.78, 1.28), frame_m, 6)
-		spar.rotation.z = PI / 2.0 + side * 0.10
-		# Kingpost cables out to each wingtip.
-		var a := Vector3(0, 4.15, 0.1)
-		var b := Vector3(side * 6.1, 3.25, 0.5)
-		var cable := cyl(glider_node, 0.025, 0.025, a.distance_to(b), (a + b) * 0.5, frame_m, 4)
-		cable.look_at_from_position((a + b) * 0.5, b, Vector3.UP)
-		cable.rotate_object_local(Vector3.RIGHT, PI / 2.0)
-	cyl(glider_node, 0.09, 0.11, 1.6, Vector3(0, 3.4, 0.1), frame_m, 6) # kingpost
-	box(glider_node, Vector3(0.16, 1.5, 1.3), Vector3(0, 3.1, -2.2), wing_m)
-	box(glider_node, Vector3(0.18, 0.55, 1.3), Vector3(0, 3.55, -2.2), gold_m)
-	sphere(glider_node, 0.42, Vector3(0, 1.55, 0.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
-	box(glider_node, Vector3(0.5, 0.5, 4.6), Vector3(0, 2.2, 0.4), frame_m)
-	box(glider_node, Vector3(3.4, 0.14, 0.65), Vector3(0, 2.52, -1.95), wing_m)
-	box(glider_node, Vector3(3.4, 0.14, 0.55), Vector3(0, 2.46, -2.55), cream_m)
-	for lx in [-2.6, 2.6]:
-		cyl(glider_node, 0.1, 0.1, 2.6, Vector3(lx, 1.3, 0), frame_m, 6)
-	# Rev16 player-glider detail matching the fellow couriers: exposed
-	# ribs, wingtip pennants/lanterns, skids, seat and lower cables.
-	for rib_x in [-5.6, -4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2, 5.6]:
-		var rib_y := 2.78 + absf(rib_x) * 0.055
-		beam_between(glider_node, Vector3(rib_x, rib_y, 1.32), Vector3(rib_x, rib_y - 0.22, -1.35), 0.035, frame_m, 5)
-	for side in [-1.0, 1.0]:
-		beam_between(glider_node, Vector3(0, 1.15, 0.7), Vector3(side * 5.9, 3.05, -0.5), 0.024, frame_m, 4)
-		var pen := box(glider_node, Vector3(1.25, 0.34, 0.07), Vector3(side * 6.65, 3.18, -0.35), wing_m)
-		pen.rotation.z = side * 0.16
-		sphere(glider_node, 0.30, Vector3(side * 6.15, 2.78, 0.45), mat("lamp_glow", C_GOLD, 0.4, 2.2), 1.1, 10)
-		# rev17 wingtip streamers: segmented ribbons trailing the bank.
+	# rev30: delta hang glider, prone pilot (user reference anatomy).
+	glider_pilot = make_hang_glider(glider_node, mat("glider_wing", C_VERMILION), Color(0.16, 0.38, 0.42), C_VERMILION)
+	glider_pilot.visible = false
+	for side in [-1.0, 1.0]: # wingtip streamers trailing the bank
 		for seg_i in 6:
-			var seg := box(glider_node, Vector3(0.34, 0.05, 1.15), Vector3(side * (6.15 + sin(float(seg_i) * 0.9) * 0.35), 2.78 - float(seg_i) * 0.16, -0.6 - float(seg_i) * 1.05), wing_m if seg_i % 2 == 0 else gold_m)
-			seg.rotation.y = side * sin(float(seg_i) * 0.9) * 0.35
+			var seg := box(glider_node, Vector3(0.16, 0.03, 0.55), Vector3(side * (7.25 + sin(float(seg_i) * 0.9) * 0.30), 3.30 - float(seg_i) * 0.15, -2.15 - float(seg_i) * 0.95), mat("glider_wing", C_VERMILION) if seg_i % 2 == 0 else mat("glider_stripe", C_GOLD))
+			seg.rotation.y = side * sin(float(seg_i) * 0.9) * 0.30
 			streamer_nodes.append(seg)
-		beam_between(glider_node, Vector3(side * 0.85, 0.55, -1.7), Vector3(side * 0.85, 0.55, 1.55), 0.075, frame_m, 6)
-		beam_between(glider_node, Vector3(side * 0.85, 0.55, 1.55), Vector3(side * 0.85, 0.95, 2.15), 0.075, frame_m, 6)
-	box(glider_node, Vector3(0.95, 0.22, 1.15), Vector3(0, 1.55, 0.15), mat("seat_leather", Color(0.42, 0.24, 0.14)))
-	var seat_back := box(glider_node, Vector3(0.95, 1.05, 0.20), Vector3(0, 2.05, -0.48), mat("seat_leather", Color(0.42, 0.24, 0.14)))
-	seat_back.rotation.x = -0.18
 	vehicle_labels["glider"] = label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
 
 # -------------------------------------------------------------- collectibles
@@ -2963,7 +2993,7 @@ func build_trial_gates() -> void:
 		for side in [-1.0, 1.0]:
 			cyl(gate, 2.6, 3.2, 1.6, Vector3(side * 11, 0.8, 0), mat("gate_float", Color(0.42, 0.28, 0.16)), 10)
 			cyl(gate, 0.5, 0.7, 14.0, Vector3(side * 11, 7.5, 0), mat("gate_post", C_VERMILION), 8)
-			paper_lantern(gate, Vector3(side * 11, 16.0, 0), 1.25)
+			paper_lantern(gate, Vector3(side * 11, 16.0, 0), 1.05) # rev30 foreground gate less cropped/cluttered
 			box(gate, Vector3(0.18, 2.6, 4.4), Vector3(side * 11, 13.0, 2.2), mat("gate_flag", C_GOLD))
 		box(gate, Vector3(27.0, 0.85, 0.95), Vector3(0, 15.1, 0), mat("gate_post", C_VERMILION))
 		box(gate, Vector3(23.5, 0.6, 0.8), Vector3(0, 13.6, 0), mat("gate_dark", C_VERMILION.darkened(0.25)))
@@ -2978,12 +3008,12 @@ func build_trial_gates() -> void:
 			beam_between(gate, Vector3(lerpf(-10.5, 10.5, rt0), 13.15 - sin(rt0 * PI) * 1.15, 0.62),
 				Vector3(lerpf(-10.5, 10.5, rt1), 13.15 - sin(rt1 * PI) * 1.15, 0.62),
 				0.13, mat("bridge_rope", Color(0.72, 0.58, 0.34)), 6)
-		paper_lantern(gate, Vector3(0, 12.0, 0), 1.45)
+		paper_lantern(gate, Vector3(0, 12.0, 0), 1.20) # rev30
 		for k in 9:
 			var t := float(k) / 8.0
 			var px := lerpf(-11.0, 11.0, t)
 			var py := 14.6 - sin(t * PI) * 2.2
-			paper_lantern(gate, Vector3(px, py - 1.1, 0), 0.62, k % 2 == 0)
+			paper_lantern(gate, Vector3(px, py - 1.1, 0), 0.52, k % 2 == 0) # rev30
 			if k < 8:
 				var flag := box(gate, Vector3(1.05, 1.55, 0.14),
 					Vector3(px + 1.6, py - 1.5, 0),
@@ -3141,20 +3171,20 @@ func build_hud() -> void:
 	quest_panel_ref = AtlasPlate.new()
 	quest_panel_ref.accent = true
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(262, 0) # rev20 lighter dossier HUD
+	quest_panel_ref.custom_minimum_size = Vector2(238, 0) # rev30 slimmer quest plate
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 18, C_GOLD, true)
+	quest_title = hud_label(qv, "", 17, C_GOLD, true) # rev30
 	gold_rule(qv)
-	quest_task = hud_label(qv, "", 15)
+	quest_task = hud_label(qv, "", 14) # rev30
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(232, 0)
-	chain_label = hud_label(qv, "", 15, Color(1.0, 0.82, 0.42))
-	quest_meta = hud_label(qv, "", 13, C_TEAL_TEXT)
+	quest_task.custom_minimum_size = Vector2(208, 0) # rev30
+	chain_label = hud_label(qv, "", 14, Color(1.0, 0.82, 0.42)) # rev30
+	quest_meta = hud_label(qv, "", 12, C_TEAL_TEXT) # rev30
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_meta.custom_minimum_size = Vector2(232, 0)
+	quest_meta.custom_minimum_size = Vector2(208, 0) # rev30
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
@@ -3179,10 +3209,10 @@ func build_hud() -> void:
 	# Status plate, bottom-left: district, mode, speed, loop counters.
 	status_panel_ref = AtlasPlate.new()
 	status_panel_ref.accent = true
-	status_panel_ref.position = Vector2(14, 584)
-	status_panel_ref.custom_minimum_size = Vector2(262, 0)
+	status_panel_ref.position = Vector2(14, 592) # rev30
+	status_panel_ref.custom_minimum_size = Vector2(238, 0) # rev30
 	hud.add_child(status_panel_ref)
-	status_label = hud_label(status_panel_ref, "", 13)
+	status_label = hud_label(status_panel_ref, "", 12) # rev30
 	# Minimap, bottom-right, in its own atlas frame.
 	mm_frame_ref = AtlasPlate.new()
 	mm_frame_ref.diamond = false
@@ -3199,11 +3229,11 @@ func build_hud() -> void:
 	# Toast banner: serif lantern-gold on an atlas plate.
 	toast_panel_ref = AtlasPlate.new()
 	toast_panel_ref.pill = true
-	toast_panel_ref.position = Vector2(420, 600)
-	toast_panel_ref.custom_minimum_size = Vector2(440, 0)
+	toast_panel_ref.position = Vector2(440, 606) # rev30
+	toast_panel_ref.custom_minimum_size = Vector2(400, 0) # rev30
 	toast_panel_ref.visible = false
 	hud.add_child(toast_panel_ref)
-	toast_label = hud_label(toast_panel_ref, "", 19, C_GOLD, true)
+	toast_label = hud_label(toast_panel_ref, "", 18, C_GOLD, true) # rev30
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Interact prompt on its own pill, bottom-centre.
@@ -4039,6 +4069,9 @@ func check_discovery() -> void:
 				chime(523.0, 0.5, 0.2)
 
 func update_world(delta: float) -> void:
+	if glider_pilot != null: # rev30 seated pilot replaces hanging body
+		glider_pilot.visible = mode == "glider"
+		player_body.visible = mode != "glider"
 	for vk in vehicle_labels: # rev21 no giant label over your own vehicle
 		vehicle_labels[vk].visible = mode != vk
 	# Day-night: a full cycle in 6 minutes; dusk is the game's home light.
@@ -4412,12 +4445,14 @@ func pose_shot(mode_name: String) -> void:
 			# rev29 on rev27 basis (user 26 Des 02.30: straight from
 			# latest rev, rev28/rev6 stopped): rev27 sail pose kept
 			# exact after a pullback iteration cropped worse.
-			cam_yaw = heading + 0.30
-			cam_pitch = 0.16
-			shot_cam_dist = 27.0
+			# rev30 straight from rev29: three-quarter hero boat,
+			# sail face/emblem reads, gate becomes framing not crop.
+			cam_yaw = heading + 0.52
+			cam_pitch = 0.15
+			shot_cam_dist = 29.0
 			shot_cam_side = -2.0
-			shot_cam_ahead = 8.0
-			shot_cam_fov = 64.0
+			shot_cam_ahead = 7.0
+			shot_cam_fov = 62.0
 			toast("Gate 2 clear — tailwind!")
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
@@ -4459,7 +4494,7 @@ func pose_shot(mode_name: String) -> void:
 			glider_node.position = Vector3(240, 56, -266)
 			heading = atan2(300.0 - 240.0, -300.0 + 266.0)
 			glider_node.rotation.y = heading
-			glider_node.rotation.z = -0.30
+			glider_node.rotation.z = -0.14 # rev30 delta planform readable, not edge-on
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			# rev25: rev24 glide pose kept (closer poses cluttered the
 			# temple roof into frame); grade carries the improvement.
@@ -4468,12 +4503,14 @@ func pose_shot(mode_name: String) -> void:
 			# against sea glitter, arch lanterns amber (panel rev26).
 			# rev29 on rev27: pull back a touch, arch smaller above,
 			# wing + temple + arch all whole in the dusk frame.
-			cam_yaw = heading + 0.40
-			cam_pitch = 0.14
-			shot_cam_dist = 27.0
-			shot_cam_side = -3.0
-			shot_cam_ahead = 6.0
-			shot_cam_fov = 67.0
+			# rev30 straight from rev29: larger side-profile glider,
+			# wingspan/courier silhouette against dusk sea.
+			cam_yaw = heading + 0.78
+			cam_pitch = -0.02
+			shot_cam_dist = 22.0
+			shot_cam_side = -1.0
+			shot_cam_ahead = 2.0
+			shot_cam_fov = 60.0
 			toast("Lantern arch threaded — thermal lift!")
 	update_objective()
 	update_camera(1.0)
@@ -4510,6 +4547,8 @@ func run_simtest() -> void:
 	check.call("signature_crossing", event_counts["sky_lanterns"] == 80 and boat_node.scale.x >= 1.25 and glider_node.scale.x >= 1.12, "sky_lanterns=%d boat=%.2f glider=%.2f" % [event_counts["sky_lanterns"], boat_node.scale.x, glider_node.scale.x]) # rev26
 	check.call("lantern_warmth", mats.has("paper_warm") and mats["paper_warm"].emission_energy_multiplier <= 1.0 and mats["paper_warm"].albedo_color.g < 0.55 and beacon_reflection_mat().albedo_color.a < 0.4, "paper_warm em=%.2f g=%.2f streak_a=%.2f" % [mats["paper_warm"].emission_energy_multiplier, mats["paper_warm"].albedo_color.g, beacon_reflection_mat().albedo_color.a]) # rev27
 	check.call("rev29_on_rev27", mats.has("lamp_glow") and mats["lamp_glow"].emission_energy_multiplier <= 1.2 and mats["lamp_glow"].albedo_color.g < 0.65 and env.environment.fog_sky_affect < 0.5, "lamp_glow em=%.2f g=%.2f fog_sky=%.2f" % [mats["lamp_glow"].emission_energy_multiplier, mats["lamp_glow"].albedo_color.g, env.environment.fog_sky_affect]) # rev29 rev27 dusk, not rev6 pastel
+	check.call("rev30_prone_pilot", glider_pilot != null and glider_pilot.get_child_count() >= 20, "pilot_parts=%d" % (glider_pilot.get_child_count() if glider_pilot != null else 0)) # rev30 user 02.48 delta/prone/control-frame/harness
+	check.call("rev30_hero_hud", boat_node.scale.x >= 1.35 and glider_node.scale.x >= 1.20 and quest_panel_ref.plate_alpha <= 0.68, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev30 straight from rev29
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

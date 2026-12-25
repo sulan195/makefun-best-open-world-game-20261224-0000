@@ -99,15 +99,16 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   code (wood planks/grain, ashlar stone/mortar, scalloped roof tiles,
   woven sailcloth, leaf dabs, stratified rock, plaster, ground speckle)
   as albedo+normal pairs. Boats have strakes, ribs, cabins, rails,
-  bowsprits and lantern-emblem sails; gliders have exposed ribs,
-  pennants, skids and seats; the lighthouse has a railed gallery, the
+  bowsprits and lantern-emblem sails; hang gliders have a delta sail with leading edges, centre keel,
+  kingpost cables, triangular control frame and a prone pilot in a
+  harness cocoon, hands on the base bar; the lighthouse has a railed gallery, the
   temple cornice trim and corner stupas, the Karang Lantern timber
   balconies and banners.
 - **Feel** — weighted third-person movement with sprint stamina and
   jump, boat heel and shallows with a foam wake-V and bow spray under
-  a harbour-livery sail, a cart horse that refuses the sea, glider
-  banking with wingtip streamers and thermals under a cream wing with
-  a vermilion trailing edge, a speed-widening vehicle camera,
+  a harbour-livery sail, a cart horse that refuses the sea, hang glider
+  banking with wingtip streamers and thermals under a cream/gold/
+  vermilion delta sail, a speed-widening vehicle camera,
   procedural chimes, and lantern light at dusk.
 
 Godot 4.7 (GL Compatibility): terrain, town, forest, volcano, people,
