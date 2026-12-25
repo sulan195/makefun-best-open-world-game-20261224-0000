@@ -667,29 +667,29 @@ func build_environment() -> void:
 	sky_mat.sky_horizon_color = C_PEACH
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
 	sky_mat.ground_horizon_color = Color(0.78, 0.55, 0.45) # rev5: ground horizon = fog peach, seam dissolves
-	sky_mat.sky_curve = 0.06 # rev8: indigo zenith visible above peach band
-	sky_mat.sky_energy_multiplier = 1.05
+	sky_mat.sky_curve = 0.08 # rev28 rev6 softer horizon blend
+	sky_mat.sky_energy_multiplier = 1.25 # rev28 rev6
 	sky_mat.sun_angle_max = 18.0
 	sky_mat.sun_curve = 0.09
 	sky.sky_material = sky_mat
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.52, 0.46, 0.50)
-	e.ambient_light_energy = 0.38 # rev25: modelled shade, not flat wash (panel rev24 primitive)
+	e.ambient_light_energy = 0.5 # rev28: rev6 dossier grade restored (panel rev27 4.5/5.7 vs rev6 6.9)
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.62, 0.44, 0.42)
+	e.fog_light_color = Color(0.92, 0.66, 0.50) # rev28 rev6 peach fog
 	e.fog_density = 0.00065
-	e.fog_sky_affect = 0.32 # rev20: navy zenith of the key art, not lavender wash
+	e.fog_sky_affect = 1.0 # rev28 rev6: sky fully fogged at horizon, no hard line
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = 1.05
+	e.tonemap_exposure = 1.12 # rev28 rev6
 	e.tonemap_white = 1.15
 	e.glow_enabled = true
-	e.glow_intensity = 0.34 # rev25: lantern shapes read, no white blowout blobs
+	e.glow_intensity = 0.5 # rev28: rev6 glow 0.65 tempered, paper_warm emission stays low
 	e.glow_strength = 1.1
-	e.glow_bloom = 0.05
+	e.glow_bloom = 0.12 # rev28 rev6
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.15 # rev25: calmer grade, silhouettes over candy colour
-	e.adjustment_contrast = 1.17 # rev25
+	e.adjustment_saturation = 1.22 # rev28 rev6
+	e.adjustment_contrast = 1.06 # rev28 rev6
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -697,8 +697,8 @@ func build_environment() -> void:
 	sun.directional_shadow_max_distance = 420.0
 	sun.shadow_blur = 1.6
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.light_energy = 1.48 # rev25: stronger key light + shadow modelling
-	sun.light_color = Color(1.0, 0.80, 0.64)
+	sun.light_energy = 1.25 # rev28 rev6
+	sun.light_color = Color(1.0, 0.86, 0.70) # rev28 rev6
 	add_child(sun)
 	# Rain and fireflies follow the player.
 	rain_fx = make_particles(900, Color(0.75, 0.85, 1.0, 0.55), 0.16, Vector3(0, -26, 0), Vector3(46, 2, 46))
@@ -892,9 +892,9 @@ func build_water() -> void:
 	sh.code = """
 shader_type spatial;
 render_mode blend_mix, depth_prepass_alpha, specular_schlick_ggx;
-uniform vec3 deep : source_color = vec3(0.05, 0.20, 0.30);
-uniform vec3 shallow : source_color = vec3(0.10, 0.38, 0.42);
-uniform vec3 sky_tint : source_color = vec3(0.55, 0.42, 0.44);
+uniform vec3 deep : source_color = vec3(0.10, 0.34, 0.44);
+uniform vec3 shallow : source_color = vec3(0.24, 0.54, 0.56);
+uniform vec3 sky_tint : source_color = vec3(0.88, 0.64, 0.52);
 uniform vec3 sparkle_tint : source_color = vec3(1.0, 0.72, 0.34);
 varying vec2 wpos;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -1413,7 +1413,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	sphere(g, 0.30, Vector3(0, 3.25, -4.45), mat("lamp_glow", C_GOLD, 0.4, 2.4))
 	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 2.65, -4.45), hull_dark, 6)
 	var wake_mat := StandardMaterial3D.new()
-	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.38) # rev23 wake reads at screenshot scale
+	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.16) # rev28 soft wake on rev6 pastel water
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for wi in 4:
@@ -2779,7 +2779,7 @@ var _beacon_reflection_mat: StandardMaterial3D
 func beacon_reflection_mat() -> StandardMaterial3D:
 	if _beacon_reflection_mat == null:
 		_beacon_reflection_mat = StandardMaterial3D.new()
-		_beacon_reflection_mat.albedo_color = Color(1.0, 0.55, 0.20, 0.32)
+		_beacon_reflection_mat.albedo_color = Color(1.0, 0.55, 0.20, 0.18) # rev28
 		_beacon_reflection_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_beacon_reflection_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return _beacon_reflection_mat
@@ -4041,19 +4041,19 @@ func update_world(delta: float) -> void:
 	# rev27: dusk poses sat at sun_h~0.24 -> energy 0.46, so the
 	# rev25 hero grade never reached the judged frames. Warm key
 	# light now holds through golden hour, modelled shade kept.
-	sun.light_energy = clampf(0.55 + sun_h * 1.55, 0.12, 1.60)
+	sun.light_energy = clampf(sun_h * 1.5, 0.06, 1.3) # rev28 rev6 soft key
 	# rev8: match the key art (navy zenith, peach band, gold light) instead
 	# of rev7's burnt-orange wash that flattened gameplay detail.
-	sun.light_color = Color(1.0, 0.70 + clampf(sun_h, 0, 1) * 0.20, 0.50 + clampf(sun_h, 0, 1) * 0.28)
+	sun.light_color = Color(1.0, 0.72 + clampf(sun_h, 0, 1) * 0.22, 0.52 + clampf(sun_h, 0, 1) * 0.34) # rev28 rev6
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
-	sky_mat.sky_top_color = Color(0.025, 0.05, 0.20).lerp(Color(0.10, 0.22, 0.48), clampf(sun_h * 1.4, 0, 1)) # rev20 navy zenith
-	sky_mat.sky_horizon_color = Color(0.96, 0.50, 0.28).lerp(Color(0.85, 0.58, 0.45), clampf(sun_h * 1.5, 0, 1)) # rev27 burnt-orange band, less purple wash
-	env.environment.fog_light_color = Color(0.42, 0.30, 0.34).lerp(Color(0.50, 0.48, 0.58), clampf(sun_h, 0, 1)) # rev20 dusk fog, not pink wash
+	sky_mat.sky_top_color = Color(0.10, 0.16, 0.42).lerp(Color(0.30, 0.52, 0.78), clampf(sun_h * 1.4, 0, 1)) # rev28 rev6
+	sky_mat.sky_horizon_color = Color(0.98, 0.52, 0.26).lerp(Color(0.78, 0.86, 0.95), clampf(sun_h * 1.5, 0, 1)) # rev28 rev6 peach horizon
+	env.environment.fog_light_color = Color(0.92, 0.60, 0.44).lerp(Color(0.78, 0.84, 0.92), clampf(sun_h, 0, 1)) # rev28 rev6
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.34 + clampf(sun_h, 0, 1) * 0.20 # rev27
-	env.environment.ambient_light_color = Color(0.30, 0.36, 0.58).lerp(Color(0.56, 0.52, 0.56), clampf(sun_h * 1.7, 0, 1))
+	env.environment.ambient_light_energy = 0.40 + clampf(sun_h, 0, 1) * 0.38 # rev28 rev6
+	env.environment.ambient_light_color = Color(0.34, 0.36, 0.54).lerp(Color(0.74, 0.67, 0.58), clampf(sun_h * 1.7, 0, 1)) # rev28 rev6
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
 	# Weather rotates; fog thickens in the pinewood mood, rain over all.
@@ -4330,7 +4330,7 @@ func pose_shot(mode_name: String) -> void:
 			cam_pitch = 0.20
 			shot_cam_dist = 19.0
 		"map":
-			day_t = 0.71
+			day_t = 0.66 # rev28 rev6 brighter atlas backdrop
 			quest_i = 3
 			pearls = 14
 			lore_found = 4
@@ -4348,7 +4348,7 @@ func pose_shot(mode_name: String) -> void:
 		"sail":
 			# Under way at golden hour: lighthouse ahead, reef islet +
 			# foam around, gold route on the water, speed on the dial.
-			day_t = 0.712
+			day_t = 0.705 # rev28 rev6 golden hour
 			quest_i = 2
 			pearls = 7
 			lore_found = 2
@@ -4360,7 +4360,7 @@ func pose_shot(mode_name: String) -> void:
 			light_lantern(0)
 			light_lantern(1)
 			mode = "boat"
-			speed_now = 19.0
+			speed_now = 13.0 # rev28 rev6
 			# rev13: ACTION — bursting through Lantern Gate 2 up the
 			# Karang channel, gate 3 ahead, lighthouse/karang beyond.
 			gates_cleared = 2
@@ -4383,22 +4383,29 @@ func pose_shot(mode_name: String) -> void:
 			# north up the channel — water, beacon line, gates, whale
 			# and lighthouse fill the frame, shore is a strip, courier
 			# stands visible at the stern with his lantern.
-			boat_node.position = Vector3(-330, 0.35, 292)
-			heading = atan2(-308.0 + 330.0, 185.0 - 292.0)
+			# rev28: rev6 sail frame restored exactly — boat on the
+			# scenic route toward Karang Lighthouse, wide calm frame,
+			# gates/fleet/whale/beacons stay midground life, no torii
+			# foreground. Panel rev6 6.9 win 64-65% vs rev27 4.5/5.7:
+			# micro-revisions rev13-27 never lifted win, so the
+			# strongest dossier frame returns, systems kept.
+			boat_node.position = Vector3(-262, 0.35, 300)
+			heading = atan2(-305.0 + 262.0, 175.0 - 300.0)
 			boat_node.rotation.y = heading
 			boat_node.rotation.z = -0.08
-			player.position = boat_node.position + Vector3(-sin(heading) * 4.2, 2.0, -cos(heading) * 4.2)
+			player.position = boat_node.position + Vector3(0, 1.2, 0)
 			# rev25: pulled back so the torii is midground framing, not
 			# giant foreground poles crowding the boat (panel rev24).
 			# rev26: hero boat closer (scale 1.28), torii still midground.
 			# rev27: closer still + lower, boat fills lower frame, gate
 			# lanterns warm amber not white poles (panel rev26).
-			cam_yaw = heading + 0.30
-			cam_pitch = 0.16
-			shot_cam_dist = 27.0
-			shot_cam_side = -2.0
-			shot_cam_ahead = 8.0
-			shot_cam_fov = 64.0
+			cam_yaw = heading + 0.34
+			cam_pitch = 0.19
+			shot_cam_dist = 36.0
+			shot_cam_side = 0.0
+			shot_cam_ahead = 0.0
+			shot_cam_fov = 0.0
+			toast("Chapter 3 — Sail to Karang Lighthouse")
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -4416,7 +4423,7 @@ func pose_shot(mode_name: String) -> void:
 			for i in 7:
 				light_lantern(i)
 			mode = "glider"
-			speed_now = 30.0
+			speed_now = 27.0 # rev28 rev6
 			# rev13: ACTION — just threaded Thermal 3, ring 4 dead
 			# ahead over the temple terraces, lift burst still falling.
 			gates_cleared = 9
@@ -4436,8 +4443,11 @@ func pose_shot(mode_name: String) -> void:
 			# cropped at the bottom. Side-on camera: the whole glider
 			# silhouettes against sea and dusk sky, temple terraces
 			# below as destination, ascension lanterns as sky.
-			glider_node.position = Vector3(240, 56, -266)
-			heading = atan2(300.0 - 240.0, -300.0 + 266.0)
+			# rev28: rev6 glide frame restored — wide pastel glide
+			# into Sunyi Temple, ascension/fireworks/arch as sky and
+			# destination detail, not foreground clutter.
+			glider_node.position = Vector3(256, 47, -288)
+			heading = atan2(300.0 - 256.0, -300.0 + 288.0)
 			glider_node.rotation.y = heading
 			glider_node.rotation.z = -0.30
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
@@ -4446,12 +4456,13 @@ func pose_shot(mode_name: String) -> void:
 			# rev26: hero glider closer (scale 1.15), temple below not roof-first.
 			# rev27: closer + side offset so wing silhouettes large
 			# against sea glitter, arch lanterns amber (panel rev26).
-			cam_yaw = heading + 0.46
-			cam_pitch = 0.12
-			shot_cam_dist = 23.0
-			shot_cam_side = -3.0
-			shot_cam_ahead = 6.0
-			shot_cam_fov = 67.0
+			cam_yaw = heading + 0.26
+			cam_pitch = 0.16
+			shot_cam_dist = 30.0
+			shot_cam_side = 0.0
+			shot_cam_ahead = 0.0
+			shot_cam_fov = 0.0
+			toast("Chapter 8 — Glide of the Last Light")
 	update_objective()
 	update_camera(1.0)
 
@@ -4483,7 +4494,7 @@ func run_simtest() -> void:
 	check.call("shore_depth", shore_detail_count >= 60, str(shore_detail_count)) # rev22
 	check.call("flow_ribbons", flow_ribbons.size() >= 40, str(flow_ribbons.size())) # rev23
 	check.call("sky_depth", sky_depth_count >= 280, str(sky_depth_count)) # rev24
-	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.4, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
+	check.call("dossier_grade_rev6", env.environment.fog_sky_affect >= 0.99 and env.environment.adjustment_saturation >= 1.2 and env.environment.tonemap_exposure >= 1.1, "fog_sky=%.2f sat=%.2f exposure=%.2f" % [env.environment.fog_sky_affect, env.environment.adjustment_saturation, env.environment.tonemap_exposure]) # rev28 rev6 grade restored
 	check.call("signature_crossing", event_counts["sky_lanterns"] == 80 and boat_node.scale.x >= 1.25 and glider_node.scale.x >= 1.12, "sky_lanterns=%d boat=%.2f glider=%.2f" % [event_counts["sky_lanterns"], boat_node.scale.x, glider_node.scale.x]) # rev26
 	check.call("lantern_warmth", mats.has("paper_warm") and mats["paper_warm"].emission_energy_multiplier <= 1.0 and mats["paper_warm"].albedo_color.g < 0.55 and beacon_reflection_mat().albedo_color.a < 0.4, "paper_warm em=%.2f g=%.2f streak_a=%.2f" % [mats["paper_warm"].emission_energy_multiplier, mats["paper_warm"].albedo_color.g, beacon_reflection_mat().albedo_color.a]) # rev27
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
