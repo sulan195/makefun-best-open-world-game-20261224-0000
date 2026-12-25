@@ -844,3 +844,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev30 bergambar
   menunggu gerbang sesi utama (panel-rev30-1..4 di Drive panel-queue).
+
+- Panel laptop rev30 BERGAMBAR (26 Des 2026): Gemini web 4,5/10 win
+  46%, AI Studio 5,6/10 win 46%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev31 (straight dari rev30 commit fa21cbf; hang glider
+  delta + pilot prone rev30 dipertahankan): glare sun-path dijinakkan
+  (exposure 1,05->1,00, tonemap white 1,15->1,38; water roughness
+  0,30->0,44, specular 0,35->0,16, metallic 0, fresnel/glint turun)
+  — slab putih raksasa di sail rev30 hilang; awan alpha 0,20->0,11
+  lebih pipih (bukan oval blob); firework lebih halus (emission
+  1,9->1,45, inti/kepala percik mengecil); band sayap delta
+  vermilion/gold tanpa cream pucat, emission naik; kamera sail
+  dist 30 yaw +0,49 dan glide dist 22,5 yaw +0,74 sesudah iterasi
+  pullback terbukti subjek mengecil/arch tetap crop. Simtest PASS
+  36/36 (baru rev31_glare_sky white=1,38 exposure=1,00).
+  Screenshot 4 1280x720 (158.777-202.563 byte <256KiB) pindai
+  visual penuh 4/4 nol overflow/tabrak HUD. Ekspor pck 1.145.312
+  byte, game/ 40.994.741 byte (<48MiB), fileSizes diperbarui,
+  layout vendor dipertahankan. BELUM submit — beku 27 Des 06.00,
+  submit final 06.30 WIB. Panel rev31 bergambar menunggu gerbang
+  sesi utama (panel-rev31-1..4 di Drive panel-queue).

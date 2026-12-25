@@ -700,8 +700,8 @@ func build_environment() -> void:
 	e.fog_density = 0.00065
 	e.fog_sky_affect = 0.32 # rev20: navy zenith of the key art, not lavender wash
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = 1.05
-	e.tonemap_white = 1.15
+	e.tonemap_exposure = 1.00 # rev31 glare control, panel rev30
+	e.tonemap_white = 1.38 # rev31 sun path rolls off, no white slab
 	e.glow_enabled = true
 	e.glow_intensity = 0.34 # rev25: lantern shapes read, no white blowout blobs
 	e.glow_strength = 1.1
@@ -731,7 +731,7 @@ func build_environment() -> void:
 func build_sky_props() -> void:
 	# Low dusk clouds: flattened warm-lit puffs drifting over the atlas.
 	var cloud_mat := StandardMaterial3D.new()
-	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.20) # rev29 thinner, rev27 dusk kept
+	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.11) # rev31 wisps, not oval blobs
 	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in 34:
@@ -739,7 +739,7 @@ func build_sky_props() -> void:
 		g.position = Vector3(rng.randf_range(-700, 700), rng.randf_range(88, 165), rng.randf_range(-700, 700))
 		add_child(g)
 		for k in 6:
-			var puff := sphere(g, rng.randf_range(11, 24), Vector3(float(k) * 15.0 - 37.0, rng.randf_range(-3, 4), rng.randf_range(-8, 8)), cloud_mat, 0.32)
+			var puff := sphere(g, rng.randf_range(11, 24), Vector3(float(k) * 15.0 - 37.0, rng.randf_range(-3, 4), rng.randf_range(-8, 8)), cloud_mat, 0.22) # rev31 flatter cloud strata
 			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		clouds.append(g)
 	# rev24 sky depth: the dusk sky was a flat purple wash in both judged
@@ -937,14 +937,14 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.55;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep, shallow, h * 0.55);
-	col = mix(col, sky_tint, fres * 0.55);
+	col = mix(col, sky_tint, fres * 0.42);
 	ALBEDO = col;
 	ALPHA = 0.94;
-	ROUGHNESS = 0.30;
-	SPECULAR = 0.35;
-	METALLIC = 0.05;
+	ROUGHNESS = 0.44;
+	SPECULAR = 0.16;
+	METALLIC = 0.0;
 	float glint = smoothstep(0.92, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
-	EMISSION = sparkle_tint * glint * (0.04 + fres * 0.14);
+	EMISSION = sparkle_tint * glint * (0.025 + fres * 0.08);
 }
 """
 	var sm := ShaderMaterial.new()
@@ -2533,8 +2533,8 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 	var root := Node3D.new()
 	root.position = center
 	add_child(root)
-	var spark_m := mat("firework_" + tag, color, 0.4, 1.9) # rev23 saturated but not blown yellow discs
-	sphere(root, 1.1, Vector3.ZERO, spark_m, 1.0, 12) # rev26
+	var spark_m := mat("firework_" + tag, color, 0.4, 1.45) # rev31 finer bursts, not confetti
+	sphere(root, 0.85, Vector3.ZERO, spark_m, 1.0, 12) # rev31
 	for i in 42:
 		var fy := 1.0 - float(i) / 41.0 * 2.0
 		var fr := sqrt(maxf(0.0, 1.0 - fy * fy))
@@ -2542,7 +2542,7 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 		var dir := Vector3(cos(theta) * fr, fy, sin(theta) * fr)
 		var reach := radius * (0.80 + 0.20 * detail_hash(i, 7, 99))
 		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.13, spark_m, 5) # rev26 finer trails
-		sphere(root, 0.55, dir * reach, spark_m, 1.0, 8) # rev26 spark heads, not confetti
+		sphere(root, 0.42, dir * reach, spark_m, 1.0, 8) # rev31 spark heads
 	# Launch trail falling back toward the temple terraces.
 	beam_between(root, Vector3(0, -radius * 0.5, 0), Vector3(1.5, -radius * 2.1, 1.0),
 		0.09, mat("lamp_glow", C_GOLD, 0.4, 2.0), 5)
@@ -2589,23 +2589,23 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# Sail cloth gets its own bright dusk materials (no dark detail
 	# texture): the delta planform must read against sea/sky.
 	var cream_m := StandardMaterial3D.new()
-	cream_m.albedo_color = Color(0.98, 0.92, 0.80)
+	cream_m.albedo_color = Color(0.96, 0.82, 0.58) # rev31 warm sailcloth, not washed white
 	cream_m.roughness = 0.85
 	cream_m.emission_enabled = true
-	cream_m.emission = Color(0.98, 0.88, 0.68)
-	cream_m.emission_energy_multiplier = 0.12
+	cream_m.emission = Color(0.96, 0.76, 0.44)
+	cream_m.emission_energy_multiplier = 0.22
 	var gold_m := StandardMaterial3D.new()
 	gold_m.albedo_color = C_GOLD
 	gold_m.roughness = 0.85
 	gold_m.emission_enabled = true
 	gold_m.emission = C_GOLD
-	gold_m.emission_energy_multiplier = 0.20
+	gold_m.emission_energy_multiplier = 0.30
 	var sail_wing_m := StandardMaterial3D.new()
 	sail_wing_m.albedo_color = wing_m.albedo_color
 	sail_wing_m.roughness = 0.85
 	sail_wing_m.emission_enabled = true
 	sail_wing_m.emission = wing_m.albedo_color
-	sail_wing_m.emission_energy_multiplier = 0.20
+	sail_wing_m.emission_energy_multiplier = 0.32 # rev31 delta bands read at dusk
 	var frame_m := mat("glider_frame", Color(0.30, 0.21, 0.13))
 	var nose := Vector3(0, 3.02, 2.65)
 	var keel_rear := Vector3(0, 2.94, -2.55)
@@ -2614,7 +2614,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 		# Sail fan: nose to trailing-edge points, coloured bands.
 		var trail := [Vector3(side * 7.25, 3.38, -1.72), Vector3(side * 5.45, 3.24, -2.18),
 			Vector3(side * 3.55, 3.12, -2.42), Vector3(side * 1.75, 3.02, -2.52), keel_rear]
-		var band_cols := [sail_wing_m, gold_m, cream_m, sail_wing_m]
+		var band_cols := [sail_wing_m, gold_m, sail_wing_m, gold_m] # rev31 no washed cream band
 		for i in 4:
 			tri_panel(parent, nose, trail[i], trail[i + 1], band_cols[i])
 		# Firm leading edge + crossbar + battens following the sail.
@@ -4445,13 +4445,13 @@ func pose_shot(mode_name: String) -> void:
 			# rev29 on rev27 basis (user 26 Des 02.30: straight from
 			# latest rev, rev28/rev6 stopped): rev27 sail pose kept
 			# exact after a pullback iteration cropped worse.
-			# rev30 straight from rev29: three-quarter hero boat,
+			# rev31 straight from rev30: wider three-quarter hero boat,
 			# sail face/emblem reads, gate becomes framing not crop.
-			cam_yaw = heading + 0.52
-			cam_pitch = 0.15
-			shot_cam_dist = 29.0
+			cam_yaw = heading + 0.49
+			cam_pitch = 0.16
+			shot_cam_dist = 30.0
 			shot_cam_side = -2.0
-			shot_cam_ahead = 7.0
+			shot_cam_ahead = 6.0
 			shot_cam_fov = 62.0
 			toast("Gate 2 clear — tailwind!")
 		"summit":
@@ -4503,12 +4503,12 @@ func pose_shot(mode_name: String) -> void:
 			# against sea glitter, arch lanterns amber (panel rev26).
 			# rev29 on rev27: pull back a touch, arch smaller above,
 			# wing + temple + arch all whole in the dusk frame.
-			# rev30 straight from rev29: larger side-profile glider,
+			# rev31 straight from rev30: side-profile glider + arch whole,
 			# wingspan/courier silhouette against dusk sea.
-			cam_yaw = heading + 0.78
-			cam_pitch = -0.02
-			shot_cam_dist = 22.0
-			shot_cam_side = -1.0
+			cam_yaw = heading + 0.74
+			cam_pitch = 0.01
+			shot_cam_dist = 22.5
+			shot_cam_side = -2.0
 			shot_cam_ahead = 2.0
 			shot_cam_fov = 60.0
 			toast("Lantern arch threaded — thermal lift!")
@@ -4549,6 +4549,7 @@ func run_simtest() -> void:
 	check.call("rev29_on_rev27", mats.has("lamp_glow") and mats["lamp_glow"].emission_energy_multiplier <= 1.2 and mats["lamp_glow"].albedo_color.g < 0.65 and env.environment.fog_sky_affect < 0.5, "lamp_glow em=%.2f g=%.2f fog_sky=%.2f" % [mats["lamp_glow"].emission_energy_multiplier, mats["lamp_glow"].albedo_color.g, env.environment.fog_sky_affect]) # rev29 rev27 dusk, not rev6 pastel
 	check.call("rev30_prone_pilot", glider_pilot != null and glider_pilot.get_child_count() >= 20, "pilot_parts=%d" % (glider_pilot.get_child_count() if glider_pilot != null else 0)) # rev30 user 02.48 delta/prone/control-frame/harness
 	check.call("rev30_hero_hud", boat_node.scale.x >= 1.35 and glider_node.scale.x >= 1.20 and quest_panel_ref.plate_alpha <= 0.68, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev30 straight from rev29
+	check.call("rev31_glare_sky", env.environment.tonemap_white >= 1.3 and env.environment.tonemap_exposure <= 1.02 and glider_pilot != null, "white=%.2f exposure=%.2f" % [env.environment.tonemap_white, env.environment.tonemap_exposure]) # rev31 straight from rev30, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
