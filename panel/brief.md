@@ -1,35 +1,44 @@
-# Panel brief — TIDEWALKER rev15 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev16 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
-ronde 1 (submission 01a2a87e) — slot aman; rev15 push keras sesudahnya,
-BELUM tersubmit final. Submit final T-30 menit.
+ronde 1 (submission 01a2a87e) — slot aman; rev16 push keras sesudahnya,
+BELUM tersubmit final. Beku 27 Des 06.00, submit final 06.30 WIB.
 
-Vonis panel rev14 BERGAMBAR: Gemini web 5,7/10 win 57%, AI Studio
-6,0/10 win 51%, PERBAIKI DULU. Pembunuh: gameplay primitif/kosong.
+Vonis panel rev15 BERGAMBAR: Gemini web 5,7/10 win 57%, AI Studio
+6,0/10 win 52%, PERBAIKI DULU. Pembunuh: geometri mentah menahan skor.
 Dossier terkuat rev6 6,9/64-65%.
 
-Rev15 menjawab vonis rev14 — isi dunia gameplay frame sail/glide:
-armada nelayan berawak 6 perahu di 3 jalur kanal Karang (awak di dek,
-untaian lentera kertas, berlayar + heel), pasar lentera terapung
-(3 rakit, 6 stall, penjaga, label LANTERN MARKET) + camar kanal di
-frame sail yang dulu separuh kosong; kru dermaga + kerumunan pasar
-berjalan rute di Port Lampion; prosesi peziarah berlentera + tiang
-lentera + desa/stall pasar di bawah jalur glide; 3 glider kurir kawan
-berputar thermal Sunyi Temple. Semua bergerak rute di update_world,
-bukan properti screenshot. Simtest PASS 21/21 (living_routes).
-Screenshot (1280x720, semua <256KiB): 1-title-keyart (cover),
-2-atlas-map (wash distrik/kontur/jalur laut/bab bernomor), 3-sail-to-karang
-(menembus torii Lantern Gate, armada + pasar terapung di kiri frame,
-36 km/h, Gates 2/12), 4-glide-last-light (menembus lengkung lentera,
-glider kawan + desa/prosesi kuil di bawah, 57 km/h, Gates 9/12).
-Simtest PASS 21/21. Pindai visual penuh 4/4: nol overflow/tabrak/potong,
-nol objective bertumpuk. Ekspor web pck 1.108.320 byte, game/ 40.957.749
-byte (<48MiB).
+Rev16 menjawab vonis rev15 — naikkan kelas mesh/material sail/glide:
+tekstur detail prosedural dalam kode (albedo+normal, 9 jenis permukaan:
+kayu papan/serat, batu ashlar/mortar, genteng scallop, kain layar
+tenun+jahitan, dedaunan, karang berstrata, plester, tanah speckle,
+logam) terpasang di 143 material + terrain (UV detail, grid 224) +
+vegetasi instanced. Boat: strake+rib lambung, kabin berjendela menyala,
+railing quarterdeck, bowsprit, emblem lentera + batten layar, pennant,
+tali/oar/rudder/jangkar. Glider pemain+kawan: rib terbuka, pennant+
+lentera ujung sayap, skid, kursi, kabel bawah. Landmark: mercusuar
+galeri berailing+mullion+jendela tangga, kuil trim cornice+stupa sudut+
+tangga prosesi+pintu menyala, karang balkon kayu+banner+rib penopang,
+benteng crenellation+celah panah+gerbang, kincir lattice, menara
+bintang jendela spiral+balkon, lentera pasang sangkar brass, rumah
+fascia+shutter+papan tanda, gerbang torii cap brass+plakat+tali
+shimenawa, pulau jauh klaster karst berfaset (bukan kerucut tunggal).
+Kamera sail/glide didekatkan agar detail mesh terbaca.
+Simtest PASS 22/22 (baru detail_materials kinds=9 materials=143).
+Screenshot (1280x720, 150.829-213.447 byte <256KiB): 1-title-keyart
+(cover), 2-atlas-map, 3-sail-to-karang (menembus torii Lantern Gate,
+armada beremblem + pasar terapung, 36 km/h, Gates 2/12),
+4-glide-last-light (lengkung lentera + kuil berteras detail + glider
+kawan ber-rib, 57 km/h, Gates 9/12). Pindai visual penuh 4/4: nol
+overflow/tabrak/potong; iterasi pose sail/glide satu putaran sesudah
+pindai pertama (boat/glider terlalu kecil). Ekspor web pck 1.127.200
+byte, game/ 40.976.629 byte (<48MiB), layout vendor dipertahankan.
 
-Sisa jujur: geometri tetap low-poly prosedural, jurang key art-gameplay
-belum tertutup mesh baru; enam panel bergambar win 44-66% tanpa arah
-naik bertahan, jauh dari zona hadiah.
+Sisa jujur: mesh tetap prosedural low-poly walau bertekstur+berdetail;
+jurang key art-gameplay belum tertutup aset mesh eksternal; panel
+bergambar rev5-rev15 win 44-66% tanpa arah naik bertahan, jauh dari
+zona hadiah.
 
 Baseline zona: batas top-50 edisi sejenis flight 73,67%, escape-room
 72,19%. Pertanyaan wajib panel: diingat besok? Skor /10 + win% +

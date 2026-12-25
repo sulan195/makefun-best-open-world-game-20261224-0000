@@ -73,12 +73,22 @@ chain of lit lanterns becomes your fast-travel network.
   lantern gold `#ffc857`, serif headers), never debug boxes. The atlas
   itself is a dusk night chart: indigo sea, gold coast, compass rose,
   glowing lit lanterns — drawn from the same heightfield as the terrain.
+- **Built surfaces, not flat primitives** — every hull, house, gate,
+  temple terrace and terrain patch carries a procedural detail texture
+  generated in code (wood planks/grain, ashlar stone/mortar, scalloped
+  roof tiles, woven sailcloth, leaf dabs, stratified rock, plaster,
+  ground speckle) as albedo+normal pairs. Boats have strakes, ribs,
+  cabins, rails, bowsprits and lantern-emblem sails; gliders have
+  exposed ribs, pennants, skids and seats; the lighthouse has a railed
+  gallery, Sunyi Temple cornice trim, corner stupas and a processional
+  stair, and the Karang Lantern timber balconies and banners.
 - **Feel** — weighted third-person movement with sprint stamina, jump,
   boat heel and shallows, cart horse that refuses the sea, glider
   banking and thermals, procedural chimes, lantern light at dusk.
 
 Godot 4.7 (GL Compatibility): terrain, town, forest, volcano, people,
-animals, weather and sound are procedural in `godot-src/main.gd`. The one
+animals, weather, sound and all surface detail textures are procedural
+in `godot-src/main.gd`. The one
 painted asset is the key art (`godot-src/assets/hero_keyart.jpg`, generated
 with Nano Banana 3): it is the title cover, and in the world it hangs as
 "Atlas Plate I — The Karang Lantern", a brass-framed dockside painting in

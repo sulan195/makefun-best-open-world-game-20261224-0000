@@ -138,6 +138,8 @@ var gates_cleared := 0
 var clouds: Array = []
 var shot_cam_dist := 0.0
 var mats := {}
+var detail_textures := {} # rev16 procedural albedo+normal pairs by surface kind
+var detail_material_count := 0
 
 # HUD
 var hud: CanvasLayer
@@ -354,6 +356,143 @@ func biome_color(x: float, z: float, h: float) -> Color:
 	return Color(c.r * n, c.g * n, c.b * n)
 
 # ---------------------------------------------------------------- materials
+# Rev16 (panel rev15 Gemini 5.7 / AI Studio 6.0: raw geometry held the
+# score down): every built surface now carries a procedural detail
+# texture generated in code — wood planks and grain, ashlar stone with
+# mortar, scalloped roof tiles, woven sailcloth with seams, leaf dabs,
+# stratified rock, plaster, ground speckle — as an albedo+normal pair,
+# so hulls, houses, gates, temple steps and terrain stop reading as
+# flat-coloured primitives. No external assets; pairs are cached by kind.
+func detail_hash(x: int, y: int, seed: int) -> float:
+	var n := (x * 374761393 + y * 668265263 + seed * 974711) & 0x7fffffff
+	n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff
+	return float((n ^ (n >> 16)) & 1023) / 1023.0
+
+func detail_noise(x: int, y: int, cells: int, seed: int) -> float:
+	var gx := float(x) / 128.0 * float(cells)
+	var gy := float(y) / 128.0 * float(cells)
+	var ix := floori(gx)
+	var iy := floori(gy)
+	var tx := gx - float(ix)
+	var ty := gy - float(iy)
+	tx = tx * tx * (3.0 - 2.0 * tx)
+	ty = ty * ty * (3.0 - 2.0 * ty)
+	var a := detail_hash(posmod(ix, cells), posmod(iy, cells), seed)
+	var b := detail_hash(posmod(ix + 1, cells), posmod(iy, cells), seed)
+	var c := detail_hash(posmod(ix, cells), posmod(iy + 1, cells), seed)
+	var d := detail_hash(posmod(ix + 1, cells), posmod(iy + 1, cells), seed)
+	return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), ty)
+
+func detail_height(kind: String, x: int, y: int) -> float:
+	x = posmod(x, 128)
+	y = posmod(y, 128)
+	match kind:
+		"wood":
+			var plank := y / 32
+			if y % 32 < 2 or posmod(x + plank * 37, 64) < 2:
+				return 0.12
+			var grain := 0.5 + 0.5 * sin(float(y % 32) * 1.55 + detail_noise(x, y, 8, 11) * 5.0 + float(x) * 0.045)
+			return 0.58 + 0.30 * grain + 0.10 * detail_noise(x, y, 32, 12)
+		"stone":
+			var row := y / 32
+			if y % 32 < 3 or posmod(x + (row % 2) * 32, 64) < 3:
+				return 0.16
+			return 0.68 + 0.22 * detail_noise(x, y, 16, 21) + 0.08 * detail_noise(x, y, 64, 22)
+		"roof":
+			var row := y / 24
+			var tile := posmod(x + (row % 2) * 16, 32)
+			if tile < 2 or y % 24 < 2:
+				return 0.20
+			var scallop := sin(float(tile) / 32.0 * PI)
+			return 0.42 + 0.42 * scallop - float(y % 24) / 24.0 * 0.16 + 0.06 * detail_noise(x, y, 32, 31)
+		"cloth":
+			if x % 32 < 2 or y % 32 < 2:
+				return 0.38
+			return 0.74 + float((x + y) % 2) * 0.09 + 0.10 * detail_noise(x, y, 16, 41)
+		"foliage":
+			var clump := detail_noise(x, y, 16, 51) * 0.65 + detail_noise(x, y, 48, 52) * 0.35
+			return 0.28 + 0.72 * pow(clump, 1.35)
+		"rock":
+			var n := detail_noise(x, y, 12, 61)
+			if absf(n - 0.5) < 0.028:
+				return 0.18
+			var strata := 0.5 + 0.5 * sin(float(y) * 0.24 + detail_noise(x, y, 8, 62) * 4.5)
+			return 0.48 + 0.30 * n + 0.18 * strata
+		"plaster":
+			return 0.80 + 0.14 * detail_noise(x, y, 10, 71) + 0.05 * sin(float(x) * 0.35 + detail_noise(x, y, 6, 72) * 3.0)
+		"ground":
+			var blade := 0.22 if posmod(x * 3 + y * 5, 17) < 2 else 0.0
+			return 0.55 + 0.28 * detail_noise(x, y, 24, 81) + blade + 0.10 * detail_hash(x / 2, y / 2, 82)
+		"metal":
+			var rivet := 0.0
+			if posmod(x - 16, 64) * posmod(x - 16, 64) + posmod(y - 16, 64) * posmod(y - 16, 64) < 20:
+				rivet = 0.30
+			return 0.72 + 0.10 * sin(float(y) * 2.1) + 0.10 * detail_noise(x, y, 32, 91) + rivet
+	return 0.8
+
+func detail_pair(kind: String) -> Array:
+	if detail_textures.has(kind):
+		return detail_textures[kind]
+	var albedo := Image.create(128, 128, false, Image.FORMAT_RGB8)
+	var normal := Image.create(128, 128, false, Image.FORMAT_RGB8)
+	for y in 128:
+		for x in 128:
+			var h := detail_height(kind, x, y)
+			var shade := clampf(0.72 + 0.30 * h, 0.55, 1.0)
+			var tint := Color(shade, shade, shade)
+			match kind:
+				"wood":
+					tint = Color(shade, shade * (0.93 + 0.05 * h), shade * (0.84 + 0.09 * h))
+				"stone", "rock":
+					tint = Color(shade * (0.96 + 0.04 * h), shade * 0.98, shade * (1.0 - 0.03 * h))
+				"foliage":
+					tint = Color(shade * (0.82 + 0.18 * h), shade, shade * (0.78 + 0.10 * h))
+				"ground":
+					tint = Color(shade * (0.92 + 0.08 * h), shade, shade * 0.86)
+				"cloth":
+					tint = Color(shade, shade * 0.99, shade * 0.96)
+			albedo.set_pixel(x, y, tint)
+			var dx := detail_height(kind, x + 1, y) - detail_height(kind, x - 1, y)
+			var dy := detail_height(kind, x, y + 1) - detail_height(kind, x, y - 1)
+			var nv := Vector3(-dx * 1.7, -dy * 1.7, 1.0).normalized()
+			normal.set_pixel(x, y, Color(0.5 + 0.5 * nv.x, 0.5 + 0.5 * nv.y, 0.5 + 0.5 * nv.z))
+	albedo.generate_mipmaps()
+	normal.generate_mipmaps()
+	var pair := [ImageTexture.create_from_image(albedo), ImageTexture.create_from_image(normal)]
+	detail_textures[kind] = pair
+	return pair
+
+func detail_kind(name: String) -> String:
+	if name.contains("glider_frame") or name.contains("frame"):
+		return "wood"
+	if name.begins_with("roof") or name.contains("_roof") or name == "karang_cap" or name == "poster_roof":
+		return "roof"
+	if name.contains("karang_rock") or name.begins_with("rock") or name == "islet_far":
+		return "rock"
+	if name.contains("pine") or name.contains("leaf") or name.contains("moss") or name == "bloom" or name == "flower":
+		return "foliage"
+	if name.begins_with("wall") or name == "mill" or name == "horse" or name == "mane" or name.contains("leather"):
+		return "plaster"
+	if name.contains("sail") or name.contains("banner") or name.begins_with("flag") or name.begins_with("canopy") \
+			or name.contains("glider") or name.contains("fellow_wing") or name == "blade" \
+			or name == "gate_flag" or name == "gate_pennant" or name.contains("net"):
+		return "cloth"
+	if name.contains("stone") or name.contains("plinth") or name.contains("temple") or name.contains("tower") \
+			or name.begins_with("lh_") or name == "footing" or name == "chimney" or name == "shrine_base" \
+			or name == "crater" or name == "terrace_stone":
+		return "stone"
+	if name.contains("brass") or name == "gold":
+		return "metal"
+	if name == "road" or name == "road_edge" or name == "wheat" or name == "grain" \
+			or name == "terrace_wheat" or name == "terrace_green":
+		return "ground"
+	for token in ["hull", "deck", "mast", "beam", "door", "dock", "post", "crate", "barrel", "stall",
+			"fence", "trunk", "cart_wood", "wheel", "ridge", "planter", "wood", "rope", "gate",
+			"shutter", "sign"]:
+		if name.contains(token):
+			return "wood"
+	return ""
+
 func mat(name: String, color: Color, rough := 0.9, emission := 0.0) -> StandardMaterial3D:
 	if mats.has(name):
 		return mats[name]
@@ -364,6 +503,27 @@ func mat(name: String, color: Color, rough := 0.9, emission := 0.0) -> StandardM
 		m.emission_enabled = true
 		m.emission = color
 		m.emission_energy_multiplier = emission
+	else:
+		var kind := detail_kind(name)
+		if kind != "":
+			var pair := detail_pair(kind)
+			m.albedo_texture = pair[0]
+			m.normal_enabled = true
+			m.normal_texture = pair[1]
+			m.normal_scale = 0.85 if kind in ["stone", "rock", "roof", "wood"] else 0.45
+			m.set_flag(BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, true)
+			var scales := {"wood": Vector3(1.6, 1.6, 1), "stone": Vector3(2.6, 2.6, 1),
+				"roof": Vector3(3.0, 2.0, 1), "cloth": Vector3(2.0, 2.0, 1),
+				"foliage": Vector3(2.2, 2.2, 1), "rock": Vector3(2.0, 2.0, 1),
+				"plaster": Vector3(2.0, 2.0, 1), "ground": Vector3(3.0, 3.0, 1),
+				"metal": Vector3(1.2, 1.2, 1)}
+			m.uv1_scale = scales[kind]
+			if kind == "metal":
+				m.metallic = 0.55
+				m.roughness = minf(rough, 0.38)
+			elif kind == "cloth":
+				m.roughness = maxf(rough, 0.94)
+			detail_material_count += 1
 	mats[name] = m
 	return m
 
@@ -406,7 +566,28 @@ func sphere(parent: Node, r: float, pos: Vector3, material: Material, squash := 
 	return mi
 
 func cone(parent: Node, r: float, h: float, pos: Vector3, material: Material) -> MeshInstance3D:
-	return cyl(parent, 0.05, r, h, pos, material, 9)
+	return cyl(parent, 0.05, r, h, pos, material, 12)
+
+# Rev16 mesh-detail helpers: torus rings (rails, rope coils, emblems)
+# and beams between two points (rigging, ribs, rails, stair stringers).
+func torus(parent: Node, inner_r: float, outer_r: float, pos: Vector3, material: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = inner_r
+	t.outer_radius = outer_r
+	t.rings = 24
+	t.ring_segments = 8
+	t.material = material
+	mi.mesh = t
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+func beam_between(parent: Node, a: Vector3, b: Vector3, r: float, material: Material, sides := 6) -> MeshInstance3D:
+	var seg := cyl(parent, r, r, a.distance_to(b), (a + b) * 0.5, material, sides)
+	seg.look_at_from_position((a + b) * 0.5, b, Vector3.UP)
+	seg.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+	return seg
 
 func label3d(parent: Node, text: String, pos: Vector3, size := 96, color := Color.WHITE) -> Label3D:
 	var l := Label3D.new()
@@ -524,12 +705,28 @@ func build_sky_props() -> void:
 			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		clouds.append(g)
 	# rev5: far islet silhouettes break the sea horizon line.
+	# rev16: each islet is a faceted karst cluster with a shoulder and a
+	# sea stack, never the single smooth cone the panel called primitive.
 	var islet_mat := mat("islet_far", Color(0.30, 0.34, 0.42))
+	var islet_mat_b := mat("rock_cool", Color(0.38, 0.42, 0.48))
 	for i in 12:
 		var ang := float(i) / 12.0 * TAU + rng.randf_range(-0.12, 0.12)
 		var dist := rng.randf_range(880, 1250)
-		var isl := cone(self, rng.randf_range(90, 190), rng.randf_range(38, 95), Vector3(cos(ang) * dist, 6, sin(ang) * dist), islet_mat)
+		var base_r := rng.randf_range(90, 190)
+		var base_h := rng.randf_range(38, 95)
+		var centre := Vector3(cos(ang) * dist, 6, sin(ang) * dist)
+		var isl := cone(self, base_r, base_h, centre, islet_mat)
 		isl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var shoulder := sphere(self, base_r * 0.52,
+			centre + Vector3(cos(ang + 1.2) * base_r * 0.55, base_h * 0.18, sin(ang + 1.2) * base_r * 0.55),
+			islet_mat_b, 0.72, 8)
+		shoulder.rotation = Vector3(0.12, ang * 2.0, -0.08)
+		shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var stack := sphere(self, base_r * 0.30,
+			centre + Vector3(cos(ang - 0.9) * base_r * 0.95, base_h * 0.30, sin(ang - 0.9) * base_r * 0.95),
+			islet_mat, 1.45, 8)
+		stack.rotation = Vector3(-0.10, ang, 0.14)
+		stack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func make_particles(amount: int, color: Color, size: float, vel: Vector3, extents: Vector3) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
@@ -562,11 +759,12 @@ func make_particles(amount: int, color: Color, size: float, vel: Vector3, extent
 	return p
 
 func build_terrain() -> void:
-	var n := 192
+	var n := 224 # rev16: smoother silhouette than the rev15 192 grid
 	var size := WORLD_R * 2.0
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	for j in n + 1:
 		for i in n + 1:
@@ -579,6 +777,7 @@ func build_terrain() -> void:
 			var dz := height_at(x, z + e) - height_at(x, z - e)
 			normals.append(Vector3(-dx / (2.0 * e), 1.0, -dz / (2.0 * e)).normalized())
 			colors.append(biome_color(x, z, h))
+			uvs.append(Vector2(x / 22.0, z / 22.0)) # rev16 ground detail repeat
 	for j in n:
 		for i in n:
 			var a := j * (n + 1) + i
@@ -591,11 +790,20 @@ func build_terrain() -> void:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	# Rev16: procedural ground speckle/blades multiplied over the biome
+	# vertex colours, with a matching normal map — no more flat wash.
+	var ground_pair := detail_pair("ground")
+	m.albedo_texture = ground_pair[0]
+	m.normal_enabled = true
+	m.normal_texture = ground_pair[1]
+	m.normal_scale = 0.35
+	m.set_flag(BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, true)
 	m.roughness = 1.0
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.surface_set_material(0, m)
@@ -716,6 +924,13 @@ func multimesh_cones(points: Array, colors: Array, radius: float, height: float)
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.albedo_color = Color.WHITE
+	# Rev16: leaf-dab detail over instanced grass/flower cones.
+	var foliage_pair := detail_pair("foliage")
+	m.albedo_texture = foliage_pair[0]
+	m.normal_enabled = true
+	m.normal_texture = foliage_pair[1]
+	m.normal_scale = 0.4
+	m.set_flag(BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, true)
 	cone_mesh.material = m
 	mm.mesh = cone_mesh
 	mm.instance_count = points.size()
@@ -922,6 +1137,19 @@ func house(parent: Node, pos: Vector3, rot_y: float, wall: Color, roof: Color, s
 		box(g, Vector3(1.3, 0.4, 0.5) * s, Vector3(wx2 * s, 1.95 * s, 2.72 * s), mat("planter", Color(0.40, 0.28, 0.18)))
 		sphere(g, 0.30 * s, Vector3(wx2 * s, 2.3 * s, 2.72 * s), mat("bloom", Color(0.92, 0.45, 0.55), 0.5, 0.35), 0.7)
 	sphere(g, 0.26 * s, Vector3(-1.2 * s, 3.1 * s, 2.8 * s), mat("lamp_glow", C_GOLD, 0.4, 2.2))
+	# Rev16 built detail: eaves fascia, window shutters, door step and a
+	# hanging trade sign, over the new plank/plaster/tile textures.
+	box(g, Vector3(7.3, 0.30, 0.30) * s, Vector3(0, 4.32 * s, 3.02 * s), beam)
+	box(g, Vector3(7.3, 0.30, 0.30) * s, Vector3(0, 4.32 * s, -3.02 * s), beam)
+	for wx4 in [-1.9, 1.9]:
+		for sx4 in [-0.72, 0.72]:
+			box(g, Vector3(0.42, 1.25, 0.12) * s, Vector3((wx4 + sx4) * s, 2.6 * s, 2.60 * s),
+				mat("shutter", Color(0.16, 0.42, 0.44)))
+	box(g, Vector3(1.9, 0.32, 0.9) * s, Vector3(0, 0.16 * s, 3.05 * s), mat("footing", Color(0.52, 0.48, 0.44)))
+	beam_between(g, Vector3(2.9 * s, 3.9 * s, 2.6 * s), Vector3(2.9 * s, 3.9 * s, 4.1 * s), 0.07 * s, beam)
+	box(g, Vector3(0.14, 1.05, 1.05) * s, Vector3(2.9 * s, 3.25 * s, 3.95 * s),
+		mat("sign_board", Color(0.72, 0.30, 0.18)))
+	sphere(g, 0.30 * s, Vector3(2.9 * s, 3.25 * s, 4.02 * s), mat("lamp_glow", C_GOLD, 0.4, 1.6), 1.0, 10)
 
 func build_town() -> void:
 	var port: Vector2 = LANDMARKS[0]["pos"]
@@ -1014,12 +1242,17 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	# rev10: a boat you can read — tapered hull with raised bow and
 	# stern, gunwale rim, vermilion waterline stripe, belled sail on
 	# yard+boom with rigging, deck cargo, bow and stern lanterns.
+	# rev16 mesh class: plank strakes and ribs over the hull texture,
+	# curved stem and bowsprit, stern cabin with lit windows and a
+	# railed quarterdeck, sail battens + lantern emblem + mast pennant,
+	# rope coils, oars, rudder and anchor — a harbour boat, not a box.
 	var g := Node3D.new()
 	g.position = pos
 	g.rotation.y = rot_y
 	add_child(g)
 	var hull_m := mat("hull", Color(0.42, 0.26, 0.15))
 	var hull_dark := mat("hull_dark", Color(0.30, 0.18, 0.10))
+	var deck_m := mat("deck", Color(0.66, 0.50, 0.32))
 	box(g, Vector3(2.6, 1.1, 6.4), Vector3(0, 0.45, -0.4), hull_m)
 	var bow := box(g, Vector3(1.7, 1.15, 2.6), Vector3(0, 0.75, 3.6), hull_m)
 	bow.rotation.x = -0.22
@@ -1027,13 +1260,59 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	bow_tip.rotation = Vector3(PI / 2.0 - 0.25, PI / 4.0, 0)
 	var stern := box(g, Vector3(2.3, 1.3, 1.6), Vector3(0, 0.85, -3.9), hull_m)
 	stern.rotation.x = 0.16
-	box(g, Vector3(2.85, 0.28, 7.6), Vector3(0, 1.12, -0.2), mat("deck", Color(0.66, 0.50, 0.32)))
+	box(g, Vector3(2.85, 0.28, 7.6), Vector3(0, 1.12, -0.2), deck_m)
+	# Keel, stem curve and rudder.
+	box(g, Vector3(0.28, 0.55, 6.8), Vector3(0, -0.18, -0.2), hull_dark)
+	beam_between(g, Vector3(0, 0.15, 4.7), Vector3(0, 1.55, 5.45), 0.13, hull_dark, 7)
+	beam_between(g, Vector3(0, 1.55, 5.45), Vector3(0, 2.15, 7.3), 0.09, hull_dark, 7) # bowsprit
+	var rudder := box(g, Vector3(0.16, 1.5, 0.85), Vector3(0, 0.15, -4.95), hull_dark)
+	rudder.rotation.x = 0.18
 	for side in [-1.0, 1.0]:
 		box(g, Vector3(0.16, 0.42, 7.4), Vector3(side * 1.42, 1.32, -0.2), hull_dark)
 		box(g, Vector3(0.10, 0.34, 6.6), Vector3(side * 1.33, 0.62, -0.4), mat("sail_stripe", C_VERMILION))
-	box(g, Vector3(1.1, 0.9, 1.1), Vector3(-0.6, 1.7, -2.6), mat("crate", Color(0.58, 0.42, 0.26)))
-	cyl(g, 0.42, 0.48, 0.95, Vector3(0.65, 1.72, -2.4), mat("barrel", Color(0.50, 0.34, 0.20)), 10)
+		# Plank strakes stepping in toward the keel, bow and stern.
+		for strake in 3:
+			var sy := 0.98 - float(strake) * 0.34
+			var sx: float = side * (1.34 - float(strake) * 0.13)
+			box(g, Vector3(0.09, 0.16, 6.9 - float(strake) * 0.7), Vector3(sx, sy, -0.35), hull_dark)
+		# Hull ribs / frames proud of the planking.
+		for rib in 6:
+			box(g, Vector3(0.10, 1.05, 0.20), Vector3(side * 1.34, 0.62, -3.1 + float(rib) * 1.18), hull_dark)
+		# Quarterdeck rail: posts + top rail aft.
+		for post_i in 4:
+			cyl(g, 0.05, 0.05, 0.85, Vector3(side * 1.28, 2.15, -4.35 + float(post_i) * 0.72), hull_dark, 6)
+		beam_between(g, Vector3(side * 1.28, 2.58, -4.4), Vector3(side * 1.28, 2.58, -2.15), 0.055, hull_dark, 6)
+		# Shipped oar along each rail.
+		beam_between(g, Vector3(side * 1.05, 1.55, 2.7), Vector3(side * 1.25, 1.45, -0.9), 0.055, deck_m, 6)
+		box(g, Vector3(0.08, 0.34, 0.95), Vector3(side * 1.28, 1.42, -1.35), deck_m)
+	# Stern cabin: plank walls, tiled roof, lit windows, chimney.
+	box(g, Vector3(1.95, 1.25, 1.85), Vector3(0, 1.95, -3.25), mat("cabin_wall", Color(0.78, 0.64, 0.46)))
+	var cabin_roof := box(g, Vector3(2.35, 0.22, 2.25), Vector3(0, 2.72, -3.25), mat("cabin_roof", C_VERMILION))
+	cabin_roof.rotation.x = 0.10
+	for side in [-1.0, 1.0]:
+		box(g, Vector3(0.10, 0.55, 0.70), Vector3(side * 1.0, 2.05, -3.25), mat("window", Color(1.0, 0.82, 0.45), 0.3, 1.8))
+	box(g, Vector3(0.70, 0.55, 0.10), Vector3(0, 2.05, -2.28), mat("window", Color(1.0, 0.82, 0.45), 0.3, 1.8))
+	cyl(g, 0.14, 0.17, 0.85, Vector3(0.62, 3.15, -3.75), mat("chimney", Color(0.5, 0.42, 0.38)), 8)
+	# Deck cargo, rope coils and a fish net bundle.
+	box(g, Vector3(1.1, 0.9, 1.1), Vector3(-0.6, 1.7, -1.55), mat("crate", Color(0.58, 0.42, 0.26)))
+	box(g, Vector3(0.85, 0.7, 0.85), Vector3(-0.55, 2.45, -1.55), mat("crate", Color(0.58, 0.42, 0.26)), 0.35)
+	cyl(g, 0.42, 0.48, 0.95, Vector3(0.65, 1.72, -1.45), mat("barrel", Color(0.50, 0.34, 0.20)), 10)
+	for hoop_y in [1.42, 1.72, 2.02]:
+		var hoop := torus(g, 0.43, 0.50, Vector3(0.65, hoop_y, -1.45), hull_dark)
+		hoop.rotation.x = PI / 2.0
+	var coil := torus(g, 0.34, 0.52, Vector3(0.78, 1.34, 1.85), mat("bridge_rope", Color(0.55, 0.44, 0.30)))
+	coil.rotation.x = PI / 2.0
+	sphere(g, 0.55, Vector3(-0.75, 1.55, 1.95), mat("net_bundle", Color(0.22, 0.42, 0.40)), 0.72, 9)
+	# Anchor hanging at the bow.
+	beam_between(g, Vector3(0.85, 1.75, 4.35), Vector3(0.85, 0.55, 4.55), 0.07, mat("brass", C_BRASS, 0.4), 6)
+	beam_between(g, Vector3(0.45, 0.62, 4.55), Vector3(1.25, 0.62, 4.55), 0.07, mat("brass", C_BRASS, 0.4), 6)
 	cyl(g, 0.14, 0.20, 8.2, Vector3(0, 5.0, 0.4), mat("mast", Color(0.35, 0.24, 0.14)), 8)
+	for band_y in [2.2, 5.0, 7.8]:
+		var band := torus(g, 0.17, 0.24, Vector3(0, band_y, 0.4), mat("brass", C_BRASS, 0.4))
+		band.rotation.x = PI / 2.0
+	# Mast-top pennant streaming aft.
+	var pennant := box(g, Vector3(0.07, 0.42, 1.7), Vector3(0, 9.25, -0.45), mat("gate_pennant", C_VERMILION))
+	pennant.rotation.x = 0.10
 	if with_sail:
 		var sail_m := mat("sail", Color(0.96, 0.90, 0.78))
 		# Bellied sail: three panels angled to catch the light.
@@ -1042,20 +1321,25 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 			panel.rotation.y = (float(pi) - 1.0) * 0.20
 		var stripe := box(g, Vector3(0.12, 1.05, 3.7), Vector3(0.16, 3.15, -1.2), mat("sail_stripe", C_VERMILION))
 		stripe.rotation.y = 0.0
+		# Horizontal battens + reef lines over the woven cloth texture.
+		for batten_y in [3.95, 5.05, 6.15, 7.25]:
+			beam_between(g, Vector3(0.38, batten_y, 0.55), Vector3(0.38, batten_y, -2.95), 0.045, hull_dark, 5)
+		# Lantern emblem painted on the sail: gold ring, vermilion heart.
+		var emblem := torus(g, 0.78, 1.02, Vector3(0.42, 5.65, -1.2), mat("sail_stripe", C_VERMILION))
+		emblem.rotation.y = PI / 2.0
+		var heart := cyl(g, 0.52, 0.52, 0.10, Vector3(0.42, 5.65, -1.2), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
+		heart.rotation.z = PI / 2.0
 		var yard := cyl(g, 0.07, 0.07, 4.4, Vector3(0, 7.95, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
 		yard.rotation.x = PI / 2.0
 		var boom := cyl(g, 0.07, 0.07, 4.2, Vector3(0, 2.45, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
 		boom.rotation.x = PI / 2.0
-		for rig in [[Vector3(0, 9.0, 0.4), Vector3(0, 1.6, 5.2)], [Vector3(0, 9.0, 0.4), Vector3(0, 1.8, -4.4)],
-				[Vector3(0, 7.95, -3.3), Vector3(0, 1.5, -4.4)]]:
-			var a: Vector3 = rig[0]
-			var b: Vector3 = rig[1]
-			var line := cyl(g, 0.025, 0.025, a.distance_to(b), (a + b) * 0.5, hull_dark, 4)
-			line.look_at_from_position((a + b) * 0.5, b, Vector3.UP)
-			line.rotate_object_local(Vector3.RIGHT, PI / 2.0)
+		for rig in [[Vector3(0, 9.0, 0.4), Vector3(0, 2.15, 7.3)], [Vector3(0, 9.0, 0.4), Vector3(0, 1.8, -4.4)],
+				[Vector3(0, 7.95, -3.3), Vector3(0, 1.5, -4.4)],
+				[Vector3(0, 8.6, 0.4), Vector3(1.35, 1.45, 1.8)], [Vector3(0, 8.6, 0.4), Vector3(-1.35, 1.45, 1.8)]]:
+			beam_between(g, rig[0], rig[1], 0.028, hull_dark, 4)
 	sphere(g, 0.36, Vector3(0, 2.3, 4.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
-	sphere(g, 0.30, Vector3(0, 2.5, -4.5), mat("lamp_glow", C_GOLD, 0.4, 2.4))
-	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 1.9, -4.5), hull_dark, 6)
+	sphere(g, 0.30, Vector3(0, 3.25, -4.45), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 2.65, -4.45), hull_dark, 6)
 	var wake_mat := StandardMaterial3D.new()
 	wake_mat.albedo_color = Color(0.92, 0.99, 0.96, 0.13)
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1091,6 +1375,13 @@ func tide_lantern(pos2: Vector2, idx: int) -> void:
 	cyl(g, 4.1, 4.6, 0.9, Vector3(0, 13.0, 0), mat("brass", C_BRASS, 0.45), 16)
 	var orb := sphere(g, 3.4, Vector3(0, 16.9, 0), mat("orb_dim", Color(0.55, 0.60, 0.66), 0.3))
 	cyl(g, 0.25, 4.0, 2.8, Vector3(0, 20.9, 0), mat("lantern_roof", C_VERMILION), 14)
+	# Rev16 lantern cage: brass equator + meridian rings around the orb.
+	var equator := torus(g, 3.38, 3.58, Vector3(0, 16.9, 0), mat("brass", C_BRASS, 0.4))
+	equator.rotation.x = PI / 2.0
+	for mer_i in 3:
+		var meridian := torus(g, 3.38, 3.54, Vector3(0, 16.9, 0), mat("brass", C_BRASS, 0.4))
+		meridian.rotation.y = float(mer_i) * PI / 3.0
+	sphere(g, 0.55, Vector3(0, 22.7, 0), mat("lamp_glow", C_GOLD, 0.4, 2.0))
 	var beam_mat := StandardMaterial3D.new()
 	beam_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.13)
 	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1120,6 +1411,33 @@ func build_landmarks() -> void:
 			mat("lh_red" if s % 2 == 0 else "lh_white", C_VERMILION if s % 2 == 0 else Color(0.95, 0.93, 0.88)), 14)
 	cyl(self, 2.6, 2.6, 3.2, Vector3(lh.x, ly + 26.6, lh.y), mat("lamp_glow", C_GOLD, 0.3, 2.6), 12)
 	cone(self, 3.4, 3.4, Vector3(lh.x, ly + 29.8, lh.y), mat("lh_roof", Color(0.16, 0.20, 0.34)))
+	# Rev16 lighthouse detail: stone footing rocks, gallery deck with a
+	# railed ring, lamp-room mullions, door and stair windows.
+	cyl(self, 5.2, 6.4, 2.2, Vector3(lh.x, ly + 0.6, lh.y), mat("lh_base", Color(0.52, 0.48, 0.44)), 14)
+	for ri in 7:
+		var rang := float(ri) / 7.0 * TAU
+		var rrock := sphere(self, 1.5 + float(ri % 3) * 0.45,
+			Vector3(lh.x + cos(rang) * 6.4, ly + 0.4, lh.y + sin(rang) * 6.4),
+			mat("rock_warm", Color(0.56, 0.49, 0.41)), 0.68, 8)
+		rrock.rotation = Vector3(0.15, rang * 2.0, -0.1)
+	cyl(self, 3.7, 3.7, 0.45, Vector3(lh.x, ly + 24.9, lh.y), mat("lh_gallery", Color(0.30, 0.24, 0.18)), 18)
+	var gallery_rail := torus(self, 3.42, 3.58, Vector3(lh.x, ly + 26.15, lh.y), mat("brass", C_BRASS, 0.4))
+	gallery_rail.rotation.x = PI / 2.0
+	for gi in 14:
+		var gang := float(gi) / 14.0 * TAU
+		cyl(self, 0.055, 0.055, 1.15, Vector3(lh.x + cos(gang) * 3.5, ly + 25.6, lh.y + sin(gang) * 3.5),
+			mat("brass", C_BRASS, 0.4), 5)
+		var mang := gang + 0.22
+		box(self, Vector3(0.16, 3.2, 0.16), Vector3(lh.x + cos(mang) * 2.62, ly + 26.6, lh.y + sin(mang) * 2.62),
+			mat("lh_frame", Color(0.16, 0.20, 0.34)), -mang)
+	sphere(self, 0.55, Vector3(lh.x, ly + 31.9, lh.y), mat("lamp_glow", C_GOLD, 0.3, 2.2))
+	box(self, Vector3(1.25, 2.5, 0.22), Vector3(lh.x, ly + 1.9, lh.y + 3.72), mat("door", Color(0.30, 0.19, 0.11)))
+	for wi in 4:
+		var wang := 0.7 + float(wi) * 1.65
+		var wr := 3.55 - float(wi) * 0.28
+		box(self, Vector3(0.72, 1.05, 0.18),
+			Vector3(lh.x + cos(wang) * wr, ly + 6.0 + float(wi) * 5.0, lh.y + sin(wang) * wr),
+			mat("window", Color(1.0, 0.82, 0.45), 0.3, 1.8), -wang + PI / 2.0)
 	lighthouse_beam = Node3D.new()
 	lighthouse_beam.position = Vector3(lh.x, ly + 26.6, lh.y)
 	add_child(lighthouse_beam)
@@ -1147,6 +1465,14 @@ func build_landmarks() -> void:
 			holder.rotation.z = float(b) * PI / 2.0
 			blades.add_child(holder)
 			blade.reparent(holder)
+			# Rev16 lattice sail: side rails + crossbars, not a plank.
+			for rail_x in [-0.85, 0.85]:
+				box(holder, Vector3(0.16, 8.2, 0.14), Vector3(rail_x, 4.3, 0.10), mat("beam", Color(0.34, 0.23, 0.14)))
+			for bar_y in [1.4, 3.1, 4.8, 6.5, 8.0]:
+				box(holder, Vector3(1.85, 0.16, 0.14), Vector3(0, bar_y, 0.12), mat("beam", Color(0.34, 0.23, 0.14)))
+		sphere(blades, 0.72, Vector3(0, 0, 0.35), mat("brass", C_BRASS, 0.4), 1.0, 12)
+		box(self, Vector3(1.2, 2.3, 0.2), Vector3(x, y + 1.6, z + 3.35), mat("door", Color(0.30, 0.19, 0.11)))
+		box(self, Vector3(0.85, 1.0, 0.18), Vector3(x, y + 8.6, z + 2.72), mat("window", Color(1.0, 0.82, 0.45), 0.3, 1.8))
 		windmill_blades.append(blades)
 		# Wheat field stripes.
 		for w in 5:
@@ -1185,6 +1511,22 @@ func build_landmarks() -> void:
 		var banner := box(self, Vector3(2.2, 6.5, 0.16), Vector3(ft.x - 13.5 + float(i) * 9.0, fy + 4.6, ft.y + 18.4),
 			mat("banner", C_VERMILION if i % 2 == 0 else Color(0.16, 0.45, 0.48)))
 		banner.rotation.x = 0.05
+	# Rev16 fort detail: crenellated wall walks, arrow slits, gate arch.
+	for ci in 13:
+		var cx2 := ft.x - 17.0 + float(ci) * 2.85
+		box(self, Vector3(1.5, 1.25, 0.7), Vector3(cx2, fy + 8.6, ft.y - 17.7), stone)
+		box(self, Vector3(1.5, 1.25, 0.7), Vector3(cx2, fy + 8.6, ft.y + 17.7), stone)
+	for ci in 12:
+		var cz2 := ft.y - 15.5 + float(ci) * 2.85
+		box(self, Vector3(0.7, 1.25, 1.5), Vector3(ft.x - 18.7, fy + 8.6, cz2), stone)
+		box(self, Vector3(0.7, 1.25, 1.5), Vector3(ft.x + 18.7, fy + 8.6, cz2), stone)
+	for wi in 6:
+		box(self, Vector3(0.55, 1.7, 0.18), Vector3(ft.x - 14.0 + float(wi) * 5.6, fy + 5.6, ft.y + 18.32),
+			mat("window", Color(1.0, 0.82, 0.45), 0.3, 1.5))
+	box(self, Vector3(5.6, 6.4, 0.5), Vector3(ft.x, fy + 3.2, ft.y + 18.35), mat("door", Color(0.26, 0.16, 0.09)))
+	box(self, Vector3(7.2, 1.1, 0.8), Vector3(ft.x, fy + 6.9, ft.y + 18.4), mat("gate", C_VERMILION))
+	for sx in [-3.4, 3.4]:
+		sphere(self, 0.48, Vector3(ft.x + sx, fy + 5.8, ft.y + 18.8), mat("lamp_glow", C_GOLD, 0.4, 2.2))
 	label3d(self, "FORT BATU", Vector3(ft.x, fy + 27, ft.y), 110, Color.WHITE)
 	# Gunung Bara summit: crater glow, forge shrine, glider frame, smoke.
 	var vb: Vector2 = LANDMARKS[5]["pos"]
@@ -1203,6 +1545,30 @@ func build_landmarks() -> void:
 	for s in 4:
 		var w := 34.0 - float(s) * 7.0
 		box(self, Vector3(w, 3.2, w), Vector3(tp.x, ty + 1.6 + float(s) * 3.2, tp.y), mat("temple", Color(0.62, 0.55, 0.45)))
+		# Rev16 temple detail: gold/vermilion cornice trim and corner
+		# stupas on every terrace, over the ashlar stone texture.
+		var trim_y := ty + 3.28 + float(s) * 3.2
+		var trim_m: Material = mat("gold", C_GOLD, 0.3, 0.35) if s % 2 == 0 else mat("gate", C_VERMILION)
+		box(self, Vector3(w + 0.7, 0.42, 0.7), Vector3(tp.x, trim_y, tp.y + w * 0.5), trim_m)
+		box(self, Vector3(w + 0.7, 0.42, 0.7), Vector3(tp.x, trim_y, tp.y - w * 0.5), trim_m)
+		box(self, Vector3(0.7, 0.42, w + 0.7), Vector3(tp.x + w * 0.5, trim_y, tp.y), trim_m)
+		box(self, Vector3(0.7, 0.42, w + 0.7), Vector3(tp.x - w * 0.5, trim_y, tp.y), trim_m)
+		for cx3 in [-1.0, 1.0]:
+			for cz3 in [-1.0, 1.0]:
+				var stupa_pos := Vector3(tp.x + cx3 * (w * 0.5 - 1.6), trim_y + 1.15, tp.y + cz3 * (w * 0.5 - 1.6))
+				cyl(self, 0.55, 0.85, 1.9, stupa_pos, mat("temple", Color(0.62, 0.55, 0.45)), 9)
+				sphere(self, 0.42, stupa_pos + Vector3(0, 1.25, 0), mat("lamp_glow", C_GOLD, 0.3, 2.0), 1.15, 10)
+	# Processional stair up the south face + glowing shrine doorway.
+	for step_i in 12:
+		var st := float(step_i) / 11.0
+		box(self, Vector3(6.4 - st * 2.2, 0.55, 1.7),
+			Vector3(tp.x, ty + 0.7 + st * 11.6, tp.y + lerpf(19.5, 8.6, st)),
+			mat("terrace_stone", Color(0.60, 0.52, 0.42)))
+	for rail_side in [-1.0, 1.0]:
+		beam_between(self, Vector3(tp.x + rail_side * 3.6, ty + 1.8, tp.y + 20.0),
+			Vector3(tp.x + rail_side * 2.5, ty + 13.4, tp.y + 8.4), 0.14, mat("gate", C_VERMILION), 7)
+	box(self, Vector3(3.4, 5.2, 0.5), Vector3(tp.x, ty + 15.0, tp.y + 6.8), mat("cavern_dark", Color(0.16, 0.12, 0.10)))
+	box(self, Vector3(2.3, 4.1, 0.55), Vector3(tp.x, ty + 14.7, tp.y + 6.95), mat("window", Color(1.0, 0.82, 0.45), 0.3, 2.0))
 	cyl(self, 1.2, 2.6, 7.0, Vector3(tp.x, ty + 16.2, tp.y), mat("gold", C_GOLD, 0.3, 0.8), 10)
 	sphere(self, 1.5, Vector3(tp.x, ty + 20.4, tp.y), mat("lamp_glow", C_GOLD, 0.3, 2.4))
 	for i in 12:
@@ -1218,6 +1584,17 @@ func build_landmarks() -> void:
 	var sty := height_at(st.x, st.y)
 	cyl(self, 3.0, 4.4, 24.0, Vector3(st.x, sty + 12, st.y), mat("tower", Color(0.72, 0.68, 0.62)), 12)
 	sphere(self, 4.0, Vector3(st.x, sty + 24.6, st.y), mat("dome", Color(0.16, 0.45, 0.48), 0.35), 0.8)
+	# Rev16 star-tower detail: spiral stair windows, gallery balcony.
+	for wi in 7:
+		var wang2 := float(wi) * 0.95
+		var wr2 := lerpf(4.15, 3.15, float(wi) / 6.0)
+		box(self, Vector3(0.72, 1.05, 0.18),
+			Vector3(st.x + cos(wang2) * wr2, sty + 4.0 + float(wi) * 2.9, st.y + sin(wang2) * wr2),
+			mat("window", Color(1.0, 0.82, 0.45), 0.3, 1.8), -wang2 + PI / 2.0)
+	cyl(self, 4.5, 4.5, 0.45, Vector3(st.x, sty + 22.4, st.y), mat("lh_gallery", Color(0.30, 0.24, 0.18)), 18)
+	var star_rail := torus(self, 4.22, 4.38, Vector3(st.x, sty + 23.55, st.y), mat("brass", C_BRASS, 0.4))
+	star_rail.rotation.x = PI / 2.0
+	box(self, Vector3(1.25, 2.5, 0.22), Vector3(st.x, sty + 1.9, st.y + 4.42), mat("door", Color(0.30, 0.19, 0.11)))
 	var scope := cyl(self, 0.5, 0.8, 7.0, Vector3(st.x + 2.5, sty + 26.5, st.y), mat("brass", C_BRASS, 0.4), 10)
 	scope.rotation.z = -0.8
 	label3d(self, "STAR TOWER", Vector3(st.x, sty + 34, st.y), 110, Color.WHITE)
@@ -1337,6 +1714,27 @@ func build_karang_lantern() -> void:
 		var streak := box(self, Vector3(2.2 + t * 5.0, 0.14, 7.0),
 			Vector3(lerpf(-338.0, -296.0, t), 0.20, lerpf(150.0, 196.0, t)), refl_mat, 0.72)
 		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Rev16 karang detail: timber balconies with rails at the burning
+	# caverns, hanging banners and buttress ribs up the tower face.
+	for balc in [[-356.0, 9.2, 163.0], [-330.0, 14.2, 137.0], [-344.0, 22.6, 147.0], [-348.0, 35.8, 141.0]]:
+		var bp := Vector3(balc[0], balc[1], balc[2])
+		box(self, Vector3(7.5, 0.5, 4.2), bp, wood, 0.72)
+		for rail_i in 5:
+			var rt := -3.2 + float(rail_i) * 1.6
+			var rp := bp + Vector3(cos(0.72) * rt + 1.45, 0.75, -sin(0.72) * rt + 1.45)
+			cyl(self, 0.07, 0.07, 1.5, rp, wood, 6)
+		beam_between(self, bp + Vector3(-1.6, 1.5, 3.6), bp + Vector3(4.4, 1.5, -0.6), 0.08, wood, 6)
+		paper_lantern(self, bp + Vector3(2.8, 2.3, 1.4), 0.55)
+		var banner2 := box(self, Vector3(1.5, 4.4, 0.14), bp + Vector3(-3.4, -2.4, 0.8),
+			mat("banner", C_VERMILION), 0.72)
+		banner2.rotation.z = 0.06
+	for rib_i in 5:
+		var rib_ang := 0.25 + float(rib_i) * 0.34
+		var rib_base := Vector3(centre.x - 6.0 + sin(rib_ang) * 14.5, 2.0,
+			centre.y - 8.0 + cos(rib_ang) * 14.5)
+		var rib_top := Vector3(centre.x - 6.0 + sin(rib_ang) * 7.2, 44.0,
+			centre.y - 8.0 + cos(rib_ang) * 7.2)
+		beam_between(self, rib_base, rib_top, 0.85, rock_c, 7)
 	label3d(self, "THE KARANG LANTERN", Vector3(centre.x - 6, 76, centre.y - 8), 96, C_GOLD)
 	# Reef stacks + lantern-buoy channel filling the sail frame.
 	for stack in [[-292.0, 238.0, 15.0], [-320.0, 264.0, 20.0], [-236.0, 248.0, 11.0],
@@ -1937,22 +2335,70 @@ func build_living_routes() -> void:
 		var g := Node3D.new()
 		add_child(g)
 		var wing_cols := [C_VERMILION, Color(0.16, 0.45, 0.48), C_GOLD]
-		box(g, Vector3(11.5, 0.14, 1.7), Vector3(0, 1.5, 0), mat("fellow_wing_" + str(i), wing_cols[i]))
-		box(g, Vector3(3.2, 0.12, 0.9), Vector3(0, 1.35, -2.4), mat("glider_cream", Color(0.96, 0.90, 0.78)))
-		box(g, Vector3(0.45, 0.45, 4.2), Vector3(0, 1.05, -0.4), mat("glider_frame", Color(0.35, 0.24, 0.14)))
+		make_glider_visual(g, mat("fellow_wing_" + str(i), wing_cols[i]))
 		var pilot := make_person(g, coats[(i + 1) % coats.size()], C_GOLD, 0.95)
-		pilot.position = Vector3(0, -0.55, 0.3)
+		pilot.position = Vector3(0, 0.75, 0.3)
 		pilot.rotation.x = 0.5
-		paper_lantern(g, Vector3(0, 0.35, 1.9), 0.36)
+		paper_lantern(g, Vector3(0, 1.15, 2.15), 0.36)
 		fellow_gliders.append({"node": g, "phase": float(i) * 2.1,
 			"r": 42.0 + float(i) * 13.0, "h": 54.0 + float(i) * 5.0,
 			"speed": 0.055 + float(i) * 0.008})
 		living_counts["fellow_gliders"] += 1
 
 
+# Rev16 detailed glider visual shared by fellow couriers: cambered
+# three-strip fabric wing with dihedral tips, exposed ribs, leading-edge
+# spars, kingpost cables, tailplane + fin, seat, skids and pennants.
+# Panel rev15 fellow gliders were single planks.
+func make_glider_visual(parent: Node, wing_m: Material) -> void:
+	var cream_m := mat("glider_cream", Color(0.96, 0.90, 0.78))
+	var gold_m := mat("glider_stripe", C_GOLD)
+	var frame_m := mat("glider_frame", Color(0.35, 0.24, 0.14))
+	for seg in 3:
+		var chord := box(parent, Vector3(6.4, 0.14, 0.95),
+			Vector3(0, 2.62 - float(seg) * 0.10, 0.95 - float(seg) * 0.92),
+			[gold_m, wing_m, cream_m][seg])
+		chord.rotation.x = -0.10 + float(seg) * 0.09
+	for side in [-1.0, 1.0]:
+		for seg in 3:
+			var tip := box(parent, Vector3(3.4, 0.12, 0.80),
+				Vector3(side * 4.7, 2.97 - float(seg) * 0.09, 0.72 - float(seg) * 0.78),
+				[gold_m, wing_m, cream_m][seg])
+			tip.rotation.z = side * -0.20
+			tip.rotation.x = -0.10 + float(seg) * 0.09
+		var spar := cyl(parent, 0.09, 0.09, 6.6, Vector3(side * 3.2, 2.78, 1.28), frame_m, 6)
+		spar.rotation.z = PI / 2.0 + side * 0.10
+		beam_between(parent, Vector3(0, 4.15, 0.1), Vector3(side * 6.1, 3.25, 0.5), 0.028, frame_m, 4)
+		beam_between(parent, Vector3(0, 1.15, 0.7), Vector3(side * 5.9, 3.05, -0.5), 0.024, frame_m, 4)
+		# Wingtip pennant + lantern.
+		var pen := box(parent, Vector3(1.25, 0.34, 0.07), Vector3(side * 6.65, 3.18, -0.35), wing_m)
+		pen.rotation.z = side * 0.16
+		sphere(parent, 0.30, Vector3(side * 6.15, 2.78, 0.45), mat("lamp_glow", C_GOLD, 0.4, 2.2), 1.1, 10)
+		# Landing skid with upturned nose.
+		beam_between(parent, Vector3(side * 0.85, 0.55, -1.7), Vector3(side * 0.85, 0.55, 1.55), 0.075, frame_m, 6)
+		beam_between(parent, Vector3(side * 0.85, 0.55, 1.55), Vector3(side * 0.85, 0.95, 2.15), 0.075, frame_m, 6)
+		cyl(parent, 0.07, 0.07, 1.15, Vector3(side * 0.85, 1.12, 0.55), frame_m, 6)
+		cyl(parent, 0.07, 0.07, 1.15, Vector3(side * 0.85, 1.12, -1.15), frame_m, 6)
+	# Exposed wing ribs over the cloth.
+	for rib_x in [-5.6, -4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2, 5.6]:
+		var rib_y := 2.78 + absf(rib_x) * 0.055
+		beam_between(parent, Vector3(rib_x, rib_y, 1.32), Vector3(rib_x, rib_y - 0.22, -1.35), 0.035, frame_m, 5)
+	cyl(parent, 0.09, 0.11, 1.6, Vector3(0, 3.4, 0.1), frame_m, 6) # kingpost
+	box(parent, Vector3(0.16, 1.5, 1.3), Vector3(0, 3.1, -2.2), wing_m)
+	box(parent, Vector3(0.18, 0.55, 1.3), Vector3(0, 3.55, -2.2), gold_m)
+	box(parent, Vector3(0.5, 0.5, 4.6), Vector3(0, 2.2, 0.4), frame_m)
+	box(parent, Vector3(3.4, 0.14, 0.65), Vector3(0, 2.52, -1.95), wing_m)
+	box(parent, Vector3(3.4, 0.14, 0.55), Vector3(0, 2.46, -2.55), cream_m)
+	# Seat, harness back and nose lantern.
+	box(parent, Vector3(0.95, 0.22, 1.15), Vector3(0, 1.55, 0.15), mat("seat_leather", Color(0.42, 0.24, 0.14)))
+	var seat_back := box(parent, Vector3(0.95, 1.05, 0.20), Vector3(0, 2.05, -0.48), mat("seat_leather", Color(0.42, 0.24, 0.14)))
+	seat_back.rotation.x = -0.18
+	sphere(parent, 0.42, Vector3(0, 1.55, 0.6), mat("lamp_glow", C_GOLD, 0.4, 2.4))
+
 func build_vehicles() -> void:
 	# Courier boat at the west dock.
 	boat_node = make_boat(Vector3(-32, 0.35, 312), 0.4)
+	boat_node.scale = Vector3.ONE * 1.16 # rev16 courier boat presence
 	label3d(boat_node, "COURIER BOAT — E", Vector3(0, 10.5, 0), 72, C_GOLD)
 	# Grain cart near Atlas Hall, horse included.
 	cart_node = Node3D.new()
@@ -2023,6 +2469,21 @@ func build_vehicles() -> void:
 	box(glider_node, Vector3(3.4, 0.14, 0.55), Vector3(0, 2.46, -2.55), cream_m)
 	for lx in [-2.6, 2.6]:
 		cyl(glider_node, 0.1, 0.1, 2.6, Vector3(lx, 1.3, 0), frame_m, 6)
+	# Rev16 player-glider detail matching the fellow couriers: exposed
+	# ribs, wingtip pennants/lanterns, skids, seat and lower cables.
+	for rib_x in [-5.6, -4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2, 5.6]:
+		var rib_y := 2.78 + absf(rib_x) * 0.055
+		beam_between(glider_node, Vector3(rib_x, rib_y, 1.32), Vector3(rib_x, rib_y - 0.22, -1.35), 0.035, frame_m, 5)
+	for side in [-1.0, 1.0]:
+		beam_between(glider_node, Vector3(0, 1.15, 0.7), Vector3(side * 5.9, 3.05, -0.5), 0.024, frame_m, 4)
+		var pen := box(glider_node, Vector3(1.25, 0.34, 0.07), Vector3(side * 6.65, 3.18, -0.35), wing_m)
+		pen.rotation.z = side * 0.16
+		sphere(glider_node, 0.30, Vector3(side * 6.15, 2.78, 0.45), mat("lamp_glow", C_GOLD, 0.4, 2.2), 1.1, 10)
+		beam_between(glider_node, Vector3(side * 0.85, 0.55, -1.7), Vector3(side * 0.85, 0.55, 1.55), 0.075, frame_m, 6)
+		beam_between(glider_node, Vector3(side * 0.85, 0.55, 1.55), Vector3(side * 0.85, 0.95, 2.15), 0.075, frame_m, 6)
+	box(glider_node, Vector3(0.95, 0.22, 1.15), Vector3(0, 1.55, 0.15), mat("seat_leather", Color(0.42, 0.24, 0.14)))
+	var seat_back := box(glider_node, Vector3(0.95, 1.05, 0.20), Vector3(0, 2.05, -0.48), mat("seat_leather", Color(0.42, 0.24, 0.14)))
+	seat_back.rotation.x = -0.18
 	label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
 
 # -------------------------------------------------------------- collectibles
@@ -2114,6 +2575,17 @@ func build_trial_gates() -> void:
 			box(gate, Vector3(0.18, 2.6, 4.4), Vector3(side * 11, 13.0, 2.2), mat("gate_flag", C_GOLD))
 		box(gate, Vector3(27.0, 0.85, 0.95), Vector3(0, 15.1, 0), mat("gate_post", C_VERMILION))
 		box(gate, Vector3(23.5, 0.6, 0.8), Vector3(0, 13.6, 0), mat("gate_dark", C_VERMILION.darkened(0.25)))
+		# Rev16 torii detail: brass end caps, centre plaque, shimenawa rope.
+		for cap_x in [-13.6, 13.6]:
+			box(gate, Vector3(0.65, 1.05, 1.15), Vector3(cap_x, 15.1, 0), mat("brass", C_BRASS, 0.4))
+		box(gate, Vector3(1.5, 2.3, 0.35), Vector3(0, 14.35, 0.55), mat("sign_board", Color(0.30, 0.19, 0.11)))
+		sphere(gate, 0.42, Vector3(0, 14.35, 0.82), mat("lamp_glow", C_GOLD, 0.4, 1.8), 1.15, 10)
+		for rope_i in 8:
+			var rt0 := float(rope_i) / 8.0
+			var rt1 := float(rope_i + 1) / 8.0
+			beam_between(gate, Vector3(lerpf(-10.5, 10.5, rt0), 13.15 - sin(rt0 * PI) * 1.15, 0.62),
+				Vector3(lerpf(-10.5, 10.5, rt1), 13.15 - sin(rt1 * PI) * 1.15, 0.62),
+				0.13, mat("bridge_rope", Color(0.72, 0.58, 0.34)), 6)
 		paper_lantern(gate, Vector3(0, 12.0, 0), 1.45)
 		for k in 9:
 			var t := float(k) / 8.0
@@ -2152,6 +2624,10 @@ func build_trial_gates() -> void:
 				var seg := box(arch, Vector3(lp.distance_to(np), 0.22, 0.22), mid + Vector3(0, 0.85, 0), mat("gate_post", C_VERMILION))
 				seg.rotation.z = atan2(np.y - lp.y, np.x - lp.x)
 		paper_lantern(arch, Vector3(0, 7.6, 0), 1.7)
+		# Rev16 arch detail: brass crown ring + hanging plaque.
+		var crown_ring := torus(arch, 1.55, 1.78, Vector3(0, 7.6, 0), mat("brass", C_BRASS, 0.4))
+		crown_ring.rotation.y = PI / 2.0
+		box(arch, Vector3(1.15, 1.8, 0.28), Vector3(0, 4.9, 0.45), mat("sign_board", Color(0.30, 0.19, 0.11)))
 		for side in [-1.0, 1.0]:
 			var ribbon := box(arch, Vector3(0.16, 4.6, 1.5), Vector3(side * 8.6, -5.6, 0.8),
 				mat("gate_pennant", C_VERMILION if side < 0 else Color(0.96, 0.90, 0.78)))
@@ -3435,9 +3911,9 @@ func pose_shot(mode_name: String) -> void:
 			heading = atan2(-370.0 + 361.0, 222.0 - 252.0)
 			boat_node.rotation.y = heading
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.30
-			cam_pitch = 0.16
-			shot_cam_dist = 40.0
+			cam_yaw = heading + 0.46
+			cam_pitch = 0.17
+			shot_cam_dist = 30.0 # rev16: boat mesh detail must read
 			burst(Vector3(-360, 8, 258), C_GOLD, 70)
 			popup(Vector3(-360, 20, 258), "GATE 2 — TAILWIND!", C_GOLD)
 		"summit":
@@ -3467,9 +3943,9 @@ func pose_shot(mode_name: String) -> void:
 			heading = atan2(274.0 - 258.0, -282.0 + 270.0)
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.40
-			cam_pitch = 0.30
-			shot_cam_dist = 30.0
+			cam_yaw = heading + 0.27
+			cam_pitch = 0.25
+			shot_cam_dist = 22.0 # rev16: glider ribs/pennants must read
 			burst(Vector3(252, 50, -264), C_GOLD, 70)
 			popup(Vector3(252, 63, -264), "LANTERN ARCH — LIFT!", C_GOLD)
 	update_objective()
@@ -3496,6 +3972,8 @@ func run_simtest() -> void:
 	check.call("trial_gates", trial_gates.size() == 12, str(trial_gates.size()))
 	check.call("living_routes", living_counts["route_boats"] >= 6 and living_counts["route_walkers"] >= 18 and living_counts["fellow_gliders"] == 3,
 		"boats=%d walkers=%d gliders=%d" % [living_counts["route_boats"], living_counts["route_walkers"], living_counts["fellow_gliders"]])
+	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
+		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,
 		"port=%.1f volcano=%.1f" % [height_at(0, 255), height_at(-60, -320)])
 	check.call("sea_is_sea", height_at(-200, 380) < 0.0, "%.1f" % height_at(-200, 380))

@@ -474,3 +474,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
   WIB. Panel rev15 bergambar menunggu gerbang sesi utama
   (panel-rev15-1..4 di Drive panel-queue).
+
+- Panel laptop rev15 BERGAMBAR (25 Des 2026): Gemini web 5,7/10 win
+  57%, AI Studio 6,0/10 win 52%, PERBAIKI DULU. Pembunuh: geometri
+  mentah menahan skor.
+- 25 Des 2026 rev16 (push sesi utama menjawab vonis rev15 — kelas
+  mesh/material sail/glide): tekstur detail prosedural dalam kode
+  (albedo+normal 128px, 9 jenis: kayu/batu/genteng/kain/dedaunan/
+  karang/plester/tanah/logam) di 143 material + terrain UV detail
+  grid 192->224 + vegetasi instanced. Boat strake/rib/kabin/railing/
+  bowsprit/emblem layar/batten/pennant/jangkar; glider pemain+kawan
+  rib/pennant/skid/kursi/kabel; mercusuar galeri+mullion, kuil trim
+  cornice+stupa sudut+tangga prosesi, karang balkon+banner+rib,
+  benteng crenellation, kincir lattice, menara bintang jendela
+  spiral, lentera sangkar brass, rumah fascia/shutter/papan tanda,
+  torii cap/plakat/shimenawa, pulau jauh klaster karst. Kamera
+  sail 40->30, glide 30->22. Simtest PASS 22/22 (baru
+  detail_materials kinds=9 materials=143). Screenshot baru 4
+  1280x720 (150.829-213.447 byte <256KiB) pindai visual penuh 4/4
+  nol overflow/tabrak; iterasi pose sail/glide satu putaran.
+  Ekspor pck 1.127.200 byte, game/ 40.976.629 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev16 bergambar
+  menunggu gerbang sesi utama (panel-rev16-1..4 di Drive panel-queue).
