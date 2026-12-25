@@ -865,3 +865,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   layout vendor dipertahankan. BELUM submit — beku 27 Des 06.00,
   submit final 06.30 WIB. Panel rev31 bergambar menunggu gerbang
   sesi utama (panel-rev31-1..4 di Drive panel-queue).
+
+- Panel laptop rev31 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ±50%, AI Studio 5,8/10 win ±49%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev32 (straight dari rev31 commit 8c676e2; hang glider
+  delta + pilot prone dipertahankan): label melayang gate/arch/whale
+  dihapus (HUD/atlas membawa nama+hitungan), label dunia lain
+  visibility_range_end 35; firework teal/cyan -> rose hangat, percik
+  42->30 lebih ramping (bukan confetti); band sayap delta vermilion/
+  gold lebih jenuh; kamera sail dist 30->32 yaw +0,45 pitch 0,18
+  torii jadi bingkai bukan crop foreground. Iterasi glide lebih lebar
+  terbukti delta edge-on/kecil di pindai visual dan ditolak — profil
+  samping rev31 dipertahankan. Simtest PASS 37/37 (baru
+  rev32_near_labels label_range=35 fireworks=3), dijalankan sesudah
+  perubahan terakhir. Screenshot 4 1280x720 (158.666-202.590 byte
+  <256KiB) pindai visual penuh 4/4 nol overflow/tabrak HUD, label
+  debug gate/arch/whale hilang dari frame sail/glide. Ekspor pck
+  1.144.912 byte, game/ 40.994.341 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00, submit final 06.30 WIB. Panel rev32 bergambar
+  menunggu gerbang sesi utama (panel-rev32-1..4 di Drive panel-queue).

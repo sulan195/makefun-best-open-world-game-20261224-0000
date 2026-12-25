@@ -632,6 +632,7 @@ func label3d(parent: Node, text: String, pos: Vector3, size := 96, color := Colo
 	l.outline_modulate = Color(0.05, 0.07, 0.16, 0.9)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = false
+	l.visibility_range_end = 35.0 # rev32 world labels are near-field wayfinding, not distant debug text
 	l.position = pos
 	parent.add_child(l)
 	return l
@@ -2522,9 +2523,7 @@ func make_tide_whale(center: Vector3, yaw: float, s: float, phase: float, named:
 		sphere(root, 0.40 + u2 * 0.45,
 			Vector3(sin(u2 * 9.0) * 5.0, 0.6 + sin(u2 * PI) * 4.6, lerpf(-42.0, 39.0, u2)),
 			foam_m, 1.0, 8)
-	if named:
-		var wl := label3d(root, "TIDE-WHALE", Vector3(0, 20.0, -2.0), 120, C_GOLD) # rev19 over the back, clear of the torii
-		wl.pixel_size = 0.022 # rev19 label readable in thumbnail
+	# rev32: no floating whale label — HUD/atlas carry the name.
 	tide_whales.append({"root": root, "body": body, "center": center,
 		"phase": phase, "base_yaw": yaw})
 	event_counts["whales"] += 1
@@ -2533,16 +2532,16 @@ func make_firework(center: Vector3, radius: float, color: Color, phase: float, t
 	var root := Node3D.new()
 	root.position = center
 	add_child(root)
-	var spark_m := mat("firework_" + tag, color, 0.4, 1.45) # rev31 finer bursts, not confetti
-	sphere(root, 0.85, Vector3.ZERO, spark_m, 1.0, 12) # rev31
-	for i in 42:
-		var fy := 1.0 - float(i) / 41.0 * 2.0
+	var spark_m := mat("firework_" + tag, color, 0.4, 1.25) # rev32 warm sparse bursts, not confetti
+	sphere(root, 0.70, Vector3.ZERO, spark_m, 1.0, 12) # rev32
+	for i in 30:
+		var fy := 1.0 - float(i) / 29.0 * 2.0
 		var fr := sqrt(maxf(0.0, 1.0 - fy * fy))
 		var theta := float(i) * 2.39996
 		var dir := Vector3(cos(theta) * fr, fy, sin(theta) * fr)
 		var reach := radius * (0.80 + 0.20 * detail_hash(i, 7, 99))
-		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.13, spark_m, 5) # rev26 finer trails
-		sphere(root, 0.42, dir * reach, spark_m, 1.0, 8) # rev31 spark heads
+		beam_between(root, dir * radius * 0.16, dir * reach * 0.92, 0.10, spark_m, 5) # rev32 finer trails
+		sphere(root, 0.34, dir * reach, spark_m, 1.0, 8) # rev32 spark heads
 	# Launch trail falling back toward the temple terraces.
 	beam_between(root, Vector3(0, -radius * 0.5, 0), Vector3(1.5, -radius * 2.1, 1.0),
 		0.09, mat("lamp_glow", C_GOLD, 0.4, 2.0), 5)
@@ -2577,7 +2576,7 @@ func build_world_events() -> void:
 	# glide frame carries three coloured starbursts, not white specks.
 	make_firework(Vector3(300, 80, -330), 22.0, Color(1.0, 0.62, 0.15), 2.9, "gold")
 	make_firework(Vector3(345, 66, -300), 17.0, Color(1.0, 0.38, 0.22), 2.2, "verm")
-	make_firework(Vector3(255, 88, -330), 19.0, Color(0.30, 0.95, 0.90), 3.6, "teal")
+	make_firework(Vector3(255, 88, -330), 19.0, Color(1.0, 0.45, 0.30), 3.6, "rose") # rev32 warm palette, no cyan confetti
 
 # Rev30 hang glider (user 26 Des 02.48-02.50 WIB, reference anatomy
 # only): wide delta sail with firm leading edges and centre keel,
@@ -2595,17 +2594,17 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	cream_m.emission = Color(0.96, 0.76, 0.44)
 	cream_m.emission_energy_multiplier = 0.22
 	var gold_m := StandardMaterial3D.new()
-	gold_m.albedo_color = C_GOLD
+	gold_m.albedo_color = Color(0.95, 0.55, 0.08) # rev32 deep gold band
 	gold_m.roughness = 0.85
 	gold_m.emission_enabled = true
-	gold_m.emission = C_GOLD
-	gold_m.emission_energy_multiplier = 0.30
+	gold_m.emission = Color(0.95, 0.50, 0.06)
+	gold_m.emission_energy_multiplier = 0.36
 	var sail_wing_m := StandardMaterial3D.new()
-	sail_wing_m.albedo_color = wing_m.albedo_color
+	sail_wing_m.albedo_color = Color(0.85, 0.22, 0.10) if wing_m.albedo_color.r > 0.6 else wing_m.albedo_color # rev32 saturated vermilion
 	sail_wing_m.roughness = 0.85
 	sail_wing_m.emission_enabled = true
-	sail_wing_m.emission = wing_m.albedo_color
-	sail_wing_m.emission_energy_multiplier = 0.32 # rev31 delta bands read at dusk
+	sail_wing_m.emission = sail_wing_m.albedo_color
+	sail_wing_m.emission_energy_multiplier = 0.38 # rev32 delta bands read at dusk
 	var frame_m := mat("glider_frame", Color(0.30, 0.21, 0.13))
 	var nose := Vector3(0, 3.02, 2.65)
 	var keel_rear := Vector3(0, 2.94, -2.55)
@@ -3019,7 +3018,7 @@ func build_trial_gates() -> void:
 					Vector3(px + 1.6, py - 1.5, 0),
 					mat("gate_pennant", C_VERMILION if k % 2 == 0 else Color(0.96, 0.90, 0.78)))
 				flag.rotation.z = 0.18
-		label3d(gate, "LANTERN GATE %d" % (i + 1), Vector3(0, 18.0, 0), 72, C_GOLD)
+		# rev32: no floating gate label — HUD/atlas carry the count.
 		trial_gates.append({"pos": Vector3(c.x, 2, c.y), "kind": "boat",
 			"cleared": false, "node": gate})
 	var glide_pts := [Vector3(196, 58, -218), Vector3(226, 54, -244),
@@ -3054,7 +3053,7 @@ func build_trial_gates() -> void:
 			var ribbon := box(arch, Vector3(0.16, 4.6, 1.5), Vector3(side * 8.6, -5.6, 0.8),
 				mat("gate_pennant", C_VERMILION if side < 0 else Color(0.96, 0.90, 0.78)))
 			ribbon.rotation.z = side * 0.22
-		label3d(self, "LANTERN ARCH %d" % (i + 1), c + Vector3(0, 12.5, 0), 72, C_GOLD)
+		# rev32: no floating arch label — HUD/atlas carry the count.
 		trial_gates.append({"pos": c, "kind": "glider", "cleared": false, "node": arch})
 
 func check_trial_gates() -> void:
@@ -4447,12 +4446,14 @@ func pose_shot(mode_name: String) -> void:
 			# exact after a pullback iteration cropped worse.
 			# rev31 straight from rev30: wider three-quarter hero boat,
 			# sail face/emblem reads, gate becomes framing not crop.
-			cam_yaw = heading + 0.49
-			cam_pitch = 0.16
-			shot_cam_dist = 30.0
+			# rev32 straight from rev31: pull back/up a touch so the
+			# torii frames the channel instead of cropping foreground.
+			cam_yaw = heading + 0.45
+			cam_pitch = 0.18
+			shot_cam_dist = 32.0
 			shot_cam_side = -2.0
 			shot_cam_ahead = 6.0
-			shot_cam_fov = 62.0
+			shot_cam_fov = 60.0
 			toast("Gate 2 clear — tailwind!")
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
@@ -4505,6 +4506,9 @@ func pose_shot(mode_name: String) -> void:
 			# wing + temple + arch all whole in the dusk frame.
 			# rev31 straight from rev30: side-profile glider + arch whole,
 			# wingspan/courier silhouette against dusk sea.
+			# rev32 iteration: wider glide camera made the delta
+			# edge-on/small in visual scan — rev31 side profile kept,
+			# label/firework/wing-band changes carry rev32.
 			cam_yaw = heading + 0.74
 			cam_pitch = 0.01
 			shot_cam_dist = 22.5
@@ -4550,6 +4554,7 @@ func run_simtest() -> void:
 	check.call("rev30_prone_pilot", glider_pilot != null and glider_pilot.get_child_count() >= 20, "pilot_parts=%d" % (glider_pilot.get_child_count() if glider_pilot != null else 0)) # rev30 user 02.48 delta/prone/control-frame/harness
 	check.call("rev30_hero_hud", boat_node.scale.x >= 1.35 and glider_node.scale.x >= 1.20 and quest_panel_ref.plate_alpha <= 0.68, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev30 straight from rev29
 	check.call("rev31_glare_sky", env.environment.tonemap_white >= 1.3 and env.environment.tonemap_exposure <= 1.02 and glider_pilot != null, "white=%.2f exposure=%.2f" % [env.environment.tonemap_white, env.environment.tonemap_exposure]) # rev31 straight from rev30, delta/prone kept
+	check.call("rev32_near_labels", vehicle_labels["boat"].visibility_range_end <= 60.0 and event_counts["fireworks"] == 3 and glider_pilot != null, "label_range=%.0f fireworks=%d" % [vehicle_labels["boat"].visibility_range_end, event_counts["fireworks"]]) # rev32 straight from rev31, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
