@@ -886,3 +886,25 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00, submit final 06.30 WIB. Panel rev32 bergambar
   menunggu gerbang sesi utama (panel-rev32-1..4 di Drive panel-queue).
+
+- Panel laptop rev32 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ±51%, AI Studio 5,9/10 win ±50%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev33 (straight dari rev32 commit 8575ff4; hang glider
+  delta + pilot prone dipertahankan): subjek hero boat 1,38->1,46,
+  glider 1,22->1,30; band delta vermilion/gold diperdalam dan
+  metallic_specular dimatikan + roughness 1,0 — akar sayap pucat
+  rev32 adalah wash specular matahari pada panel datar, kini band
+  merah/gold terbaca di frame glide; pilot prone emission naik;
+  HUD plate alpha 0,66->0,58, quest plate 238->228; air kanal
+  dicerahkan dari nyaris hitam. Iterasi kamera sail seaward terbukti
+  torii makin crop di pindai visual dan ditolak — pose sail rev32
+  dipertahankan. Simtest PASS 38/38 (baru rev33_hero_subjects
+  boat=1,46 glider=1,30 hud_alpha=0,58), dijalankan sesudah
+  perubahan terakhir. Screenshot 4 1280x720 (158.506-204.816 byte
+  <256KiB) pindai visual penuh 4/4 nol overflow/tabrak HUD, delta
+  merah/gold terbaca. Ekspor pck 1.145.296 byte, game/ 40.994.725
+  byte (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
+  rev33 bergambar menunggu gerbang sesi utama (panel-rev33-1..4 di
+  Drive panel-queue).

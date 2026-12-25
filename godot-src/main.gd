@@ -201,7 +201,7 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
-	var plate_alpha := 0.66 # rev30: lighter HUD, world/subject reads first
+	var plate_alpha := 0.58 # rev33: lighter HUD still, world/subject reads first
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
@@ -912,8 +912,8 @@ func build_water() -> void:
 	sh.code = """
 shader_type spatial;
 render_mode blend_mix, depth_prepass_alpha, specular_schlick_ggx;
-uniform vec3 deep : source_color = vec3(0.05, 0.20, 0.30);
-uniform vec3 shallow : source_color = vec3(0.10, 0.38, 0.42);
+uniform vec3 deep : source_color = vec3(0.07, 0.26, 0.38);
+uniform vec3 shallow : source_color = vec3(0.13, 0.46, 0.48);
 uniform vec3 sky_tint : source_color = vec3(0.55, 0.42, 0.44);
 uniform vec3 sparkle_tint : source_color = vec3(1.0, 0.72, 0.34);
 varying vec2 wpos;
@@ -2589,22 +2589,25 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# texture): the delta planform must read against sea/sky.
 	var cream_m := StandardMaterial3D.new()
 	cream_m.albedo_color = Color(0.96, 0.82, 0.58) # rev31 warm sailcloth, not washed white
-	cream_m.roughness = 0.85
+	cream_m.roughness = 1.0
+	cream_m.metallic_specular = 0.0 # rev33
 	cream_m.emission_enabled = true
 	cream_m.emission = Color(0.96, 0.76, 0.44)
 	cream_m.emission_energy_multiplier = 0.22
 	var gold_m := StandardMaterial3D.new()
-	gold_m.albedo_color = Color(0.95, 0.55, 0.08) # rev32 deep gold band
-	gold_m.roughness = 0.85
+	gold_m.albedo_color = Color(0.88, 0.42, 0.04) # rev33 deeper gold, sun no longer washes band pale
+	gold_m.roughness = 1.0
+	gold_m.metallic_specular = 0.0 # rev33 no sun wash on delta
 	gold_m.emission_enabled = true
-	gold_m.emission = Color(0.95, 0.50, 0.06)
-	gold_m.emission_energy_multiplier = 0.36
+	gold_m.emission = Color(0.88, 0.38, 0.03) # rev33
+	gold_m.emission_energy_multiplier = 0.30 # rev33 colour depth over glow
 	var sail_wing_m := StandardMaterial3D.new()
-	sail_wing_m.albedo_color = Color(0.85, 0.22, 0.10) if wing_m.albedo_color.r > 0.6 else wing_m.albedo_color # rev32 saturated vermilion
-	sail_wing_m.roughness = 0.85
+	sail_wing_m.albedo_color = Color(0.72, 0.14, 0.06) if wing_m.albedo_color.r > 0.6 else wing_m.albedo_color # rev33 deep vermilion delta
+	sail_wing_m.roughness = 1.0
+	sail_wing_m.metallic_specular = 0.0 # rev33
 	sail_wing_m.emission_enabled = true
 	sail_wing_m.emission = sail_wing_m.albedo_color
-	sail_wing_m.emission_energy_multiplier = 0.38 # rev32 delta bands read at dusk
+	sail_wing_m.emission_energy_multiplier = 0.30 # rev33 delta bands read by colour, not wash
 	var frame_m := mat("glider_frame", Color(0.30, 0.21, 0.13))
 	var nose := Vector3(0, 3.02, 2.65)
 	var keel_rear := Vector3(0, 2.94, -2.55)
@@ -2652,7 +2655,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	coat_m.roughness = 0.85
 	coat_m.emission_enabled = true
 	coat_m.emission = coat
-	coat_m.emission_energy_multiplier = 0.18
+	coat_m.emission_energy_multiplier = 0.32 # rev33 prone pilot reads under delta
 	var hat_m := mat("hat_" + str(hat.to_html()), hat)
 	var skin_m := mat("skin", Color(0.85, 0.62, 0.45))
 	var strap_m := mat("harness_strap", Color(0.78, 0.26, 0.17))
@@ -2688,7 +2691,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 func build_vehicles() -> void:
 	# Courier boat at the west dock.
 	boat_node = make_boat(Vector3(-32, 0.35, 312), 0.4)
-	boat_node.scale = Vector3.ONE * 1.38 # rev30 hero subject straight from rev29
+	boat_node.scale = Vector3.ONE * 1.46 # rev33 hero subject straight from rev32
 	vehicle_labels["boat"] = label3d(boat_node, "COURIER BOAT — E", Vector3(0, 10.5, 0), 72, C_GOLD)
 	# Grain cart near Atlas Hall, horse included.
 	cart_node = Node3D.new()
@@ -2722,7 +2725,7 @@ func build_vehicles() -> void:
 	var gpos := Vector3(vb.x + 16, 0, vb.y + 26)
 	gpos.y = height_at(gpos.x, gpos.z)
 	glider_node.position = gpos
-	glider_node.scale = Vector3.ONE * 1.22 # rev30 hero subject straight from rev29
+	glider_node.scale = Vector3.ONE * 1.30 # rev33 hero delta straight from rev32
 	add_child(glider_node)
 	# rev30: delta hang glider, prone pilot (user reference anatomy).
 	glider_pilot = make_hang_glider(glider_node, mat("glider_wing", C_VERMILION), Color(0.16, 0.38, 0.42), C_VERMILION)
@@ -3170,7 +3173,7 @@ func build_hud() -> void:
 	quest_panel_ref = AtlasPlate.new()
 	quest_panel_ref.accent = true
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(238, 0) # rev30 slimmer quest plate
+	quest_panel_ref.custom_minimum_size = Vector2(228, 0) # rev33 slimmer quest plate
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
@@ -4448,6 +4451,8 @@ func pose_shot(mode_name: String) -> void:
 			# sail face/emblem reads, gate becomes framing not crop.
 			# rev32 straight from rev31: pull back/up a touch so the
 			# torii frames the channel instead of cropping foreground.
+			# rev33 iteration: seaward shift cropped torii worse in
+			# visual scan — rev32 sail pose kept, hero boat carries it.
 			cam_yaw = heading + 0.45
 			cam_pitch = 0.18
 			shot_cam_dist = 32.0
@@ -4555,6 +4560,7 @@ func run_simtest() -> void:
 	check.call("rev30_hero_hud", boat_node.scale.x >= 1.35 and glider_node.scale.x >= 1.20 and quest_panel_ref.plate_alpha <= 0.68, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev30 straight from rev29
 	check.call("rev31_glare_sky", env.environment.tonemap_white >= 1.3 and env.environment.tonemap_exposure <= 1.02 and glider_pilot != null, "white=%.2f exposure=%.2f" % [env.environment.tonemap_white, env.environment.tonemap_exposure]) # rev31 straight from rev30, delta/prone kept
 	check.call("rev32_near_labels", vehicle_labels["boat"].visibility_range_end <= 60.0 and event_counts["fireworks"] == 3 and glider_pilot != null, "label_range=%.0f fireworks=%d" % [vehicle_labels["boat"].visibility_range_end, event_counts["fireworks"]]) # rev32 straight from rev31, delta/prone kept
+	check.call("rev33_hero_subjects", boat_node.scale.x >= 1.44 and glider_node.scale.x >= 1.28 and quest_panel_ref.plate_alpha <= 0.60 and glider_pilot != null, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev33 straight from rev32, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
