@@ -118,6 +118,8 @@ var npcs: Array = []
 var deer: Array = []
 var birds: Array = []
 var boats_npc: Array = []
+var fellow_gliders: Array = [] # rev15 ambient courier gliders
+var living_counts := {"route_boats": 0, "route_walkers": 0, "fellow_gliders": 0}
 var route_markers: Array = []
 var windmill_blades: Array = []
 var lighthouse_beam: Node3D
@@ -445,6 +447,7 @@ func _ready() -> void:
 	build_vehicles()
 	build_collectibles()
 	build_trial_gates()
+	build_living_routes()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -1796,6 +1799,157 @@ func build_people_and_animals() -> void:
 		boats_npc.append({"node": b, "phase": rng.randf() * TAU, "r": rng.randf_range(120, 300), "speed": rng.randf_range(0.01, 0.025)})
 
 # ------------------------------------------------------------------ vehicles
+# ------------------------------------------------------------- living routes
+# rev15 (panel rev14: gameplay primitive/empty): the sail and glide frames
+# now cross traffic that exists in the world all the time — a crewed fishing
+# fleet working the Karang channel past a floating lantern market, harbour
+# crowds on the Port Lampion docks, a pilgrim procession with market stalls
+# under the temple glide line, and fellow courier gliders circling Sunyi.
+# Everything moves on routes in update_world; nothing is screenshot-only.
+func add_route_walker(a: Vector3, b: Vector3, coat: Color, phase: float, speed := 0.018, scale_f := 1.15) -> void:
+	var person := make_person(self, coat, Color(0.45, 0.34, 0.20), scale_f)
+	person.position = a
+	# A carried paper lantern makes each walker read at screenshot distance.
+	cyl(person, 0.035, 0.035, 1.15, Vector3(0.72, 2.15, 0.25), mat("post", Color(0.25, 0.18, 0.12)), 6)
+	paper_lantern(person, Vector3(0.72, 1.62, 0.25), 0.34)
+	npcs.append({"node": person, "home": a, "phase": phase, "radius": 0.0,
+		"route_a": a, "route_b": b, "route_speed": speed})
+	living_counts["route_walkers"] += 1
+
+func add_route_boat(a: Vector3, b: Vector3, phase: float, speed := 0.010, scale_f := 1.35) -> void:
+	var boat := make_boat(a, atan2(b.x - a.x, b.z - a.z))
+	boat.scale = Vector3.ONE * scale_f
+	# Crew on deck: helmsman aft, lookout at the bow, both lantern-lit.
+	var helm := make_person(boat, Color(0.16, 0.38, 0.42), C_GOLD, 1.0)
+	helm.position = Vector3(0.35, 1.25, -3.1)
+	var look := make_person(boat, Color(0.85, 0.55, 0.25), Color(0.45, 0.34, 0.20), 0.95)
+	look.position = Vector3(-0.3, 1.25, 2.7)
+	# Lantern string mast-to-bow so the fleet reads as harbour traffic.
+	for k in 5:
+		var t := float(k) / 4.0
+		paper_lantern(boat, Vector3(0, lerpf(8.6, 3.0, t) - sin(t * PI) * 0.7, lerpf(0.4, 4.6, t)), 0.30, k % 2 == 0)
+	boats_npc.append({"node": boat, "phase": phase, "r": 0.0, "speed": speed,
+		"route_a": a, "route_b": b})
+	living_counts["route_boats"] += 1
+
+func build_living_routes() -> void:
+	# --- Karang channel fleet: six crewed boats on three working lanes
+	# west of the gate line, so the sail frame's open water is a harbour
+	# road, not a void. Lanes run north-south past the floating market.
+	var lanes := [
+		[Vector3(-402, 0.35, 300), Vector3(-414, 0.35, 176)],
+		[Vector3(-430, 0.35, 190), Vector3(-420, 0.35, 296)],
+		[Vector3(-386, 0.35, 268), Vector3(-394, 0.35, 158)],
+	]
+	var coats := [Color(0.16, 0.38, 0.42), Color(0.85, 0.55, 0.25), Color(0.65, 0.30, 0.55),
+		Color(0.24, 0.52, 0.36), Color(0.90, 0.60, 0.28), Color(0.36, 0.50, 0.52)]
+	for li in lanes.size():
+		for k in 2:
+			add_route_boat(lanes[li][0], lanes[li][1],
+				float(li) * 1.7 + float(k) * 3.1, 0.0085 + float(li) * 0.0012,
+				1.30 + float(k) * 0.22)
+	# --- Floating lantern market west of Lantern Gate 2: raft decks on
+	# floats, striped stalls, crates, lantern poles and stall-keepers.
+	var market := Node3D.new()
+	market.position = Vector3(-398, 0, 238)
+	market.rotation.y = 0.32
+	add_child(market)
+	var deck_m := mat("dock", Color(0.45, 0.33, 0.20))
+	for raft in 3:
+		var rx := (float(raft) - 1.0) * 13.0
+		box(market, Vector3(11.5, 0.55, 8.5), Vector3(rx, 0.85, float(raft % 2) * 3.0 - 1.5), deck_m)
+		for fx in [-4.8, 4.8]:
+			for fz in [-3.4, 3.4]:
+				cyl(market, 0.75, 0.9, 1.5, Vector3(rx + fx, 0.15, float(raft % 2) * 3.0 - 1.5 + fz),
+					mat("gate_float", Color(0.42, 0.28, 0.16)), 9)
+		for stall in 2:
+			var sx := rx - 2.8 + float(stall) * 5.6
+			var sz := float(raft % 2) * 3.0 - 1.5
+			box(market, Vector3(4.2, 1.15, 2.4), Vector3(sx, 1.7, sz), mat("stall", Color(0.55, 0.40, 0.26)))
+			var canopy := box(market, Vector3(4.9, 0.18, 3.3), Vector3(sx, 3.75, sz),
+				mat("canopy_" + str((raft + stall) % 3), [C_VERMILION, Color(0.16, 0.45, 0.48), C_GOLD][(raft + stall) % 3]))
+			canopy.rotation.z = 0.10
+			for px in [-2.1, 2.1]:
+				cyl(market, 0.09, 0.11, 2.7, Vector3(sx + px, 2.45, sz + 1.35), mat("post", Color(0.25, 0.18, 0.12)), 6)
+			for goods in 5:
+				sphere(market, 0.38, Vector3(sx - 1.6 + float(goods) * 0.8, 2.45, sz + rng.randf_range(-0.6, 0.6)),
+					mat("goods_" + str(goods % 4), [Color(0.95, 0.55, 0.2), Color(0.75, 0.25, 0.3), Color(0.45, 0.7, 0.35), Color(0.95, 0.85, 0.4)][goods % 4]))
+			var keeper := make_person(market, coats[(raft * 2 + stall) % coats.size()], C_GOLD, 1.05)
+			keeper.position = Vector3(sx, 1.12, sz - 2.0)
+		paper_lantern(market, Vector3(rx - 5.2, 4.6, float(raft % 2) * 3.0 - 4.6), 0.55)
+		paper_lantern(market, Vector3(rx + 5.2, 4.6, float(raft % 2) * 3.0 + 1.6), 0.55, false)
+	label3d(market, "LANTERN MARKET", Vector3(0, 8.6, 0), 80, C_GOLD)
+	# Gulls working the channel over the fleet.
+	for i in 8:
+		var bird := Node3D.new()
+		add_child(bird)
+		box(bird, Vector3(0.5, 0.28, 1.1), Vector3.ZERO, mat("gull", Color(0.96, 0.95, 0.92)))
+		var wl := box(bird, Vector3(2.4, 0.08, 0.7), Vector3(-1.4, 0.1, 0), mat("gull", Color(0.96, 0.95, 0.92)))
+		var wr := box(bird, Vector3(2.4, 0.08, 0.7), Vector3(1.4, 0.1, 0), mat("gull", Color(0.96, 0.95, 0.92)))
+		birds.append({"node": bird, "wl": wl, "wr": wr,
+			"center": Vector3(-392 + rng.randf_range(-26, 26), rng.randf_range(26, 44), 228 + rng.randf_range(-42, 42)),
+			"r": rng.randf_range(20, 44), "phase": rng.randf() * TAU, "speed": rng.randf_range(0.10, 0.18)})
+	# --- Port Lampion harbour life: dock crews and market crowd on routes.
+	for i in 6:
+		var dx := -26.0 + float(i % 3) * 26.0
+		add_route_walker(Vector3(dx - 1.2, 1.35, 292), Vector3(dx + 1.2, 1.35, 322),
+			coats[i % coats.size()], float(i) * 1.13, 0.020, 1.12)
+	for i in 6:
+		add_route_walker(Vector3(-20 + float(i) * 7.0, height_at(-20 + float(i) * 7.0, 244), 244),
+			Vector3(18 - float(i) * 6.0, height_at(18 - float(i) * 6.0, 266), 266),
+			coats[(i + 2) % coats.size()], float(i) * 0.97, 0.016, 1.12)
+	# --- Temple approach: pilgrim procession climbing to Sunyi under the
+	# glide line, market stalls and houses where the frame was empty grass.
+	for i in 10:
+		var t0 := float(i) / 10.0
+		var a := Vector3(lerpf(218.0, 282.0, t0), 0, lerpf(-218.0, -282.0, t0))
+		var b := Vector3(lerpf(218.0, 282.0, t0 + 0.30), 0, lerpf(-218.0, -282.0, t0 + 0.30))
+		a.y = height_at(a.x, a.z)
+		b.y = height_at(b.x, b.z)
+		if a.y > 0.8 and b.y > 0.8:
+			add_route_walker(a, b, coats[i % coats.size()], float(i) * 0.83, 0.015, 1.48)
+	for hp in [[238.0, -232.0], [254.0, -226.0], [228.0, -250.0], [266.0, -242.0], [246.0, -262.0], [214.0, -228.0], [222.0, -244.0], [236.0, -218.0]]:
+		var hy := height_at(hp[0], hp[1])
+		if hy > 1.0:
+			house(self, Vector3(hp[0], hy, hp[1]), 0.7, Color(0.90, 0.82, 0.68),
+				Color(0.72, 0.50, 0.16), 0.95)
+	for i in 9:
+		var lt := float(i) / 8.0
+		var lx := lerpf(220.0, 284.0, lt) + 5.0
+		var lz := lerpf(-220.0, -284.0, lt) - 5.0
+		var ly := height_at(lx, lz)
+		if ly > 0.8:
+			cyl(self, 0.16, 0.22, 6.2, Vector3(lx, ly + 3.1, lz), mat("post", Color(0.25, 0.18, 0.12)), 7)
+			paper_lantern(self, Vector3(lx, ly + 6.7, lz), 0.62, i % 2 == 0)
+	for i in 6:
+		var sx := 232.0 + float(i) * 8.5
+		var sz := -240.0 - float(i % 2) * 9.0
+		var sy := height_at(sx, sz)
+		if sy < 0.8:
+			continue
+		box(self, Vector3(4.6, 1.3, 2.8), Vector3(sx, sy + 0.65, sz), mat("stall", Color(0.55, 0.40, 0.26)), 0.7)
+		var canopy2 := box(self, Vector3(5.4, 0.2, 3.8), Vector3(sx, sy + 3.4, sz),
+			mat("canopy_" + str(i % 3), [C_VERMILION, Color(0.16, 0.45, 0.48), C_GOLD][i % 3]), 0.7)
+		canopy2.rotation.z = 0.12
+		paper_lantern(self, Vector3(sx + 2.2, sy + 3.4, sz + 1.2), 0.42, i % 2 == 0)
+	# --- Fellow courier gliders circling the temple thermal.
+	for i in 3:
+		var g := Node3D.new()
+		add_child(g)
+		var wing_cols := [C_VERMILION, Color(0.16, 0.45, 0.48), C_GOLD]
+		box(g, Vector3(11.5, 0.14, 1.7), Vector3(0, 1.5, 0), mat("fellow_wing_" + str(i), wing_cols[i]))
+		box(g, Vector3(3.2, 0.12, 0.9), Vector3(0, 1.35, -2.4), mat("glider_cream", Color(0.96, 0.90, 0.78)))
+		box(g, Vector3(0.45, 0.45, 4.2), Vector3(0, 1.05, -0.4), mat("glider_frame", Color(0.35, 0.24, 0.14)))
+		var pilot := make_person(g, coats[(i + 1) % coats.size()], C_GOLD, 0.95)
+		pilot.position = Vector3(0, -0.55, 0.3)
+		pilot.rotation.x = 0.5
+		paper_lantern(g, Vector3(0, 0.35, 1.9), 0.36)
+		fellow_gliders.append({"node": g, "phase": float(i) * 2.1,
+			"r": 42.0 + float(i) * 13.0, "h": 54.0 + float(i) * 5.0,
+			"speed": 0.055 + float(i) * 0.008})
+		living_counts["fellow_gliders"] += 1
+
+
 func build_vehicles() -> void:
 	# Courier boat at the west dock.
 	boat_node = make_boat(Vector3(-32, 0.35, 312), 0.4)
@@ -3039,6 +3193,19 @@ func update_world(delta: float) -> void:
 			p["node"].rotation.y += delta * 2.0
 	# Ambient life.
 	for n in npcs:
+		if n.has("route_a"):
+			# rev15 route walkers: ping-pong along their road/dock/procession.
+			var ra: Vector3 = n["route_a"]
+			var rb: Vector3 = n["route_b"]
+			var u := 0.5 + 0.5 * sin(time_played * n["route_speed"] * TAU + n["phase"])
+			var rpos := ra.lerp(rb, u)
+			if rpos.y < 1.3:
+				rpos.y = height_at(rpos.x, rpos.z)
+			rpos.y += absf(sin(time_played * 4.2 + n["phase"])) * 0.10
+			n["node"].position = rpos
+			var dir_sign := 1.0 if cos(time_played * n["route_speed"] * TAU + n["phase"]) >= 0.0 else -1.0
+			n["node"].rotation.y = atan2((rb.x - ra.x) * dir_sign, (rb.z - ra.z) * dir_sign)
+			continue
 		var home: Vector3 = n["home"]
 		var a: float = time_played * 0.14 + n["phase"]
 		var pos := home + Vector3(cos(a) * n["radius"], 0, sin(a * 1.3) * n["radius"])
@@ -3079,9 +3246,28 @@ func update_world(delta: float) -> void:
 		if cl.position.x > 680.0:
 			cl.position.x = -680.0
 	for b2 in boats_npc:
+		if b2.has("route_a"):
+			# rev15 channel fleet: sail the lane, turn at each end, heel.
+			var ba: Vector3 = b2["route_a"]
+			var bb: Vector3 = b2["route_b"]
+			var bu := 0.5 + 0.5 * sin(time_played * b2["speed"] * TAU + b2["phase"])
+			var bpos := ba.lerp(bb, bu)
+			bpos.y = 0.35 + sin(time_played * 1.6 + b2["phase"]) * 0.16
+			b2["node"].position = bpos
+			var bdir := 1.0 if cos(time_played * b2["speed"] * TAU + b2["phase"]) >= 0.0 else -1.0
+			b2["node"].rotation.y = atan2((bb.x - ba.x) * bdir, (bb.z - ba.z) * bdir)
+			b2["node"].rotation.z = sin(time_played * 1.25 + b2["phase"]) * 0.05
+			continue
 		var a4: float = time_played * b2["speed"] + b2["phase"]
 		b2["node"].position = Vector3(cos(a4) * b2["r"], 0.35 + sin(time_played * 1.6 + b2["phase"]) * 0.16, 330.0 + sin(a4) * 60.0)
 		b2["node"].rotation.y = -a4 + PI / 2.0
+	for fg in fellow_gliders:
+		var fa: float = time_played * fg["speed"] + fg["phase"]
+		fg["node"].position = Vector3(288.0 + cos(fa) * fg["r"],
+			fg["h"] + sin(time_played * 0.6 + fg["phase"]) * 2.4,
+			-288.0 + sin(fa) * fg["r"])
+		fg["node"].rotation.y = -fa
+		fg["node"].rotation.z = 0.28
 
 func update_camera(delta: float) -> void:
 	if mode == "glider":
@@ -3308,6 +3494,8 @@ func run_simtest() -> void:
 	check.call("lanterns", lantern_nodes.size() == 8, str(lantern_nodes.size()))
 	check.call("district_activities", activity_nodes.size() == 5, str(activity_nodes.size()))
 	check.call("trial_gates", trial_gates.size() == 12, str(trial_gates.size()))
+	check.call("living_routes", living_counts["route_boats"] >= 6 and living_counts["route_walkers"] >= 18 and living_counts["fellow_gliders"] == 3,
+		"boats=%d walkers=%d gliders=%d" % [living_counts["route_boats"], living_counts["route_walkers"], living_counts["fellow_gliders"]])
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,
 		"port=%.1f volcano=%.1f" % [height_at(0, 255), height_at(-60, -320)])
 	check.call("sea_is_sea", height_at(-200, 380) < 0.0, "%.1f" % height_at(-200, 380))

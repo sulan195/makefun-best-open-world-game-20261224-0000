@@ -448,3 +448,29 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00, submit final 06.30 WIB. Panel rev14 bergambar
   menunggu gerbang sesi utama (panel-rev14-1..4 di Drive panel-queue).
+- Panel laptop rev14 BERGAMBAR (25 Des 2026): Gemini web 5,7/10 win
+  57%, AI Studio 6,0/10 win 51%, PERBAIKI DULU. Pembunuh: gameplay
+  primitif/kosong.
+- 25 Des 2026 rev15 (push sesi utama menjawab vonis rev14 — isi dunia
+  gameplay frame sail/glide): build_living_routes() — armada nelayan
+  berawak 6 perahu 3 jalur kanal Karang (awak di dek, untaian lentera
+  kertas tiang-ke-haluan, berlayar ping-pong + heel), pasar lentera
+  terapung barat Lantern Gate 2 (3 rakit, 6 stall berkanopi, penjaga
+  stall, label LANTERN MARKET), 8 camar kanal; kehidupan pelabuhan Port
+  Lampion: 6 kru dermaga + 6 kerumunan pasar berjalan rute membawa
+  lentera kertas; pendekatan Sunyi Temple: prosesi peziarah 10 orang
+  berlentera menanjak di bawah jalur glide + 9 tiang lentera prosesional
+  + 8 rumah desa kuil + 6 stall pasar; 3 glider kurir kawan berputar
+  thermal kuil berpenumpang. Semua bergerak di update_world (rute
+  ping-pong), bukan properti screenshot. Simtest PASS 21/21 (baru
+  living_routes boats=6 walkers=22 gliders=3). Screenshot baru 4
+  1280x720 (148.961-210.228 byte <256KiB) pindai visual penuh 4/4:
+  sail armada+pasar terapung+camar terbaca di air yang dulu kosong,
+  glide glider kawan + atap desa/stall/prosesi terbaca, nol
+  overflow/tabrak HUD; iterasi glide satu putaran (peziarah
+  diperbesar 1,22->1,48, tiang lentera + rumah foreground ditambah
+  sesudah pindai pertama terlalu kecil). Ekspor pck 1.108.320 byte,
+  game/ 40.957.749 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
+  WIB. Panel rev15 bergambar menunggu gerbang sesi utama
+  (panel-rev15-1..4 di Drive panel-queue).

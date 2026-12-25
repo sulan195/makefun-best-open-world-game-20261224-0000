@@ -7,7 +7,7 @@
 **TIDEWALKER — The Drowned Atlas · 5 districts · 5 district deeds ·
 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls ·
 12 lore stones · 12 lantern gates/arches ·
-18 islanders · sheep, deer, cats, gulls & butterflies · day–night & weather**
+18 islanders + harbour/pilgrim route crowds · crewed channel fleet & floating lantern market · fellow gliders · sheep, deer, cats, gulls & butterflies · day–night & weather**
 
 You are the atlas courier of a sinking archipelago. Walk the stone roads
 of Port Lampion, sail to Karang Lighthouse, ride the grain cart across
@@ -48,9 +48,14 @@ chain of lit lanterns becomes your fast-travel network.
   The HUD always shows the loop: lantern chain pips (●●●○○○○○ 3/8),
   deeds, pearls, lore, speed and the next objective bearing.
 - **Living world** — 18 named islanders wandering their home ground,
-  deer in the pinewood, sheep in the windmill pasture, harbour cats,
-  gulls, butterflies over the flower drifts, NPC sailboats, a 6-minute
-  day–night cycle with fireflies, and rotating clear/fog/rain weather.
+  dock crews and a market crowd walking Port Lampion's piers, a crewed
+  six-boat fishing fleet working three lanes of the Karang channel past
+  a floating lantern market (raft stalls, keepers, gulls overhead), a
+  lantern-carrying pilgrim procession and market stalls under the Sunyi
+  Temple glide line, three fellow courier gliders circling the temple
+  thermal, deer in the pinewood, sheep in the windmill pasture, harbour
+  cats, butterflies over the flower drifts, a 6-minute day–night cycle
+  with fireflies, and rotating clear/fog/rain weather.
 - **District identity** — each district paints its own ground and roofs:
   harbour cobble under lantern strings, whitewashed reef huts with teal
   roofs, chequered wheat/green/ploughed crop fields, dark pinewood floor
