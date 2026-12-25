@@ -1,8 +1,8 @@
-# Panel brief — TIDEWALKER rev11 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev12 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
-ronde 1 (submission 01a2a87e) — slot aman; rev11 push keras sesudahnya,
+ronde 1 (submission 01a2a87e) — slot aman; rev12 push keras sesudahnya,
 BELUM tersubmit final. Submit final T-30 menit.
 
 Vonis panel rev10 BERGAMBAR: Gemini web 5,7/10 win 57%, AI Studio
@@ -10,7 +10,13 @@ Vonis panel rev10 BERGAMBAR: Gemini web 5,7/10 win 57%, AI Studio
 vs gameplay primitif, dunia kosong, objective tertumpuk, atlas gelap
 label kecil. Dossier terkuat rev6 6,9/64-65%.
 
-Rev11 menjawab yang mekanis, terukur:
+Rev12 menjawab vonis rev11 (Gemini 5,8 win 58%, AI Studio 5,6 win 47%):
+(0) Title bersih dari kebocoran prompt/spesifikasi: baris hitungan fitur
+    dan label genre dicabut, diganti prosa dunia; kontrol satu baris.
+    Atlas tekstur pecah diperbaiki: wash elevasi halus menggantikan
+    patchwork biome. Air plastik/gelap: warna teal diterangi, roughness
+    naik, specular/glint diturunkan, swell lebih lebar.
+Rev11 sebelumnya:
 (1) Objective tampil SEKALI: kompas kini pil ramping 120px hanya arah
     + panah; teks objective + jarak hanya di pelat quest. Pil interact
     dirampingkan 270->210px.
@@ -28,7 +34,7 @@ Screenshot (1280x720, semua <256KiB): 1-title-keyart (cover),
 2-atlas-map (label besar), 3-sail-to-karang (24 km/h, karang +
 mercusuar), 4-glide-last-light (51 km/h, lentera 7/8). Simtest PASS
 18/18. Pindai visual penuh 4/4: nol overflow/tabrak/potong, nol
-objective bertumpuk. Ekspor web pck 1.092.064 byte, game/ 40.941.493
+objective bertumpuk. Ekspor web pck 1.091.936 byte, game/ 40.941.365
 byte (<48MiB).
 
 Sisa jujur: geometri tetap low-poly prosedural, jurang key art-gameplay

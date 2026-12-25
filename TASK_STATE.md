@@ -379,3 +379,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev11 bergambar
   menunggu gerbang sesi utama (panel-rev11-1..4 di Drive panel-queue).
+- Siklus 25 Des 09.28 WIB slot 2: gerbang panel tidak terlihat dari run
+  latar (browser.windows kosong) = panel laptop rev11 gagal-tertutup dari
+  siklus ini, TIDAK diganti awan; panel bergambar rev11 tetap sesi utama
+  lewat gerbang sebelum R2 cutoff 25 Des 19.00 WIB. Luna panel kedua
+  rev11 (07fea0a): 7,4/10, win est 72-75%, peringkat est 300-500, SUBMIT
+  R2; perbaikan terbesar sebelum final: satu loop discovery padat
+  (landmark -> deed/quest -> payoff terlihat). Kuota: can_submit true,
+  entries_made 1, cap 6/hari. Siklus TIDAK mensubmit.
+- Panel laptop rev11 BERGAMBAR (25 Des 2026): Gemini web 5,8/10 win
+  58%, AI Studio 5,6/10 win 47%, PERBAIKI DULU. Cacat: kebocoran
+  prompt/spesifikasi di title, atlas tekstur pecah, air plastik/gelap.
+- 25 Des 2026 rev12 (push sesi utama): title dibersihkan — baris
+  hitungan fitur + label genre "open-world voyage" dicabut, diganti
+  prosa dunia, kontrol satu baris. Atlas: wash elevasi halus
+  menggantikan patchwork biome (tekstur pecah hilang), blur diperkuat.
+  Air: deep/shallow teal diterangi, roughness 0,07->0,30, specular
+  0,85->0,35, normal depth 1,0->0,55, noise swell lebih lebar, glint
+  dilembutkan — tidak lagi plastik/gelap berkilau. Simtest PASS 18/18.
+  Screenshot baru 4 1280x720 (127.829-195.422 byte <256KiB) pindai
+  visual penuh 4/4 nol overflow/tabrak. Ekspor pck 1.091.936 byte,
+  game/ 40.941.365 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
+  WIB. Panel rev12 bergambar menunggu gerbang sesi utama
+  (panel-rev12-1..4 di Drive panel-queue).

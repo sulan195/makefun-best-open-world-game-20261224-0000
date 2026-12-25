@@ -599,9 +599,9 @@ func build_water() -> void:
 	sh.code = """
 shader_type spatial;
 render_mode blend_mix, depth_prepass_alpha, specular_schlick_ggx;
-uniform vec3 deep : source_color = vec3(0.02, 0.09, 0.20);
-uniform vec3 shallow : source_color = vec3(0.03, 0.23, 0.30);
-uniform vec3 sky_tint : source_color = vec3(0.40, 0.30, 0.38);
+uniform vec3 deep : source_color = vec3(0.05, 0.20, 0.30);
+uniform vec3 shallow : source_color = vec3(0.10, 0.38, 0.42);
+uniform vec3 sky_tint : source_color = vec3(0.55, 0.42, 0.44);
 uniform vec3 sparkle_tint : source_color = vec3(1.0, 0.72, 0.34);
 varying vec2 wpos;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -615,24 +615,24 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 void fragment() {
-	vec2 p1 = wpos * 0.115 + vec2(TIME * 0.07, TIME * 0.05);
-	vec2 p2 = wpos * 0.36 - vec2(TIME * 0.06, TIME * 0.09);
+	vec2 p1 = wpos * 0.055 + vec2(TIME * 0.07, TIME * 0.05);
+	vec2 p2 = wpos * 0.16 - vec2(TIME * 0.06, TIME * 0.09);
 	float e = 0.35;
 	float h  = vnoise(p1) * 0.65 + vnoise(p2) * 0.35;
 	float hx = vnoise(p1 + vec2(e, 0.0)) * 0.65 + vnoise(p2 + vec2(e * 2.2, 0.0)) * 0.35;
 	float hz = vnoise(p1 + vec2(0.0, e)) * 0.65 + vnoise(p2 + vec2(0.0, e * 2.2)) * 0.35;
-	NORMAL_MAP = normalize(vec3((h - hx) * 0.85, (h - hz) * 0.85, 1.0)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 1.0;
+	NORMAL_MAP = normalize(vec3((h - hx) * 0.45, (h - hz) * 0.45, 1.0)) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.55;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep, shallow, h * 0.55);
-	col = mix(col, sky_tint, fres * 0.42);
+	col = mix(col, sky_tint, fres * 0.55);
 	ALBEDO = col;
 	ALPHA = 0.94;
-	ROUGHNESS = 0.07;
-	SPECULAR = 0.85;
+	ROUGHNESS = 0.30;
+	SPECULAR = 0.35;
 	METALLIC = 0.05;
-	float glint = smoothstep(0.86, 0.99, vnoise(wpos * 1.15 + vec2(TIME * 0.30, -TIME * 0.24)));
-	EMISSION = sparkle_tint * glint * (0.10 + fres * 0.30);
+	float glint = smoothstep(0.92, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
+	EMISSION = sparkle_tint * glint * (0.04 + fres * 0.14);
 }
 """
 	var sm := ShaderMaterial.new()
@@ -2158,7 +2158,7 @@ func build_hud() -> void:
 	tv.add_theme_constant_override("separation", 7)
 	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_panel.add_child(tv)
-	hud_label(tv, "T H E   D R O W N E D   A T L A S  ·  A N   O P E N - W O R L D   V O Y A G E",
+	hud_label(tv, "T H E   D R O W N E D   A T L A S",
 		13, Color(1.0, 0.84, 0.48), true)
 	var t1 := hud_label(tv, "TIDEWALKER", 82, C_GOLD, true)
 	t1.add_theme_constant_override("shadow_offset_x", 3)
@@ -2183,10 +2183,10 @@ func build_hud() -> void:
 	var hook := hud_label(tv, "Walk, sail, cart and glide across a sinking archipelago to relight 8 giant tide-lanterns — until the whole horizon burns again.", 20, C_CREAM, true)
 	hook.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hook.custom_minimum_size = Vector2(560, 0)
-	var counts := hud_label(tv, "5 districts · 5 district deeds · 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls · 12 lore stones · 18 islanders · day–night & weather", 15, C_TEAL_TEXT)
+	var counts := hud_label(tv, "The harbour bells have gone quiet, the charts are coming apart, and every road now ends at the water. Carry the last lit lantern home.", 16, C_TEAL_TEXT)
 	counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	counts.custom_minimum_size = Vector2(560, 0)
-	hud_label(tv, "WASD move · drag mouse to look · Shift sprint · Space jump\nE talk / board boat, cart, glider / do a district deed · M atlas map · F fast-travel", 14)
+	hud_label(tv, "WASD · mouse to look · E interact · M atlas", 14)
 	var start_plate := AtlasPlate.new()
 	start_plate.pill = true
 	start_plate.position = Vector2(392, 636)
@@ -2243,14 +2243,15 @@ func draw_map(view: Control, big: bool) -> void:
 				elif h < 1.8:
 					c = Color(0.72, 0.54, 0.34) # gold coast line
 				else:
-					var bc := biome_color(wx, wz, h)
-					c = Color(bc.r * 0.52 + 0.10, bc.g * 0.50 + 0.09, bc.b * 0.54 + 0.14) # rev11: brighter land under labels
-					c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 60.0, 0.0, 0.45))
+					# rev12: smooth elevation wash — biome patchwork read as broken texture
+					var t := clampf((h - 1.8) / 55.0, 0.0, 1.0)
+					c = Color(0.24, 0.34, 0.24).lerp(Color(0.42, 0.36, 0.34), t)
+					c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 90.0, 0.0, 0.35))
 				grid[j * step + i] = c
 		for j in step:
 			for i in step:
-				var acc := grid[j * step + i] * 2.0
-				var wsum := 2.0
+				var acc := grid[j * step + i]
+				var wsum := 1.0
 				for dj in [-1, 0, 1]:
 					for di in [-1, 0, 1]:
 						if di == 0 and dj == 0:
