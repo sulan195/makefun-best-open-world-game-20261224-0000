@@ -403,3 +403,25 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
   WIB. Panel rev12 bergambar menunggu gerbang sesi utama
   (panel-rev12-1..4 di Drive panel-queue).
+- Panel laptop rev12 BERGAMBAR (25 Des 2026): Gemini web 5,7/10 win
+  57%, AI Studio 5,7/10 win 49%, PERBAIKI DULU. Pembunuh: jurang key
+  art vs gameplay, sail minim, HUD datar, glide datar, atlas sepi.
+- 25 Des 2026 rev13 (push sesi utama menjawab vonis rev12): 12 trial
+  gates mekanik nyata — 6 lantern gate kanal Karang (tiang vermilion,
+  untaian lentera+pennant; tembus = tailwind surge speed 19) + 6
+  thermal ring tegak jalur summit-temple (tembus = lift vy 7 + speed
+  30), terhitung HUD Gates x/12, terpetakan ring di atlas. Screenshot
+  sail = menembus gerbang (36 km/h, Gates 2/12), glide = menembus
+  thermal ring (57 km/h, Gates 9/12) — momen aksi, bukan pemandangan.
+  Atlas tidak sepi: nama 5 distrik + 4 laut, rantai 8 bab emas,
+  titik mutiara/lore, ring gerbang, scale bar, legenda baru. HUD
+  berkarakter lantern: lentera kertas bergantung tali di sudut pelat,
+  status memuat Gates. Iterasi pindai: gerbang/ring pertama terlalu
+  besar + ring rebah horizontal + label atlas bertabrakan — diperbaiki
+  dan diambil ulang. Simtest PASS 20/20 (baru trial_gates, gate_clear).
+  Screenshot baru 4 1280x720 (141.619-200.148 byte <256KiB) pindai
+  visual penuh 4/4 nol overflow/tabrak. Ekspor pck 1.097.376 byte,
+  game/ 40.946.805 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
+  WIB. Panel rev13 bergambar menunggu gerbang sesi utama
+  (panel-rev13-1..4 di Drive panel-queue).

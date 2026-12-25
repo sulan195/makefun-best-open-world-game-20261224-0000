@@ -131,6 +131,8 @@ var objective_beam: MeshInstance3D
 var butterflies: Array = []
 var popups: Array = []
 var activity_nodes: Array = [] # {pos,name,verb,district,color,done,ring}
+var trial_gates: Array = [] # rev13 {pos,kind,cleared,node,label}
+var gates_cleared := 0
 var clouds: Array = []
 var shot_cam_dist := 0.0
 var mats := {}
@@ -225,6 +227,18 @@ class AtlasPlate:
 				Vector2(9, size.y - 9), Vector2(size.x - 9, size.y - 9)]:
 			draw_circle(c, 2.6, Color(0.83, 0.68, 0.40))
 			draw_circle(c, 1.1, Color(0.35, 0.26, 0.13))
+		# rev13: hanging paper lanterns on cords at both top corners —
+		# the HUD itself is strung like the harbour at dusk.
+		if not pill and size.x > 180.0:
+			for lx in [9.0, size.x - 9.0]:
+				draw_line(Vector2(lx, 0), Vector2(lx, 9), Color(0.83, 0.68, 0.40, 0.9), 1.2)
+				draw_circle(Vector2(lx, 16), 8.0, Color(1.0, 0.72, 0.30, 0.22))
+				draw_rect(Rect2(lx - 5.5, 9, 11, 3), Color(0.78, 0.26, 0.17))
+				draw_rect(Rect2(lx - 6.5, 12, 13, 9), Color(1.0, 0.78, 0.34))
+				draw_line(Vector2(lx - 3, 12), Vector2(lx - 3, 21), Color(0.78, 0.26, 0.17, 0.65), 1.0)
+				draw_line(Vector2(lx + 3, 12), Vector2(lx + 3, 21), Color(0.78, 0.26, 0.17, 0.65), 1.0)
+				draw_rect(Rect2(lx - 5.5, 21, 11, 3), Color(0.78, 0.26, 0.17))
+				draw_line(Vector2(lx, 24), Vector2(lx, 29), Color(1.0, 0.78, 0.34, 0.9), 1.2)
 		if diamond:
 			var cx := size.x * 0.5
 			draw_circle(Vector2(cx, 0), 8.5, Color(1.0, 0.784, 0.341, 0.20))
@@ -430,6 +444,7 @@ func _ready() -> void:
 	build_people_and_animals()
 	build_vehicles()
 	build_collectibles()
+	build_trial_gates()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -1911,6 +1926,83 @@ func build_collectibles() -> void:
 	ob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	objective_beam = cyl(self, 1.1, 2.2, 150.0, Vector3(0, 80, 0), ob_mat, 14)
 
+
+# rev13: readable action, not empty scenery (panel rev12: sail/glide
+# minimal and flat). Six lantern gates thread the Karang channel —
+# sail through one for a tailwind surge; six thermal rings hang on the
+# summit-to-temple glide line — thread one for lift. Both are counted
+# in the HUD and charted on the atlas.
+func build_trial_gates() -> void:
+	var sail_pts := [Vector2(-348, 294), Vector2(-360, 258), Vector2(-370, 222),
+		Vector2(-376, 188), Vector2(-368, 154), Vector2(-348, 126)]
+	for i in sail_pts.size():
+		var c: Vector2 = sail_pts[i]
+		var gate := Node3D.new()
+		gate.position = Vector3(c.x, 0, c.y)
+		add_child(gate)
+		# Twin vermilion posts on floats, pennant string + lanterns across.
+		for side in [-1.0, 1.0]:
+			cyl(gate, 2.6, 3.2, 1.6, Vector3(side * 11, 0.8, 0), mat("gate_float", Color(0.42, 0.28, 0.16)), 10)
+			cyl(gate, 0.5, 0.7, 14.0, Vector3(side * 11, 7.5, 0), mat("gate_post", C_VERMILION), 8)
+			sphere(gate, 0.95, Vector3(side * 11, 15.2, 0), mat("lamp_glow", C_GOLD, 0.4, 2.6))
+			box(gate, Vector3(0.18, 2.6, 4.4), Vector3(side * 11, 13.0, 2.2), mat("gate_flag", C_GOLD))
+		for k in 9:
+			var t := float(k) / 8.0
+			var px := lerpf(-11.0, 11.0, t)
+			var py := 14.6 - sin(t * PI) * 2.2
+			sphere(gate, 0.55, Vector3(px, py, 0), mat("lamp_glow", C_GOLD, 0.4, 2.4), 1.15)
+			if k < 8:
+				var flag := box(gate, Vector3(1.05, 1.55, 0.14),
+					Vector3(px + 1.6, py - 1.5, 0),
+					mat("gate_pennant", C_VERMILION if k % 2 == 0 else Color(0.96, 0.90, 0.78)))
+				flag.rotation.z = 0.18
+		label3d(gate, "LANTERN GATE %d" % (i + 1), Vector3(0, 18.0, 0), 72, C_GOLD)
+		trial_gates.append({"pos": Vector3(c.x, 2, c.y), "kind": "boat",
+			"cleared": false, "node": gate})
+	var glide_pts := [Vector3(196, 58, -218), Vector3(226, 54, -244),
+		Vector3(252, 50, -264), Vector3(274, 46, -282), Vector3(292, 42, -295),
+		Vector3(306, 38, -306)]
+	for i in glide_pts.size():
+		var c: Vector3 = glide_pts[i]
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 7.15
+		torus.outer_radius = 7.9
+		torus.rings = 28
+		torus.ring_segments = 10
+		ring.mesh = torus
+		ring.material_override = mat("thermal_ring", C_GOLD, 0.35, 0.55)
+		ring.position = c
+		ring.rotation_degrees = Vector3(90, 0, 0) # torus stands upright
+		ring.rotate_y(atan2(300.0 - 196.0, -300.0 + 218.0))
+		add_child(ring)
+		for k in 8:
+			var a := float(k) * TAU / 8.0
+			var lp := c + Vector3(cos(a) * 7.35, sin(a) * 7.35, 0).rotated(Vector3.UP, atan2(300.0 - 196.0, -300.0 + 218.0))
+			sphere(self, 0.55, lp, mat("lamp_glow", C_GOLD, 0.4, 2.4))
+		label3d(self, "THERMAL %d" % (i + 1), c + Vector3(0, 10.5, 0), 72, C_GOLD)
+		trial_gates.append({"pos": c, "kind": "glider", "cleared": false, "node": ring})
+
+func check_trial_gates() -> void:
+	for g in trial_gates:
+		if g["cleared"] or mode != g["kind"]:
+			continue
+		var d := player.position.distance_to(g["pos"])
+		var radius := 15.0 if g["kind"] == "boat" else 11.0
+		if d < radius:
+			g["cleared"] = true
+			gates_cleared += 1
+			burst(g["pos"] + Vector3(0, 4, 0), C_GOLD, 160)
+			if g["kind"] == "boat":
+				speed_now = maxf(speed_now, 19.0) # tailwind surge through the gate
+				popup(g["pos"] + Vector3(0, 12, 0), "GATE CLEAR — TAILWIND!", C_GOLD)
+				toast("Lantern gate clear (%d/12) — tailwind surge!" % gates_cleared)
+			else:
+				vy = maxf(vy, 7.0) # thermal lift
+				speed_now = maxf(speed_now, 30.0)
+				popup(g["pos"] + Vector3(0, 8, 0), "THERMAL LIFT!", C_GOLD)
+				toast("Thermal ring threaded (%d/12) — lift!" % gates_cleared)
+
 func build_player() -> void:
 	player = Node3D.new()
 	add_child(player)
@@ -2109,7 +2201,7 @@ func build_hud() -> void:
 	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD, true)
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gold_rule(mv)
-	var map_legend := hud_label(mv, "◆ district deed (5) · gold dot = lit lantern · white arrow = you · red dot = landmark", 14, C_TEAL_TEXT)
+	var map_legend := hud_label(mv, "◆ deed (5) · ◎ lantern gate / thermal ring (12) · gold chain = 8 chapters · white arrow = you", 14, C_TEAL_TEXT)
 	map_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_view = MapView.new()
 	map_view.game = self
@@ -2280,10 +2372,50 @@ func draw_map(view: Control, big: bool) -> void:
 		view.draw_circle(rose, 4.0, C_GOLD)
 		view.draw_string(ThemeDB.fallback_font, rose + Vector2(-5, -38), "N",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, C_GOLD)
-		view.draw_string(ThemeDB.fallback_font, Vector2(18, view.size.y - 16), "THE CROSSING",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.72, 0.88, 0.87, 0.65))
 	var to_map := func(p: Vector2) -> Vector2:
 		return Vector2((p.x + WORLD_R) / span * view.size.x, (p.y + WORLD_R) / span * view.size.y)
+	# rev13: the chart is a lived-in atlas, not an empty island —
+	# district names in the land, sea names in the water, the whole
+	# eight-chapter lantern chain, pearl/lore/gate marks, scale bar.
+	if big:
+		var districts := [["HARBOUR DISTRICT", Vector2(-155, 338)], ["REEF COAST", Vector2(-255, 95)],
+			["MIST PINEWOOD", Vector2(-215, -130)], ["WINDMILL PLAINS", Vector2(95, -15)],
+			["EMBER HIGHLANDS", Vector2(60, -362)]]
+		for dname in districts:
+			var dp: Vector2 = to_map.call(dname[1])
+			view.draw_string_outline(ThemeDB.fallback_font, dp, dname[0],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0.04, 0.06, 0.14, 0.85))
+			view.draw_string(ThemeDB.fallback_font, dp, dname[0],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.98, 0.82, 0.50, 0.78))
+		var seas := [["THE CROSSING", Vector2(-448, 30)], ["KARANG CHANNEL", Vector2(-445, 150)],
+			["EMBER SEA", Vector2(300, -430)], ["CRYSTAL SHOALS", Vector2(330, 380)]]
+		for sname in seas:
+			view.draw_string(ThemeDB.fallback_font, to_map.call(sname[1]), sname[0],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.62, 0.84, 0.88, 0.62))
+		# Whole chapter chain, faint gold under the live route.
+		var chain := PackedVector2Array()
+		for q in QUESTS:
+			chain.append(to_map.call(q["target"]))
+		view.draw_polyline(chain, Color(1.0, 0.78, 0.34, 0.38), 2.0)
+		for q in QUESTS:
+			view.draw_arc(to_map.call(q["target"]), 10.0, 0, TAU, 24, Color(1.0, 0.78, 0.34, 0.55), 1.6)
+		# Pearls + lore + trial gates charted.
+		for pn in pearl_nodes:
+			if not pn["taken"]:
+				view.draw_circle(to_map.call(Vector2(pn["node"].position.x, pn["node"].position.z)), 2.2, Color(0.75, 0.95, 0.95, 0.55))
+		for ln2 in lore_nodes:
+			if not ln2["read"]:
+				var lp2: Vector2 = to_map.call(Vector2(ln2["pos"].x, ln2["pos"].z))
+				view.draw_colored_polygon(PackedVector2Array([lp2 + Vector2(0, -4), lp2 + Vector2(4, 0), lp2 + Vector2(0, 4), lp2 + Vector2(-4, 0)]), Color(0.85, 0.88, 0.95, 0.6))
+		for g in trial_gates:
+			var gp: Vector2 = to_map.call(Vector2(g["pos"].x, g["pos"].z))
+			view.draw_arc(gp, 6.0, 0, TAU, 20, C_GOLD if not g["cleared"] else Color(0.55, 0.58, 0.62), 2.0)
+		# Scale bar.
+		var sb := Vector2(24, view.size.y - 34)
+		view.draw_line(sb, sb + Vector2(90, 0), Color(0.97, 0.94, 0.86, 0.8), 3.0)
+		view.draw_line(sb + Vector2(45, 0), sb + Vector2(90, 0), Color(0.10, 0.13, 0.30, 0.9), 3.0)
+		view.draw_string(ThemeDB.fallback_font, sb + Vector2(0, -6), "0        100m        200m",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.97, 0.94, 0.86, 0.8))
 	# Roads.
 	for link in ROAD_LINKS:
 		view.draw_line(to_map.call(LANDMARKS[link[0]]["pos"]), to_map.call(LANDMARKS[link[1]]["pos"]), Color(0.80, 0.72, 0.55, 0.8), 2.0 if big else 1.2)
@@ -2620,6 +2752,8 @@ func _process(delta: float) -> void:
 	if started and shot_mode == "":
 		move_player(delta)
 	update_world(delta)
+	if started and shot_mode == "":
+		check_trial_gates()
 	update_camera(delta)
 	update_hud()
 	if shot_mode != "":
@@ -2914,11 +3048,11 @@ func update_hud() -> void:
 		if d < best_d:
 			best_d = d
 			district = lm["district"] if d < 170.0 else "The Crossing"
-	chain_label.text = "Tide-lanterns %s %d/8 · deeds %d/5" % [
+	chain_label.text = "◆ Tide-lanterns %s %d/8 · deeds %d/5" % [
 		"●".repeat(lanterns_lit) + "○".repeat(8 - lanterns_lit), lanterns_lit, deeds]
-	status_label.text = "%s · %s · %d km/h\nPearls %d/40 · Lore %d/12 · Landmarks %d/10\n%02d:%02d · %s · stamina %s" % [
+	status_label.text = "%s · %s · %d km/h\nPearls %d/40 · Lore %d/12 · Gates %d/12\n%02d:%02d · %s · stamina %s" % [
 		district, mode.capitalize(), int(absf(speed_now) * 1.9),
-		pearls, lore_found, discovered.size(),
+		pearls, lore_found, gates_cleared,
 		hour, minute, weather.capitalize(),
 		"▰".repeat(int(stamina * 8.0)) + "▱".repeat(8 - int(stamina * 8.0))]
 	# rev9: controls hint only for the opening seconds — mid-game the
@@ -3021,15 +3155,21 @@ func pose_shot(mode_name: String) -> void:
 			light_lantern(0)
 			light_lantern(1)
 			mode = "boat"
-			speed_now = 13.0
-			# rev11: mid-channel among buoys/fleet/stacks, frame filled.
-			boat_node.position = Vector3(-306, 0.35, 304) # height_at -2.4: real water
-			heading = atan2(-330.0 + 306.0, 150.0 - 304.0)
+			speed_now = 19.0
+			# rev13: ACTION — bursting through Lantern Gate 2 up the
+			# Karang channel, gate 3 ahead, lighthouse/karang beyond.
+			gates_cleared = 2
+			trial_gates[0]["cleared"] = true
+			trial_gates[1]["cleared"] = true
+			boat_node.position = Vector3(-362, 0.35, 282)
+			heading = atan2(-370.0 + 361.0, 222.0 - 252.0)
 			boat_node.rotation.y = heading
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.38
-			cam_pitch = 0.18
-			shot_cam_dist = 26.0
+			cam_yaw = heading + 0.30
+			cam_pitch = 0.16
+			shot_cam_dist = 40.0
+			burst(Vector3(-360, 8, 258), C_GOLD, 70)
+			popup(Vector3(-360, 20, 258), "GATE 2 — TAILWIND!", C_GOLD)
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -3047,14 +3187,21 @@ func pose_shot(mode_name: String) -> void:
 			for i in 7:
 				light_lantern(i)
 			mode = "glider"
-			speed_now = 27.0
-			glider_node.position = Vector3(256, 47, -260)
-			heading = atan2(300.0 - 256.0, -300.0 + 260.0)
+			speed_now = 30.0
+			# rev13: ACTION — just threaded Thermal 3, ring 4 dead
+			# ahead over the temple terraces, lift burst still falling.
+			gates_cleared = 9
+			for gi in 9:
+				trial_gates[gi]["cleared"] = true
+			glider_node.position = Vector3(247, 50, -259)
+			heading = atan2(274.0 - 258.0, -282.0 + 270.0)
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
-			cam_yaw = heading + 0.44
-			cam_pitch = 0.34 # rev11: terraces fill frame, sky/sea band shrinks
-			shot_cam_dist = 29.0
+			cam_yaw = heading + 0.40
+			cam_pitch = 0.30
+			shot_cam_dist = 30.0
+			burst(Vector3(252, 50, -264), C_GOLD, 70)
+			popup(Vector3(252, 63, -264), "THERMAL LIFT!", C_GOLD)
 	update_objective()
 	update_camera(1.0)
 
@@ -3076,6 +3223,7 @@ func run_simtest() -> void:
 	check.call("npcs", NPC_DATA.size() == 18, str(NPC_DATA.size()))
 	check.call("lanterns", lantern_nodes.size() == 8, str(lantern_nodes.size()))
 	check.call("district_activities", activity_nodes.size() == 5, str(activity_nodes.size()))
+	check.call("trial_gates", trial_gates.size() == 12, str(trial_gates.size()))
 	check.call("terrain_land", height_at(0, 255) > 1.0 and height_at(-60, -320) > 30.0,
 		"port=%.1f volcano=%.1f" % [height_at(0, 255), height_at(-60, -320)])
 	check.call("sea_is_sea", height_at(-200, 380) < 0.0, "%.1f" % height_at(-200, 380))
@@ -3121,5 +3269,14 @@ func run_simtest() -> void:
 	check.call("pearl_collect", pearls == 1, str(pearls))
 	fast_travel()
 	check.call("fast_travel", mode == "foot", mode)
+	# rev13 gate mechanic: sail through gate 1, thread thermal 1.
+	mode = "boat"
+	player.position = trial_gates[0]["pos"]
+	check_trial_gates()
+	var gate_ok: bool = trial_gates[0]["cleared"] and gates_cleared == 1
+	mode = "glider"
+	player.position = trial_gates[6]["pos"]
+	check_trial_gates()
+	check.call("gate_clear", gate_ok and trial_gates[6]["cleared"] and gates_cleared == 2, str(gates_cleared))
 	print("SIMTEST %s (%d failures)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
 	get_tree().quit(0 if failures.is_empty() else 1)
