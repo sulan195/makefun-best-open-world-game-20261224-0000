@@ -146,6 +146,7 @@ var tide_whales: Array = [] # rev18 {root,body,center,phase,base_yaw}
 var sky_lanterns: Array = [] # rev18 {node,base,phase,speed}
 var firework_bursts: Array = [] # rev18 {node,phase}
 var route_beacons: Array = [] # rev21 {node,base,phase} lantern route markers
+var shore_detail_count := 0 # rev22 layered shore props sail/glide coasts
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -643,6 +644,7 @@ func _ready() -> void:
 	build_living_routes()
 	build_world_events()
 	build_route_beacons()
+	build_shore_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -2482,15 +2484,15 @@ func build_world_events() -> void:
 	make_tide_whale(Vector3(-384, 0, 268), 2.49, 0.68, 2.4, false)
 	# Lantern Ascension: paper lanterns spiral up from the Sunyi
 	# terraces, through the glide line, into the dusk.
-	for i in 110: # rev21 wider, higher, smaller: warm sky, not white blobs over the glider
+	for i in 110: # rev22 smaller/higher/wider still: panel rev21 lanterns read as blobs over the glider
 		var ang := float(i) * 2.39996
-		var rad := 18.0 + float(i % 28) * 3.6
+		var rad := 26.0 + float(i % 28) * 4.4
 		var base := Vector3(292.0 + cos(ang) * rad,
-			48.0 + float((i * 7) % 72), -292.0 + sin(ang) * rad * 0.82)
+			56.0 + float((i * 7) % 72), -292.0 + sin(ang) * rad * 0.82)
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.52 + float(i % 4) * 0.13, i % 3 != 0)
+		paper_lantern(node, Vector3.ZERO, 0.40 + float(i % 4) * 0.10, i % 3 != 0)
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
@@ -2696,10 +2698,10 @@ func build_collectibles() -> void:
 		shard_nodes.append({"node": shard, "beam": beam, "pos": Vector3(sp.x, h, sp.y), "taken": false})
 	# Objective beam + dotted route markers, rebuilt per quest.
 	var ob_mat := StandardMaterial3D.new()
-	ob_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.15)
+	ob_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.07) # rev22: guide thread, not a slab
 	ob_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	objective_beam = cyl(self, 1.1, 2.2, 150.0, Vector3(0, 80, 0), ob_mat, 14)
+	objective_beam = cyl(self, 0.55, 1.1, 150.0, Vector3(0, 80, 0), ob_mat, 14)
 
 
 
@@ -2730,6 +2732,11 @@ func build_route_beacons() -> void:
 			cyl(node, 1.5, 1.9, 1.0, Vector3(0, 0.2, 0), mat("gate_float", Color(0.42, 0.28, 0.16)), 9)
 			cyl(node, 0.16, 0.22, 3.6, Vector3(0, 2.2, 0), mat("gate_post", C_VERMILION), 7)
 			paper_lantern(node, Vector3(0, 4.6, 0), 0.85)
+			# rev22: amber reflection streak on the water under the
+			# lantern — the route line doubles in the channel surface.
+			var streak := box(node, Vector3(0.85, 0.06, 7.5), Vector3(0, 0.10, 2.6),
+				mat("beacon_reflection", Color(1.0, 0.62, 0.22), 0.3, 0.85))
+			streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			route_beacons.append({"node": node, "base": node.position, "phase": float(seg * 3 + k) * 0.7})
 	for i in 14:
 		var t := float(i) / 13.0
@@ -2739,6 +2746,86 @@ func build_route_beacons() -> void:
 		add_child(node)
 		paper_lantern(node, Vector3.ZERO, 0.72)
 		route_beacons.append({"node": node, "base": pos, "phase": 20.0 + float(i) * 0.9})
+
+
+# rev22: layered shore depth on the two judged coasts (panel rev21:
+# sail right half empty sand + cone trees, glide coast bare). Rock
+# stacks, dune grass, driftwood, tide pools and foam collars break
+# the flat shore band into foreground/midground layers. Real world
+# props along the Karang channel east shore and the Sunyi coast.
+func build_shore_depth() -> void:
+	var rock_m := mat("rock_shore", Color(0.42, 0.40, 0.44), 0.95)
+	var rock_m2 := mat("rock_shore_warm", Color(0.55, 0.46, 0.40), 0.95)
+	var grass_m := mat("foliage_dune", Color(0.36, 0.48, 0.24), 1.0)
+	var pool_m := mat("tide_pool_glass", Color(0.16, 0.55, 0.62), 0.15, 0.35)
+	var foam_m := mat("foam_shore", C_FOAM, 0.6)
+	var drift_m := mat("driftwood", Color(0.62, 0.52, 0.40), 1.0)
+	# Karang channel east shore: walk the waterline south to north.
+	for i in 46:
+		var t := float(i) / 45.0
+		var z := lerpf(330.0, 96.0, t)
+		var x := -292.0 + sin(t * 9.0) * 26.0 + (detail_hash(i, 3, 22) - 0.5) * 34.0
+		var h := height_at(x, z)
+		if h < -2.5 or h > 9.0:
+			continue
+		var kind := i % 5
+		if kind == 0: # rock stack, two-three faceted boulders
+			var r := 1.6 + detail_hash(i, 5, 22) * 2.2
+			var b1 := sphere(self, r, Vector3(x, maxf(h, 0.0) + r * 0.35, z), rock_m if i % 10 == 0 else rock_m2, 0.72, 9)
+			b1.scale = Vector3(1.15, 0.72, 0.9)
+			b1.rotation.y = detail_hash(i, 6, 22) * TAU
+			var b2 := sphere(self, r * 0.62, Vector3(x + r * 0.7, maxf(h, 0.0) + r * 0.85, z + r * 0.3), rock_m2, 0.8, 9)
+			b2.rotation.y = detail_hash(i, 7, 22) * TAU
+			shore_detail_count += 2
+		elif kind == 1: # dune grass tufts, three crossed cones
+			for k in 3:
+				var g := cone(self, 0.85, 2.4 + detail_hash(i, k, 22) * 1.4,
+					Vector3(x + (float(k) - 1.0) * 0.9, maxf(h, 0.2) + 1.1, z + (detail_hash(k, i, 22) - 0.5) * 1.6), grass_m)
+				g.rotation.z = (detail_hash(i, k + 9, 22) - 0.5) * 0.5
+			shore_detail_count += 3
+		elif kind == 2: # tide pool: glassy disc + foam rim at waterline
+			var pool := cyl(self, 2.6, 2.9, 0.16, Vector3(x, 0.32, z), pool_m, 14)
+			pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var rim := torus(self, 2.55, 2.95, Vector3(x, 0.30, z), foam_m)
+			rim.scale = Vector3(1.0, 0.22, 1.0)
+			rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			shore_detail_count += 2
+		elif kind == 3: # driftwood log, bleached and angled
+			var a := Vector3(x, maxf(h, 0.3) + 0.35, z)
+			var yaw := detail_hash(i, 11, 22) * TAU
+			beam_between(self, a, a + Vector3(sin(yaw) * 5.5, 0.5, cos(yaw) * 5.5), 0.34, drift_m, 7)
+			shore_detail_count += 1
+		else: # foam collar where shore meets channel
+			var collar := torus(self, 3.4, 4.1, Vector3(x, 0.26, z), foam_m)
+			collar.scale = Vector3(1.25, 0.18, 0.8)
+			collar.rotation.y = detail_hash(i, 13, 22) * TAU
+			collar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			shore_detail_count += 1
+	# Sunyi coast below the glide line: rocks + grass + pools so the
+	# temple shore is not a bare green wedge in the glide frame.
+	for i in 30:
+		var t2 := float(i) / 29.0
+		var ang2 := lerpf(-0.4, 1.9, t2)
+		var x2 := 300.0 + cos(ang2) * (86.0 + detail_hash(i, 17, 22) * 30.0)
+		var z2 := -300.0 + sin(ang2) * (78.0 + detail_hash(i, 19, 22) * 26.0)
+		var h2 := height_at(x2, z2)
+		if h2 < -2.5 or h2 > 12.0:
+			continue
+		if i % 3 == 0:
+			var r2 := 1.8 + detail_hash(i, 23, 22) * 2.6
+			var rb := sphere(self, r2, Vector3(x2, maxf(h2, 0.0) + r2 * 0.35, z2), rock_m, 0.7, 9)
+			rb.scale = Vector3(1.2, 0.7, 0.9)
+			rb.rotation.y = detail_hash(i, 29, 22) * TAU
+			shore_detail_count += 1
+		elif i % 3 == 1:
+			for k2 in 3:
+				cone(self, 0.9, 2.6 + detail_hash(i, k2, 22) * 1.5,
+					Vector3(x2 + (float(k2) - 1.0) * 1.0, maxf(h2, 0.2) + 1.2, z2), grass_m)
+			shore_detail_count += 3
+		else:
+			var pool2 := cyl(self, 2.8, 3.1, 0.16, Vector3(x2, 0.32, z2), pool_m, 14)
+			pool2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			shore_detail_count += 1
 
 # rev13: readable action, not empty scenery (panel rev12: sail/glide
 # minimal and flat). Six lantern gates thread the Karang channel —
@@ -4161,6 +4248,9 @@ func pose_shot(mode_name: String) -> void:
 			# rev21: subject large in the channel itself — boat fills
 			# the lower frame, beacon line + gate + lighthouse ahead,
 			# no empty sand half-frame (panel rev20 sail flat).
+			# rev22: rev21 composition kept (two closer poses cropped
+			# boat/gate); depth now comes from shore detail + beacon
+			# reflection streaks in the world itself.
 			boat_node.position = Vector3(-302, 0.35, 302)
 			heading = atan2(-340.0 + 302.0, 200.0 - 302.0)
 			boat_node.rotation.y = heading
@@ -4200,6 +4290,9 @@ func pose_shot(mode_name: String) -> void:
 			# Lantern Ascension and fireworks stay sky, not clutter.
 			# rev21: glider large banking foreground, beacon line and
 			# temple terraces as destination, ascension as warm sky.
+			# rev22: rev21 composition kept; smaller/higher sky
+			# lanterns + thin objective beam + Sunyi shore detail
+			# carry the improvement (closer poses cropped the wing).
 			glider_node.position = Vector3(254, 50, -284)
 			heading = atan2(300.0 - 254.0, -300.0 + 284.0)
 			glider_node.rotation.y = heading
@@ -4239,6 +4332,7 @@ func run_simtest() -> void:
 	check.call("world_events", event_counts["whales"] >= 2 and event_counts["sky_lanterns"] >= 72 and event_counts["fireworks"] >= 3,
 		"whales=%d sky_lanterns=%d fireworks=%d" % [event_counts["whales"], event_counts["sky_lanterns"], event_counts["fireworks"]])
 	check.call("route_beacons", route_beacons.size() >= 30, str(route_beacons.size())) # rev21
+	check.call("shore_depth", shore_detail_count >= 60, str(shore_detail_count)) # rev22
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

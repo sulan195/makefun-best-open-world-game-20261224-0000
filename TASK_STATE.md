@@ -627,3 +627,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00, submit final 06.30 WIB. Panel rev21 bergambar
   menunggu gerbang sesi utama (panel-rev21-1..4 di Drive panel-queue).
+- Panel laptop rev21 BERGAMBAR (25 Des 2026): Gemini web 5,4/10 win
+  52%, AI Studio 5,1/10 win 41%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: sail/glide datar, beacons/amber belum mengangkat, jurang
+  key art bertahan.
+- 25 Des 2026 rev22 (push sesi utama menjawab vonis rev21 — kedalaman
+  pantai berlapis, bukan spektakel baru, dossier rev20/21 dipertahankan):
+  build_shore_depth() 76 prop pantai nyata di dua pesisir terjuri —
+  tumpukan batu berfaset, rumput dune, kayu apung, tide pool kaca +
+  rim busa, kerah busa garis air di kanal Karang timur + pesisir
+  Sunyi bawah jalur glide (frame sail kanan tidak lagi pasir kosong,
+  pesisir glide tidak lagi baji hijau polos). Beacon kanal kini
+  ber-streak refleksi amber di permukaan air. Lentera langit Lantern
+  Ascension lebih kecil (0,40-0,70), lebih tinggi, kolom lebih lebar
+  (panel rev21: blob di atas glider). Beam objektif ditipiskan
+  (radius separuh, alpha 0,15->0,07 — benang pemandu, bukan slab
+  vertikal di frame glide). Pose sail/glide rev21 dipertahankan
+  sesudah dua pose lebih dekat terbukti memotong boat/sayap glider
+  (iterasi pindai tiga putaran). Simtest PASS 27/27 (baru shore_depth
+  76). Screenshot baru 4 1280x720 (156.979-230.169 byte <256KiB;
+  judul identik) pindai visual penuh 4/4 nol overflow/tabrak.
+  Ekspor pck 1.139.456 byte, game/ 40.988.885 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev22 bergambar
+  menunggu gerbang sesi utama (panel-rev22-1..4 di Drive panel-queue).

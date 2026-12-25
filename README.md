@@ -76,7 +76,10 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   through the glide line under three firework bursts. Both are charted
   on the atlas. Thirty-two lantern route beacons mark the way you
   actually travel — bobbing buoys up the Karang channel and floating
-  markers along the summit-to-temple glide line.
+  markers along the summit-to-temple glide line, each channel buoy
+  doubled by an amber reflection streak on the water. Both judged
+  coasts carry layered shore detail — rock stacks, dune grass,
+  driftwood, glassy tide pools and foam collars along the waterline.
 - **Atlas-plate HUD + night chart** — quest, compass, status, minimap,
   map and toasts share one lantern/atlas skin: translucent indigo,
   double brass frames, lantern gold `#ffc857`, serif chapter headers,
