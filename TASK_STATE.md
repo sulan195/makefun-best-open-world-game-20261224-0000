@@ -755,3 +755,34 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev26 bergambar
   menunggu gerbang sesi utama (panel-rev26-1..4 di Drive panel-queue).
+
+- Panel laptop rev26 BERGAMBAR (25 Des 2026): Gemini web 5,0/10 win
+  48%, AI Studio 5,6/10 win 46%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: perbaikan terbaca, belum daya tarik menang; gameplay
+  primitif, jurang key art bertahan.
+- 26 Des 2026 rev27 (push sesi utama menjawab vonis rev26 — daya
+  tarik sail/glide, dossier rev20-26 dipertahankan): akar cacat
+  ditemukan di kode — paper_lantern memakai nama material
+  "lamp_glow" yang sudah ter-cache build_roads pada emission 2,2,
+  jadi perbaikan amber rev21 tidak pernah berlaku dan semua lentera
+  kertas meledak putih. Rev27 material sendiri paper_warm
+  (1,0/0,48/0,14, emission 0,95) + paper_cream (1,0/0,66/0,30,
+  0,80): lentera gerbang/arch/beacon/ascension kini amber hangat.
+  Grade rev25 juga tidak pernah sampai frame terjuri —
+  update_world menimpa sun maks 1,35 dan pose senja sun_h~0,24
+  hanya 0,46; kini sun 0,55+sun_h*1,55 (maks 1,60), ambient
+  0,34+sun_h*0,20, horizon burnt-orange kurang wash ungu.
+  Streak refleksi beacon: slab emissive solid kuning (terbaca
+  marka jalan di air) -> transparan alpha 0,32 lebih sempit/
+  pendek. Chevron aliran alpha 0,18/0,24 -> 0,10/0,14. Pose
+  sail dist 31->27 pitch 0,16, glide dist 27->23 yaw +0,46:
+  subjek mengisi frame. Simtest PASS 32/32 (baru lantern_warmth
+  paper_warm em=0,95 g=0,48 streak_a=0,32), dijalankan sesudah
+  perubahan terakhir. Screenshot 4 1280x720 (159.302-230.185
+  byte <256KiB; judul identik) pindai visual penuh 4/4 nol
+  overflow/tabrak HUD — lentera amber, bayangan terbaca, subjek
+  besar. Ekspor pck 1.143.664 byte, game/ 40.993.093 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB.
+  Panel rev27 bergambar menunggu gerbang sesi utama
+  (panel-rev27-1..4 di Drive panel-queue).

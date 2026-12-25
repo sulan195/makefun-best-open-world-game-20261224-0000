@@ -2766,11 +2766,23 @@ func build_collectibles() -> void:
 # vermilion caps, gold tassel. Panel rev13: gates read as generic
 # rings/orbs; every gate light is now a harbour paper lantern.
 func paper_lantern(parent: Node, pos: Vector3, r: float, warm := true) -> void:
-	var body_mat := mat("lamp_glow", Color(1.0, 0.62, 0.22), 0.4, 1.25) if warm else mat("lamp_cream", Color(0.98, 0.80, 0.52), 0.4, 1.0) # rev21 amber, not blown white
+	# rev27: own material names — "lamp_glow" was already cached by
+	# build_roads at emission 2.2, so the rev21 amber never applied
+	# and every paper lantern blew out white (panel rev26).
+	var body_mat := mat("paper_warm", Color(1.0, 0.48, 0.14), 0.4, 0.95) if warm else mat("paper_cream", Color(1.0, 0.66, 0.30), 0.4, 0.80)
 	sphere(parent, r, pos, body_mat, 0.82, 14)
 	cyl(parent, r * 0.55, r * 0.62, r * 0.34, pos + Vector3(0, r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
 	cyl(parent, r * 0.62, r * 0.55, r * 0.34, pos + Vector3(0, -r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
 	cone(parent, r * 0.30, r * 0.85, pos + Vector3(0, -r * 1.35, 0), mat("gate_flag", C_GOLD))
+
+var _beacon_reflection_mat: StandardMaterial3D
+func beacon_reflection_mat() -> StandardMaterial3D:
+	if _beacon_reflection_mat == null:
+		_beacon_reflection_mat = StandardMaterial3D.new()
+		_beacon_reflection_mat.albedo_color = Color(1.0, 0.55, 0.20, 0.32)
+		_beacon_reflection_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_beacon_reflection_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _beacon_reflection_mat
 
 # rev21: lantern route beacons — a readable golden line the player
 # actually follows: buoys up the Karang channel, floating markers on
@@ -2789,10 +2801,11 @@ func build_route_beacons() -> void:
 			cyl(node, 1.5, 1.9, 1.0, Vector3(0, 0.2, 0), mat("gate_float", Color(0.42, 0.28, 0.16)), 9)
 			cyl(node, 0.16, 0.22, 3.6, Vector3(0, 2.2, 0), mat("gate_post", C_VERMILION), 7)
 			paper_lantern(node, Vector3(0, 4.6, 0), 0.85)
-			# rev22: amber reflection streak on the water under the
-			# lantern — the route line doubles in the channel surface.
-			var streak := box(node, Vector3(0.85, 0.06, 7.5), Vector3(0, 0.10, 2.6),
-				mat("beacon_reflection", Color(1.0, 0.62, 0.22), 0.3, 0.85))
+			# rev22: amber reflection streak under the lantern.
+			# rev27: transparent + narrow — the solid emissive slab
+			# read as yellow road markings on the water (panel rev26).
+			var streak := box(node, Vector3(0.42, 0.06, 4.6), Vector3(0, 0.10, 1.8),
+				beacon_reflection_mat())
 			streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			route_beacons.append({"node": node, "base": node.position, "phase": float(seg * 3 + k) * 0.7})
 	for i in 14:
@@ -2903,11 +2916,11 @@ func make_flow_chevron(a: Vector3, b: Vector3, u: float, speed: float, material:
 
 func build_flow_ribbons() -> void:
 	var current_mat := StandardMaterial3D.new()
-	current_mat.albedo_color = Color(0.55, 0.90, 0.82, 0.18) # rev26 foam-current whisper, not neon signage
+	current_mat.albedo_color = Color(0.55, 0.90, 0.82, 0.10) # rev27 barely-there current, panel rev26 still read markings
 	current_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	current_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var thermal_mat := StandardMaterial3D.new()
-	thermal_mat.albedo_color = Color(1.0, 0.74, 0.36, 0.24) # rev26 warm thermal wisp, not arcade overlay
+	thermal_mat.albedo_color = Color(1.0, 0.74, 0.36, 0.14) # rev27 thermal wisp, not arcade overlay
 	thermal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	thermal_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var sail_pts := [Vector2(-314, 330), Vector2(-330, 310), Vector2(-348, 294),
@@ -4025,18 +4038,21 @@ func update_world(delta: float) -> void:
 	sun.rotation_degrees = Vector3(-maxf(sun_h, -0.25) * 62.0 - 8.0, day_t * 360.0 - 90.0, 0)
 	# rev7: dusk is the home light — deep indigo zenith, burnt-orange
 	# horizon band, warm low sun; gameplay graded toward the key art.
-	sun.light_energy = clampf(sun_h * 1.9, 0.10, 1.35)
+	# rev27: dusk poses sat at sun_h~0.24 -> energy 0.46, so the
+	# rev25 hero grade never reached the judged frames. Warm key
+	# light now holds through golden hour, modelled shade kept.
+	sun.light_energy = clampf(0.55 + sun_h * 1.55, 0.12, 1.60)
 	# rev8: match the key art (navy zenith, peach band, gold light) instead
 	# of rev7's burnt-orange wash that flattened gameplay detail.
 	sun.light_color = Color(1.0, 0.70 + clampf(sun_h, 0, 1) * 0.20, 0.50 + clampf(sun_h, 0, 1) * 0.28)
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
 	sky_mat.sky_top_color = Color(0.025, 0.05, 0.20).lerp(Color(0.10, 0.22, 0.48), clampf(sun_h * 1.4, 0, 1)) # rev20 navy zenith
-	sky_mat.sky_horizon_color = Color(0.93, 0.52, 0.32).lerp(Color(0.76, 0.62, 0.62), clampf(sun_h * 1.5, 0, 1))
+	sky_mat.sky_horizon_color = Color(0.96, 0.50, 0.28).lerp(Color(0.85, 0.58, 0.45), clampf(sun_h * 1.5, 0, 1)) # rev27 burnt-orange band, less purple wash
 	env.environment.fog_light_color = Color(0.42, 0.30, 0.34).lerp(Color(0.50, 0.48, 0.58), clampf(sun_h, 0, 1)) # rev20 dusk fog, not pink wash
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.42 + clampf(sun_h, 0, 1) * 0.28
+	env.environment.ambient_light_energy = 0.34 + clampf(sun_h, 0, 1) * 0.20 # rev27
 	env.environment.ambient_light_color = Color(0.30, 0.36, 0.58).lerp(Color(0.56, 0.52, 0.56), clampf(sun_h * 1.7, 0, 1))
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
@@ -4375,9 +4391,11 @@ func pose_shot(mode_name: String) -> void:
 			# rev25: pulled back so the torii is midground framing, not
 			# giant foreground poles crowding the boat (panel rev24).
 			# rev26: hero boat closer (scale 1.28), torii still midground.
-			cam_yaw = heading + 0.34
-			cam_pitch = 0.19
-			shot_cam_dist = 31.0
+			# rev27: closer still + lower, boat fills lower frame, gate
+			# lanterns warm amber not white poles (panel rev26).
+			cam_yaw = heading + 0.30
+			cam_pitch = 0.16
+			shot_cam_dist = 27.0
 			shot_cam_side = -2.0
 			shot_cam_ahead = 8.0
 			shot_cam_fov = 64.0
@@ -4426,9 +4444,11 @@ func pose_shot(mode_name: String) -> void:
 			# rev25: rev24 glide pose kept (closer poses cluttered the
 			# temple roof into frame); grade carries the improvement.
 			# rev26: hero glider closer (scale 1.15), temple below not roof-first.
-			cam_yaw = heading + 0.42
-			cam_pitch = 0.14
-			shot_cam_dist = 27.0
+			# rev27: closer + side offset so wing silhouettes large
+			# against sea glitter, arch lanterns amber (panel rev26).
+			cam_yaw = heading + 0.46
+			cam_pitch = 0.12
+			shot_cam_dist = 23.0
 			shot_cam_side = -3.0
 			shot_cam_ahead = 6.0
 			shot_cam_fov = 67.0
@@ -4465,6 +4485,7 @@ func run_simtest() -> void:
 	check.call("sky_depth", sky_depth_count >= 280, str(sky_depth_count)) # rev24
 	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.4, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
 	check.call("signature_crossing", event_counts["sky_lanterns"] == 80 and boat_node.scale.x >= 1.25 and glider_node.scale.x >= 1.12, "sky_lanterns=%d boat=%.2f glider=%.2f" % [event_counts["sky_lanterns"], boat_node.scale.x, glider_node.scale.x]) # rev26
+	check.call("lantern_warmth", mats.has("paper_warm") and mats["paper_warm"].emission_energy_multiplier <= 1.0 and mats["paper_warm"].albedo_color.g < 0.55 and beacon_reflection_mat().albedo_color.a < 0.4, "paper_warm em=%.2f g=%.2f streak_a=%.2f" % [mats["paper_warm"].emission_energy_multiplier, mats["paper_warm"].albedo_color.g, beacon_reflection_mat().albedo_color.a]) # rev27
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

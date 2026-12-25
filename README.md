@@ -77,7 +77,8 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   on the atlas. Thirty-two lantern route beacons mark the way you
   actually travel — bobbing buoys up the Karang channel and floating
   markers along the summit-to-temple glide line, each channel buoy
-  doubled by an amber reflection streak on the water. Both judged
+  doubled by a faint amber reflection streak on the water. Every
+  paper lantern burns warm amber, never blown white. Both judged
   coasts carry layered shore detail — rock stacks, dune grass,
   driftwood, glassy tide pools and foam collars along the waterline.
   The crossing itself is visible: forty-five translucent flow
