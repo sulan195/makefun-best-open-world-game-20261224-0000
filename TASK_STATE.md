@@ -908,3 +908,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
   rev33 bergambar menunggu gerbang sesi utama (panel-rev33-1..4 di
   Drive panel-queue).
+
+- Panel laptop rev33 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  52%, AI Studio 6,2/10 win ±55%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev34 (straight dari rev33 commit 9ef079c; hang glider
+  delta + pilot prone dipertahankan): frame glide dibersihkan —
+  chevron thermal udara dihapus (terbaca slab gelap melayang di
+  sekitar delta; mekanik arch tetap, chevron arus air tetap),
+  objective beam alpha 0,07->0,035 radius mengecil (slab vertikal
+  kanan frame hilang), fellow glider diperkecil 0,55 + orbit
+  digeser jauh/tinggi + sayap vermilion/gold terang (bukan slab
+  teal gelap dekat hero), ribbon arch dipendekkan jadi gold terang,
+  pennant ujung sayap kecil gold (bukan slab hitam); pilot prone
+  cocoon vermilion emission sendiri + coat emission 0,32->0,50 +
+  torso lebih tebal — pilot terbaca prone di bawah delta, bukan
+  gumpalan gelap; bayangan senja dilunakkan (shadow_blur 2,8,
+  shadow_opacity 0,72 — garis bayangan keras di sail hilang).
+  Simtest PASS 39/39 (baru rev34_clean_glide ribbons=24
+  shadow_opacity=0,72), dijalankan sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (158.445-209.131 byte <256KiB) pindai
+  visual penuh 4/4 nol overflow/tabrak HUD. Ekspor pck 1.145.744
+  byte, game/ 40.995.173 byte (<48MiB), fileSizes diperbarui,
+  layout vendor dipertahankan. BELUM submit — beku 27 Des 06.00,
+  submit final 06.30 WIB. Panel rev34 bergambar menunggu gerbang
+  sesi utama (panel-rev34-1..4 di Drive panel-queue).

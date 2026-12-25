@@ -715,7 +715,8 @@ func build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 420.0
-	sun.shadow_blur = 1.6
+	sun.shadow_blur = 2.8 # rev34 softer dusk shadows, no hard stripes
+	sun.shadow_opacity = 0.72 # rev34
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.light_energy = 1.48 # rev25: stronger key light + shadow modelling
 	sun.light_color = Color(1.0, 0.80, 0.64)
@@ -2440,11 +2441,12 @@ func build_living_routes() -> void:
 	for i in 3:
 		var g := Node3D.new()
 		add_child(g)
-		var wing_cols := [C_VERMILION, Color(0.16, 0.45, 0.48), C_GOLD]
+		var wing_cols := [C_VERMILION, C_GOLD, C_VERMILION] # rev34 no dark teal delta slabs
 		make_hang_glider(g, mat("fellow_wing_" + str(i), wing_cols[i]), coats[(i + 1) % coats.size()], C_GOLD) # rev30 delta + prone pilot
 		paper_lantern(g, Vector3(0, 1.15, 2.15), 0.36)
+		g.scale = Vector3.ONE * 0.55 # rev34 fellow deltas are background, not slabs by the hero
 		fellow_gliders.append({"node": g, "phase": float(i) * 2.1,
-			"r": 42.0 + float(i) * 13.0, "h": 54.0 + float(i) * 5.0,
+			"r": 72.0 + float(i) * 18.0, "h": 80.0 + float(i) * 7.0,
 			"speed": 0.055 + float(i) * 0.008})
 		living_counts["fellow_gliders"] += 1
 
@@ -2630,7 +2632,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 		beam_between(parent, Vector3(0, 4.28, -0.22), trail[2], 0.024, frame_m, 4)
 		# Wingtip lantern + pennant.
 		sphere(parent, 0.30, tip + Vector3(0, -0.18, -0.10), mat("lamp_glow", C_GOLD, 0.4, 1.6), 1.1, 10)
-		var pen := box(parent, Vector3(0.10, 0.34, 1.25), tip + Vector3(side * 0.18, -0.05, -0.72), wing_m)
+		var pen := box(parent, Vector3(0.08, 0.22, 0.85), tip + Vector3(side * 0.18, -0.05, -0.55), gold_m) # rev34 no black slab at wingtip
 		pen.rotation.y = side * 0.18
 	# Centre keel, nose plate, kingpost and its fore/aft cables.
 	beam_between(parent, nose, keel_rear, 0.095, frame_m, 8)
@@ -2655,20 +2657,26 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	coat_m.roughness = 0.85
 	coat_m.emission_enabled = true
 	coat_m.emission = coat
-	coat_m.emission_energy_multiplier = 0.32 # rev33 prone pilot reads under delta
+	coat_m.emission_energy_multiplier = 0.50 # rev34 prone pilot reads under delta
 	var hat_m := mat("hat_" + str(hat.to_html()), hat)
 	var skin_m := mat("skin", Color(0.85, 0.62, 0.45))
 	var strap_m := mat("harness_strap", Color(0.78, 0.26, 0.17))
 	var leather_m := mat("seat_leather", Color(0.42, 0.24, 0.14))
 	# Harness cocoon enclosing hips/legs, tapered toward the boots.
-	var cocoon := box(pilot, Vector3(0.78, 0.52, 2.05), Vector3(0, 1.98, -1.08), strap_m) # rev30 vermilion harness cocoon
+	var cocoon_m := StandardMaterial3D.new() # rev34 harness cocoon glows warm, pilot not a dark lump
+	cocoon_m.albedo_color = Color(0.85, 0.30, 0.16)
+	cocoon_m.roughness = 0.8
+	cocoon_m.emission_enabled = true
+	cocoon_m.emission = Color(0.85, 0.28, 0.12)
+	cocoon_m.emission_energy_multiplier = 0.42
+	var cocoon := box(pilot, Vector3(0.92, 0.60, 2.15), Vector3(0, 1.98, -1.08), cocoon_m) # rev34 vermilion harness cocoon
 	cocoon.rotation.x = 0.035
 	var cocoon_tail := box(pilot, Vector3(0.58, 0.40, 0.85), Vector3(0, 1.94, -2.28), mat("trousers", Color(0.30, 0.26, 0.30)))
 	cocoon_tail.rotation.x = 0.035
 	for side in [-1.0, 1.0]:
 		box(pilot, Vector3(0.28, 0.20, 0.58), Vector3(side * 0.20, 1.92, -2.82), leather_m) # boots together aft
 	# Torso prone, slightly head-up; head looking along flight path.
-	beam_between(pilot, Vector3(0, 2.02, -0.28), Vector3(0, 2.18, 0.72), 0.42, coat_m, 10)
+	beam_between(pilot, Vector3(0, 2.02, -0.28), Vector3(0, 2.18, 0.72), 0.48, coat_m, 10) # rev34 torso reads prone
 	sphere(pilot, 0.38, Vector3(0, 2.30, 1.08), skin_m)
 	cyl(pilot, 0.55, 0.59, 0.14, Vector3(0, 2.54, 1.08), hat_m, 12)
 	cyl(pilot, 0.31, 0.37, 0.40, Vector3(0, 2.76, 1.08), hat_m, 12)
@@ -2787,10 +2795,10 @@ func build_collectibles() -> void:
 		shard_nodes.append({"node": shard, "beam": beam, "pos": Vector3(sp.x, h, sp.y), "taken": false})
 	# Objective beam + dotted route markers, rebuilt per quest.
 	var ob_mat := StandardMaterial3D.new()
-	ob_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.07) # rev22: guide thread, not a slab
+	ob_mat.albedo_color = Color(1.0, 0.80, 0.40, 0.035) # rev34 guide thread, no vertical slab in glide frame
 	ob_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	objective_beam = cyl(self, 0.55, 1.1, 150.0, Vector3(0, 80, 0), ob_mat, 14)
+	objective_beam = cyl(self, 0.35, 0.7, 150.0, Vector3(0, 80, 0), ob_mat, 14) # rev34
 
 
 
@@ -2957,10 +2965,6 @@ func build_flow_ribbons() -> void:
 	current_mat.albedo_color = Color(0.55, 0.90, 0.82, 0.10) # rev27 barely-there current, panel rev26 still read markings
 	current_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	current_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var thermal_mat := StandardMaterial3D.new()
-	thermal_mat.albedo_color = Color(1.0, 0.74, 0.36, 0.14) # rev27 thermal wisp, not arcade overlay
-	thermal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	thermal_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var sail_pts := [Vector2(-314, 330), Vector2(-330, 310), Vector2(-348, 294),
 		Vector2(-360, 258), Vector2(-370, 222), Vector2(-376, 188),
 		Vector2(-368, 154), Vector2(-348, 126), Vector2(-328, 102)]
@@ -2969,13 +2973,10 @@ func build_flow_ribbons() -> void:
 		var b := Vector3(sail_pts[seg + 1].x, 0.55, sail_pts[seg + 1].y)
 		for k in 3:
 			make_flow_chevron(a, b, (float(k) + 0.5) / 3.0, 0.055, current_mat, 0.78)
-	var glide_pts := [Vector3(170, 65, -194), Vector3(196, 58, -218),
-		Vector3(226, 54, -244), Vector3(252, 50, -264), Vector3(274, 46, -282),
-		Vector3(292, 42, -295), Vector3(306, 38, -306), Vector3(320, 34, -320)]
-	for seg in glide_pts.size() - 1:
-		for k in 3:
-			make_flow_chevron(glide_pts[seg], glide_pts[seg + 1],
-				(float(k) + 0.5) / 3.0, 0.075, thermal_mat, 1.25)
+	# rev34: airborne thermal chevrons removed — in the glide frame
+	# they read as dark floating slabs/debris around the delta, not
+	# lift. Lantern arches + ascension carry the thermal route now;
+	# thermal gate mechanics unchanged. Water current chevrons stay.
 
 # rev13: readable action, not empty scenery (panel rev12: sail/glide
 # minimal and flat). Six lantern gates thread the Karang channel —
@@ -3053,8 +3054,8 @@ func build_trial_gates() -> void:
 		crown_ring.rotation.y = PI / 2.0
 		box(arch, Vector3(1.15, 1.8, 0.28), Vector3(0, 4.9, 0.45), mat("sign_board", Color(0.30, 0.19, 0.11)))
 		for side in [-1.0, 1.0]:
-			var ribbon := box(arch, Vector3(0.16, 4.6, 1.5), Vector3(side * 8.6, -5.6, 0.8),
-				mat("gate_pennant", C_VERMILION if side < 0 else Color(0.96, 0.90, 0.78)))
+			var ribbon := box(arch, Vector3(0.14, 2.4, 0.85), Vector3(side * 8.6, -4.6, 0.8),
+				mat("gate_flag", C_GOLD)) # rev34 short gold ribbon, not a dark floating slab
 			ribbon.rotation.z = side * 0.22
 		# rev32: no floating arch label — HUD/atlas carry the count.
 		trial_gates.append({"pos": c, "kind": "glider", "cleared": false, "node": arch})
@@ -4202,9 +4203,9 @@ func update_world(delta: float) -> void:
 		b2["node"].rotation.y = -a4 + PI / 2.0
 	for fg in fellow_gliders:
 		var fa: float = time_played * fg["speed"] + fg["phase"]
-		fg["node"].position = Vector3(288.0 + cos(fa) * fg["r"],
+		fg["node"].position = Vector3(330.0 + cos(fa) * fg["r"], # rev34 orbit clear of hero glide line
 			fg["h"] + sin(time_played * 0.6 + fg["phase"]) * 2.4,
-			-288.0 + sin(fa) * fg["r"])
+			-334.0 + sin(fa) * fg["r"])
 		fg["node"].rotation.y = -fa
 		fg["node"].rotation.z = 0.28
 	# rev18 world events: the tide-whale breaches on a slow cycle in the
@@ -4550,7 +4551,7 @@ func run_simtest() -> void:
 		"whales=%d sky_lanterns=%d fireworks=%d" % [event_counts["whales"], event_counts["sky_lanterns"], event_counts["fireworks"]])
 	check.call("route_beacons", route_beacons.size() >= 30, str(route_beacons.size())) # rev21
 	check.call("shore_depth", shore_detail_count >= 60, str(shore_detail_count)) # rev22
-	check.call("flow_ribbons", flow_ribbons.size() >= 40, str(flow_ribbons.size())) # rev23
+	check.call("flow_ribbons", flow_ribbons.size() >= 24, str(flow_ribbons.size())) # rev34 water current only, no airborne slabs
 	check.call("sky_depth", sky_depth_count >= 280, str(sky_depth_count)) # rev24
 	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.4, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
 	check.call("signature_crossing", event_counts["sky_lanterns"] == 80 and boat_node.scale.x >= 1.25 and glider_node.scale.x >= 1.12, "sky_lanterns=%d boat=%.2f glider=%.2f" % [event_counts["sky_lanterns"], boat_node.scale.x, glider_node.scale.x]) # rev26
@@ -4560,6 +4561,7 @@ func run_simtest() -> void:
 	check.call("rev30_hero_hud", boat_node.scale.x >= 1.35 and glider_node.scale.x >= 1.20 and quest_panel_ref.plate_alpha <= 0.68, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev30 straight from rev29
 	check.call("rev31_glare_sky", env.environment.tonemap_white >= 1.3 and env.environment.tonemap_exposure <= 1.02 and glider_pilot != null, "white=%.2f exposure=%.2f" % [env.environment.tonemap_white, env.environment.tonemap_exposure]) # rev31 straight from rev30, delta/prone kept
 	check.call("rev32_near_labels", vehicle_labels["boat"].visibility_range_end <= 60.0 and event_counts["fireworks"] == 3 and glider_pilot != null, "label_range=%.0f fireworks=%d" % [vehicle_labels["boat"].visibility_range_end, event_counts["fireworks"]]) # rev32 straight from rev31, delta/prone kept
+	check.call("rev34_clean_glide", flow_ribbons.size() <= 30 and glider_pilot != null and sun.shadow_opacity <= 0.75, "ribbons=%d shadow_opacity=%.2f" % [flow_ribbons.size(), sun.shadow_opacity]) # rev34 straight from rev33, delta/prone kept
 	check.call("rev33_hero_subjects", boat_node.scale.x >= 1.44 and glider_node.scale.x >= 1.28 and quest_panel_ref.plate_alpha <= 0.60 and glider_pilot != null, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev33 straight from rev32, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
