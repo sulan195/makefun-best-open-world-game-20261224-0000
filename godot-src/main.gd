@@ -2022,8 +2022,8 @@ func build_hud() -> void:
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
-	compass_panel_ref.position = Vector2(535, 12) # rev9: centred, clear of quest plate
-	compass_panel_ref.custom_minimum_size = Vector2(210, 0)
+	compass_panel_ref.position = Vector2(580, 12) # rev11: slim pill, arrow only
+	compass_panel_ref.custom_minimum_size = Vector2(120, 0)
 	hud.add_child(compass_panel_ref)
 	compass_label = hud_label(compass_panel_ref, "N", 14, C_CREAM, true)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2073,12 +2073,12 @@ func build_hud() -> void:
 	# Interact prompt on its own pill, bottom-centre.
 	interact_panel_ref = AtlasPlate.new()
 	interact_panel_ref.pill = true
-	interact_panel_ref.position = Vector2(505, 656)
+	interact_panel_ref.position = Vector2(535, 662)
 	interact_panel_ref.plate_alpha = 0.58
-	interact_panel_ref.custom_minimum_size = Vector2(270, 0)
+	interact_panel_ref.custom_minimum_size = Vector2(210, 0)
 	interact_panel_ref.visible = false
 	hud.add_child(interact_panel_ref)
-	interact_label = hud_label(interact_panel_ref, "", 16, Color.WHITE)
+	interact_label = hud_label(interact_panel_ref, "", 14, Color.WHITE)
 	interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Controls hint on a slim plate, never bare debug text on the world.
 	help_panel_ref = AtlasPlate.new()
@@ -2109,7 +2109,7 @@ func build_hud() -> void:
 	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD, true)
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gold_rule(mv)
-	var map_legend := hud_label(mv, "◆ district deed (5) · gold dot = lit lantern · white arrow = you · red dot = landmark", 13, C_TEAL_TEXT)
+	var map_legend := hud_label(mv, "◆ district deed (5) · gold dot = lit lantern · white arrow = you · red dot = landmark", 14, C_TEAL_TEXT)
 	map_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_view = MapView.new()
 	map_view.game = self
@@ -2244,7 +2244,7 @@ func draw_map(view: Control, big: bool) -> void:
 					c = Color(0.72, 0.54, 0.34) # gold coast line
 				else:
 					var bc := biome_color(wx, wz, h)
-					c = Color(bc.r * 0.38 + 0.08, bc.g * 0.36 + 0.07, bc.b * 0.44 + 0.12)
+					c = Color(bc.r * 0.52 + 0.10, bc.g * 0.50 + 0.09, bc.b * 0.54 + 0.14) # rev11: brighter land under labels
 					c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 60.0, 0.0, 0.45))
 				grid[j * step + i] = c
 		for j in step:
@@ -2304,15 +2304,15 @@ func draw_map(view: Control, big: bool) -> void:
 		view.draw_circle(mp, 2.5 if big else 1.8, C_VERMILION)
 		if big:
 			# rev4: per-landmark label offsets, no label sits on a marker/deed.
-			var loffs := {"Karang Lighthouse": Vector2(-132, -10), "Port Lampion": Vector2(-86, 4),
+			var loffs := {"Karang Lighthouse": Vector2(-152, -10), "Port Lampion": Vector2(-100, 4),
 				"Atlas Hall": Vector2(11, -8), "Windmill Fields": Vector2(11, -10),
-				"Gunung Bara": Vector2(11, -8), "Sunyi Temple": Vector2(-92, -10),
-				"Crystal Cove": Vector2(-96, 18)}
+				"Gunung Bara": Vector2(11, -8), "Sunyi Temple": Vector2(-106, -10),
+				"Crystal Cove": Vector2(-112, 18)}
 			var loff2: Vector2 = loffs.get(LANDMARKS[i]["name"], Vector2(11, 4))
 			view.draw_string_outline(ThemeDB.fallback_font, mp + loff2, LANDMARKS[i]["name"],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.04, 0.06, 0.14, 0.95))
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color(0.04, 0.06, 0.14, 0.95))
 			view.draw_string(ThemeDB.fallback_font, mp + loff2, LANDMARKS[i]["name"],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.97, 0.94, 0.86))
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.97, 0.94, 0.86))
 	for ln in lantern_nodes:
 		var mp2: Vector2 = to_map.call(ln["pos"])
 		if ln["lit"]:
@@ -2331,9 +2331,9 @@ func draw_map(view: Control, big: bool) -> void:
 		if big:
 			var loff := Vector2(11, 16) if a["pos"].x < -200.0 else Vector2(11, 22)
 			view.draw_string_outline(ThemeDB.fallback_font, ap + loff, a["name"],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.04, 0.06, 0.14, 0.95))
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.04, 0.06, 0.14, 0.95))
 			view.draw_string(ThemeDB.fallback_font, ap + loff, a["name"],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, dc)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, dc)
 	# Shards while chapter 2 runs.
 	if quest_i == 1:
 		for sh in shard_nodes:
@@ -2482,7 +2482,7 @@ func advance_quest() -> void:
 func nearest_interact() -> String:
 	var pp := Vector2(player.position.x, player.position.z)
 	if mode != "foot":
-		return "E — leave the " + mode
+		return "E — leave " + mode
 	if pp.distance_to(Vector2(boat_node.position.x, boat_node.position.z)) < 13.0:
 		return "E — board the courier boat"
 	if pp.distance_to(Vector2(cart_node.position.x, cart_node.position.z)) < 11.0:
@@ -2894,10 +2894,12 @@ func compass_text() -> String:
 		var to := target - Vector2(player.position.x, player.position.z)
 		var bearing := atan2(to.x, to.y)
 		var rel := wrapf(bearing - heading, -PI, PI)
-		var arrow := "▲ ahead" if absf(rel) < 0.4 else ("▶ right" if rel > 0 else "◀ left")
+		var arrow := "▲" if absf(rel) < 0.4 else ("▶" if rel > 0 else "◀")
 		if absf(rel) > 2.6:
-			arrow = "▼ behind"
-		obj = " · objective %s %dm" % [arrow, int(to.length())]
+			arrow = "▼"
+		# rev11: arrow only — objective text + distance live once, on the
+		# quest plate (panel rev10: objective stacked three times).
+		obj = " · " + arrow
 	return "🧭 %s%s" % [dirs[idx], obj]
 
 func update_hud() -> void:
@@ -3019,13 +3021,14 @@ func pose_shot(mode_name: String) -> void:
 			light_lantern(1)
 			mode = "boat"
 			speed_now = 13.0
-			boat_node.position = Vector3(-254, 0.35, 308)
-			heading = atan2(-330.0 + 254.0, 150.0 - 308.0)
+			# rev11: mid-channel among buoys/fleet/stacks, frame filled.
+			boat_node.position = Vector3(-306, 0.35, 304) # height_at -2.4: real water
+			heading = atan2(-330.0 + 306.0, 150.0 - 304.0)
 			boat_node.rotation.y = heading
 			player.position = boat_node.position + Vector3(0, 1.2, 0)
-			cam_yaw = heading + 0.22
-			cam_pitch = 0.21
-			shot_cam_dist = 34.0
+			cam_yaw = heading + 0.38
+			cam_pitch = 0.18
+			shot_cam_dist = 26.0
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
 			# gold finial filling the frame, seven beams behind.
@@ -3044,13 +3047,13 @@ func pose_shot(mode_name: String) -> void:
 				light_lantern(i)
 			mode = "glider"
 			speed_now = 27.0
-			glider_node.position = Vector3(242, 52, -250)
-			heading = atan2(300.0 - 242.0, -300.0 + 250.0)
+			glider_node.position = Vector3(256, 47, -260)
+			heading = atan2(300.0 - 256.0, -300.0 + 260.0)
 			glider_node.rotation.y = heading
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			cam_yaw = heading + 0.44
-			cam_pitch = 0.24 # rev8: look down the terraces, land fills frame
-			shot_cam_dist = 25.0
+			cam_pitch = 0.34 # rev11: terraces fill frame, sky/sea band shrinks
+			shot_cam_dist = 29.0
 	update_objective()
 	update_camera(1.0)
 

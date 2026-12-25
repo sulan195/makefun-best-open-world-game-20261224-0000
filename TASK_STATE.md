@@ -345,3 +345,37 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   prosedural low-poly walau terbaca, air dekat kamera masih gelap
   berpetak, panen pack pasca-R1, panel rev10 bergambar menunggu
   gerbang sesi utama (panel-rev10-1..4 di Drive panel-queue).
+- Siklus 25 Des 06.28 WIB slot 2: gerbang panel tidak terlihat dari run
+  latar (browser.windows kosong) = panel laptop rev10 gagal-tertutup dari
+  siklus ini, TIDAK diganti awan; panel rev10 tetap pekerjaan sesi utama
+  lewat gerbang. Luna panel kedua rev10 (625315f): 7,1/10, win est
+  69-72% (titik 70,5%), peringkat est 120-300, SUBMIT untuk ronde 2
+  (cutoff 25 Des 19.00 WIB) lalu push lanjut ke final. Perbaikan berikut
+  Luna: screenshot loop dunia instan, mekanik pasang-surut terlihat
+  membuka/menutup rute, rapatkan jurang key art-gameplay + ringankan HUD.
+  Kuota siklus ini: can_submit true, entries_made 1, cap 6/hari.
+  Siklus TIDAK mensubmit (rantai bundle sesi pembangun + panel laptop
+  rev10 milik sesi utama; submit R2 sebelum 19.00 WIB sesudah panel).
+- Panel laptop rev10 BERGAMBAR (25 Des 2026, gerbang sesi utama):
+  Gemini web 5,7/10 win 57%, AI Studio 5,4/10 win 44%, PERBAIKI DULU,
+  diingat TIDAK. Kelas mesh/air rev10 tidak menggerakkan win keluar
+  44-66%; pembunuh tetap jurang key art vs gameplay primitif, dunia
+  kosong, objective tertumpuk, atlas gelap label kecil.
+- 25 Des 2026 rev11 (push sesi utama, perintah user lanjutkan):
+  objective tampil SEKALI — kompas pil 210->120px hanya arah+panah,
+  teks objective+jarak hanya pelat quest; pil interact 270->210px
+  font 14. Frame sail diisi: pose pindah ke air sungguhan (-306,304,
+  height -2,4; percobaan pertama -272,262 ternyata darat +4,4
+  ditolak pindai), kamera 26 pitch 0,18 — boat besar, karang +
+  mercusuar + rute emas satu frame. Glide lebih rendah/dekat
+  (256,47,-260, pitch 0,34, dist 29) teras mengisi frame. Atlas:
+  label landmark 14->16px, deed 12->14px, daratan diterangi
+  (0,38->0,52), legenda 14px, offset label disesuaikan. Banding
+  dossier vs rev6 (terkuat 6,9): judul sama, atlas malam berlabel
+  besar, HUD lebih ringan, air/mesh rev10 — tidak lebih lemah.
+  Simtest PASS 18/18. Screenshot baru 4 1280x720 (138-234K <256KiB)
+  pindai visual penuh 4/4 nol overflow/tabrak/objective bertumpuk.
+  Ekspor pck 1.092.064 byte, game/ 40.941.493 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev11 bergambar
+  menunggu gerbang sesi utama (panel-rev11-1..4 di Drive panel-queue).
