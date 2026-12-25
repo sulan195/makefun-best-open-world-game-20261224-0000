@@ -425,3 +425,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
   WIB. Panel rev13 bergambar menunggu gerbang sesi utama
   (panel-rev13-1..4 di Drive panel-queue).
+- Panel laptop rev13 BERGAMBAR (25 Des 2026): Gemini web 5,8/10 win
+  58%, AI Studio 5,5/10 win 46%, PERBAIKI DULU. Cacat: gates cincin
+  generik, atlas sepi, HUD tipis, aksi datar.
+- 25 Des 2026 rev14 (push sesi utama menjawab vonis rev13): gates
+  beridentitas lantern — cincin torus emas DIHAPUS, thermal jadi
+  lengkung lentera kertas (13 lentera berkap vermilion + rumbai di
+  busur vermilion, lentera mahkota besar, pita pennant); gerbang
+  kanal jadi torii pelabuhan (balok silang ganda vermilion, lentera
+  kertas besar di tiang + tengah, untaian lentera kertas berganti
+  emas/krem, bukan orb polos). Atlas hidup: wash warna per distrik,
+  cincin kontur dataran tinggi, glif pinus Mist Pinewood, tanda
+  ombak + jalur laut putus-putus Port-Karang, titik lentera pesisir,
+  simpul rantai bab bernomor 1-8, tanda gerbang berlian lentera.
+  HUD tegas: pelat alpha 0,58->0,86, bingkai brass 3px, bayangan +
+  teks diperbesar (judul 19, tugas 15, status 14), pelat quest/
+  status 282px. Simtest PASS 20/20. Screenshot baru 4 1280x720
+  (146.879-209.337 byte <256KiB) pindai visual penuh 4/4 nol
+  overflow/tabrak; iterasi atlas wash terlalu kuat + label Harbour
+  tertutup titik lentera — dilembutkan dan diambil ulang. Ekspor
+  pck 1.100.512 byte, game/ 40.949.941 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00, submit final 06.30 WIB. Panel rev14 bergambar
+  menunggu gerbang sesi utama (panel-rev14-1..4 di Drive panel-queue).

@@ -182,7 +182,7 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
-	var plate_alpha := 0.58 # rev9: lighter still, world stays visible
+	var plate_alpha := 0.86 # rev14: tegas — panel rev13 HUD tipis/tembus, teks tenggelam
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
@@ -198,18 +198,18 @@ class AtlasPlate:
 			return
 		_bg = StyleBoxFlat.new()
 		_bg.bg_color = Color(0.07, 0.10, 0.24, plate_alpha)
-		_bg.border_color = Color(0.69, 0.55, 0.31, 0.95)
-		_bg.set_border_width_all(2)
+		_bg.border_color = Color(0.85, 0.66, 0.36, 1.0)
+		_bg.set_border_width_all(3)
 		_bg.set_corner_radius_all(16 if pill else 10)
 		_bg.corner_detail = 6
 		_bg.anti_aliasing = true
-		_bg.shadow_color = Color(0.02, 0.03, 0.09, 0.28)
-		_bg.shadow_size = 4
+		_bg.shadow_color = Color(0.02, 0.03, 0.09, 0.55)
+		_bg.shadow_size = 7
 		_bg.shadow_offset = Vector2(0, 3)
 		_inner = StyleBoxFlat.new()
 		_inner.bg_color = Color(0, 0, 0, 0)
-		_inner.border_color = Color(1.0, 0.784, 0.341, 0.45)
-		_inner.set_border_width_all(1)
+		_inner.border_color = Color(1.0, 0.784, 0.341, 0.75)
+		_inner.set_border_width_all(2)
 		_inner.set_corner_radius_all(12 if pill else 7)
 		_inner.anti_aliasing = true
 	func _draw() -> void:
@@ -217,11 +217,11 @@ class AtlasPlate:
 		draw_style_box(_bg, Rect2(Vector2.ZERO, size))
 		# Lantern sheen along the top edge, like light catching brass.
 		draw_line(Vector2(12, 2.5), Vector2(size.x - 12, 2.5),
-			Color(1.0, 0.84, 0.48, 0.55), 1.4)
+			Color(1.0, 0.84, 0.48, 0.85), 2.2)
 		draw_style_box(_inner, Rect2(Vector2(4, 4), size - Vector2(8, 8)))
 		if accent:
-			draw_rect(Rect2(Vector2(7, 12), Vector2(2.5, size.y - 24)),
-				Color(1.0, 0.784, 0.341, 0.85))
+			draw_rect(Rect2(Vector2(7, 12), Vector2(4.0, size.y - 24)),
+				Color(1.0, 0.784, 0.341, 0.95))
 		# Corner rivets.
 		for c in [Vector2(9, 9), Vector2(size.x - 9, 9),
 				Vector2(9, size.y - 9), Vector2(size.x - 9, size.y - 9)]:
@@ -1927,6 +1927,17 @@ func build_collectibles() -> void:
 	objective_beam = cyl(self, 1.1, 2.2, 150.0, Vector3(0, 80, 0), ob_mat, 14)
 
 
+
+# rev14: paper lantern with identity — squashed glowing paper body,
+# vermilion caps, gold tassel. Panel rev13: gates read as generic
+# rings/orbs; every gate light is now a harbour paper lantern.
+func paper_lantern(parent: Node, pos: Vector3, r: float, warm := true) -> void:
+	var body_mat := mat("lamp_glow", C_GOLD, 0.4, 2.4) if warm else mat("lamp_cream", Color(0.98, 0.88, 0.66), 0.4, 1.9)
+	sphere(parent, r, pos, body_mat, 0.82, 14)
+	cyl(parent, r * 0.55, r * 0.62, r * 0.34, pos + Vector3(0, r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
+	cyl(parent, r * 0.62, r * 0.55, r * 0.34, pos + Vector3(0, -r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
+	cone(parent, r * 0.30, r * 0.85, pos + Vector3(0, -r * 1.35, 0), mat("gate_flag", C_GOLD))
+
 # rev13: readable action, not empty scenery (panel rev12: sail/glide
 # minimal and flat). Six lantern gates thread the Karang channel —
 # sail through one for a tailwind surge; six thermal rings hang on the
@@ -1940,17 +1951,21 @@ func build_trial_gates() -> void:
 		var gate := Node3D.new()
 		gate.position = Vector3(c.x, 0, c.y)
 		add_child(gate)
-		# Twin vermilion posts on floats, pennant string + lanterns across.
+		# rev14: harbour torii — twin vermilion posts on floats under a
+		# double crossbeam, big paper lantern crowning each post.
 		for side in [-1.0, 1.0]:
 			cyl(gate, 2.6, 3.2, 1.6, Vector3(side * 11, 0.8, 0), mat("gate_float", Color(0.42, 0.28, 0.16)), 10)
 			cyl(gate, 0.5, 0.7, 14.0, Vector3(side * 11, 7.5, 0), mat("gate_post", C_VERMILION), 8)
-			sphere(gate, 0.95, Vector3(side * 11, 15.2, 0), mat("lamp_glow", C_GOLD, 0.4, 2.6))
+			paper_lantern(gate, Vector3(side * 11, 16.0, 0), 1.25)
 			box(gate, Vector3(0.18, 2.6, 4.4), Vector3(side * 11, 13.0, 2.2), mat("gate_flag", C_GOLD))
+		box(gate, Vector3(27.0, 0.85, 0.95), Vector3(0, 15.1, 0), mat("gate_post", C_VERMILION))
+		box(gate, Vector3(23.5, 0.6, 0.8), Vector3(0, 13.6, 0), mat("gate_dark", C_VERMILION.darkened(0.25)))
+		paper_lantern(gate, Vector3(0, 12.0, 0), 1.45)
 		for k in 9:
 			var t := float(k) / 8.0
 			var px := lerpf(-11.0, 11.0, t)
 			var py := 14.6 - sin(t * PI) * 2.2
-			sphere(gate, 0.55, Vector3(px, py, 0), mat("lamp_glow", C_GOLD, 0.4, 2.4), 1.15)
+			paper_lantern(gate, Vector3(px, py - 1.1, 0), 0.62, k % 2 == 0)
 			if k < 8:
 				var flag := box(gate, Vector3(1.05, 1.55, 0.14),
 					Vector3(px + 1.6, py - 1.5, 0),
@@ -1962,26 +1977,33 @@ func build_trial_gates() -> void:
 	var glide_pts := [Vector3(196, 58, -218), Vector3(226, 54, -244),
 		Vector3(252, 50, -264), Vector3(274, 46, -282), Vector3(292, 42, -295),
 		Vector3(306, 38, -306)]
+	# rev14: no generic gold torus — each thermal is a lantern arch:
+	# paper lanterns strung on a vermilion arc, one great lantern at
+	# the crown, pennant ribbons streaming. Same mechanic, harbour skin.
+	var arch_yaw := atan2(300.0 - 196.0, -300.0 + 218.0)
 	for i in glide_pts.size():
 		var c: Vector3 = glide_pts[i]
-		var ring := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.inner_radius = 7.15
-		torus.outer_radius = 7.9
-		torus.rings = 28
-		torus.ring_segments = 10
-		ring.mesh = torus
-		ring.material_override = mat("thermal_ring", C_GOLD, 0.35, 0.55)
-		ring.position = c
-		ring.rotation_degrees = Vector3(90, 0, 0) # torus stands upright
-		ring.rotate_y(atan2(300.0 - 196.0, -300.0 + 218.0))
-		add_child(ring)
-		for k in 8:
-			var a := float(k) * TAU / 8.0
-			var lp := c + Vector3(cos(a) * 7.35, sin(a) * 7.35, 0).rotated(Vector3.UP, atan2(300.0 - 196.0, -300.0 + 218.0))
-			sphere(self, 0.55, lp, mat("lamp_glow", C_GOLD, 0.4, 2.4))
-		label3d(self, "THERMAL %d" % (i + 1), c + Vector3(0, 10.5, 0), 72, C_GOLD)
-		trial_gates.append({"pos": c, "kind": "glider", "cleared": false, "node": ring})
+		var arch := Node3D.new()
+		arch.position = c
+		arch.rotation.y = arch_yaw
+		add_child(arch)
+		for k in 13:
+			var a := PI * float(k) / 12.0 # half-arch over the flight line
+			var lp := Vector3(cos(a) * 8.6, sin(a) * 8.6 - 3.2, 0)
+			paper_lantern(arch, lp, 0.95 if k % 3 == 0 else 0.68, k % 2 == 0)
+			if k < 12:
+				var a2 := PI * float(k + 1) / 12.0
+				var np := Vector3(cos(a2) * 8.6, sin(a2) * 8.6 - 3.2, 0)
+				var mid := (lp + np) * 0.5
+				var seg := box(arch, Vector3(lp.distance_to(np), 0.22, 0.22), mid + Vector3(0, 0.85, 0), mat("gate_post", C_VERMILION))
+				seg.rotation.z = atan2(np.y - lp.y, np.x - lp.x)
+		paper_lantern(arch, Vector3(0, 7.6, 0), 1.7)
+		for side in [-1.0, 1.0]:
+			var ribbon := box(arch, Vector3(0.16, 4.6, 1.5), Vector3(side * 8.6, -5.6, 0.8),
+				mat("gate_pennant", C_VERMILION if side < 0 else Color(0.96, 0.90, 0.78)))
+			ribbon.rotation.z = side * 0.22
+		label3d(self, "LANTERN ARCH %d" % (i + 1), c + Vector3(0, 12.5, 0), 72, C_GOLD)
+		trial_gates.append({"pos": c, "kind": "glider", "cleared": false, "node": arch})
 
 func check_trial_gates() -> void:
 	for g in trial_gates:
@@ -2000,8 +2022,8 @@ func check_trial_gates() -> void:
 			else:
 				vy = maxf(vy, 7.0) # thermal lift
 				speed_now = maxf(speed_now, 30.0)
-				popup(g["pos"] + Vector3(0, 8, 0), "THERMAL LIFT!", C_GOLD)
-				toast("Thermal ring threaded (%d/12) — lift!" % gates_cleared)
+				popup(g["pos"] + Vector3(0, 8, 0), "LANTERN ARCH — LIFT!", C_GOLD)
+				toast("Lantern arch threaded (%d/12) — lift!" % gates_cleared)
 
 func build_player() -> void:
 	player = Node3D.new()
@@ -2039,7 +2061,7 @@ func hud_label(parent: Node, text: String, size: int, color := C_CREAM, serif :=
 		l.add_theme_font_override("font", serif_font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0.02, 0.03, 0.09, 0.85))
+	l.add_theme_color_override("font_shadow_color", Color(0.01, 0.02, 0.07, 1.0))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 1)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2050,8 +2072,8 @@ func gold_rule(parent: Node) -> void:
 	# Thin lantern-gold rule under a serif header, fading at the ends.
 	var rule := HSeparator.new()
 	var line := StyleBoxLine.new()
-	line.color = Color(1.0, 0.784, 0.341, 0.75)
-	line.thickness = 1
+	line.color = Color(1.0, 0.784, 0.341, 0.95)
+	line.thickness = 2
 	line.grow_begin = 2.0
 	line.grow_end = 2.0
 	rule.add_theme_stylebox_override("separator", line)
@@ -2097,27 +2119,27 @@ func build_hud() -> void:
 	quest_panel_ref = AtlasPlate.new()
 	quest_panel_ref.accent = true
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(262, 0)
+	quest_panel_ref.custom_minimum_size = Vector2(282, 0)
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
 	quest_panel_ref.add_child(qv)
-	quest_title = hud_label(qv, "", 17, C_GOLD, true)
+	quest_title = hud_label(qv, "", 19, C_GOLD, true)
 	gold_rule(qv)
-	quest_task = hud_label(qv, "", 14)
+	quest_task = hud_label(qv, "", 15)
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(232, 0)
-	chain_label = hud_label(qv, "", 14, Color(1.0, 0.82, 0.42))
-	quest_meta = hud_label(qv, "", 12, C_TEAL_TEXT)
+	quest_task.custom_minimum_size = Vector2(252, 0)
+	chain_label = hud_label(qv, "", 15, Color(1.0, 0.82, 0.42))
+	quest_meta = hud_label(qv, "", 13, C_TEAL_TEXT)
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_meta.custom_minimum_size = Vector2(232, 0)
+	quest_meta.custom_minimum_size = Vector2(252, 0)
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
 	compass_panel_ref.position = Vector2(580, 12) # rev11: slim pill, arrow only
 	compass_panel_ref.custom_minimum_size = Vector2(120, 0)
 	hud.add_child(compass_panel_ref)
-	compass_label = hud_label(compass_panel_ref, "N", 14, C_CREAM, true)
+	compass_label = hud_label(compass_panel_ref, "N", 16, C_CREAM, true)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Brand plate retired rev4 (name lives on the minimap + title cover).
 	brand_panel_ref = AtlasPlate.new()
@@ -2135,10 +2157,10 @@ func build_hud() -> void:
 	# Status plate, bottom-left: district, mode, speed, loop counters.
 	status_panel_ref = AtlasPlate.new()
 	status_panel_ref.accent = true
-	status_panel_ref.position = Vector2(14, 594)
-	status_panel_ref.custom_minimum_size = Vector2(262, 0)
+	status_panel_ref.position = Vector2(14, 584)
+	status_panel_ref.custom_minimum_size = Vector2(282, 0)
 	hud.add_child(status_panel_ref)
-	status_label = hud_label(status_panel_ref, "", 13)
+	status_label = hud_label(status_panel_ref, "", 14)
 	# Minimap, bottom-right, in its own atlas frame.
 	mm_frame_ref = AtlasPlate.new()
 	mm_frame_ref.diamond = false
@@ -2166,7 +2188,7 @@ func build_hud() -> void:
 	interact_panel_ref = AtlasPlate.new()
 	interact_panel_ref.pill = true
 	interact_panel_ref.position = Vector2(535, 662)
-	interact_panel_ref.plate_alpha = 0.58
+	interact_panel_ref.plate_alpha = 0.88
 	interact_panel_ref.custom_minimum_size = Vector2(210, 0)
 	interact_panel_ref.visible = false
 	hud.add_child(interact_panel_ref)
@@ -2177,7 +2199,7 @@ func build_hud() -> void:
 	help_panel_ref.pill = true
 	help_panel_ref.diamond = false
 	help_panel_ref.position = Vector2(330, 684) # rev9: fully inside the frame
-	help_panel_ref.plate_alpha = 0.34
+	help_panel_ref.plate_alpha = 0.72
 	hud.add_child(help_panel_ref)
 	help_label = hud_label(help_panel_ref,
 		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 10,
@@ -2201,7 +2223,7 @@ func build_hud() -> void:
 	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD, true)
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gold_rule(mv)
-	var map_legend := hud_label(mv, "◆ deed (5) · ◎ lantern gate / thermal ring (12) · gold chain = 8 chapters · white arrow = you", 14, C_TEAL_TEXT)
+	var map_legend := hud_label(mv, "◆ deed (5) · lantern gate / arch (12) · gold chain = 8 chapters · white arrow = you", 14, C_TEAL_TEXT)
 	map_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_view = MapView.new()
 	map_view.game = self
@@ -2337,7 +2359,7 @@ func draw_map(view: Control, big: bool) -> void:
 				else:
 					# rev12: smooth elevation wash — biome patchwork read as broken texture
 					var t := clampf((h - 1.8) / 55.0, 0.0, 1.0)
-					c = Color(0.24, 0.34, 0.24).lerp(Color(0.42, 0.36, 0.34), t)
+					c = Color(0.27, 0.40, 0.25).lerp(Color(0.48, 0.38, 0.32), t)
 					c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 90.0, 0.0, 0.35))
 				grid[j * step + i] = c
 		for j in step:
@@ -2397,8 +2419,12 @@ func draw_map(view: Control, big: bool) -> void:
 		for q in QUESTS:
 			chain.append(to_map.call(q["target"]))
 		view.draw_polyline(chain, Color(1.0, 0.78, 0.34, 0.38), 2.0)
-		for q in QUESTS:
-			view.draw_arc(to_map.call(q["target"]), 10.0, 0, TAU, 24, Color(1.0, 0.78, 0.34, 0.55), 1.6)
+		for qi in QUESTS.size():
+			var qp: Vector2 = to_map.call(QUESTS[qi]["target"])
+			view.draw_circle(qp, 11.0, Color(0.07, 0.10, 0.24, 0.85))
+			view.draw_arc(qp, 11.0, 0, TAU, 24, Color(1.0, 0.78, 0.34, 0.9), 2.0)
+			view.draw_string(ThemeDB.fallback_font, qp + Vector2(-4, 5), str(qi + 1),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_GOLD)
 		# Pearls + lore + trial gates charted.
 		for pn in pearl_nodes:
 			if not pn["taken"]:
@@ -2409,13 +2435,71 @@ func draw_map(view: Control, big: bool) -> void:
 				view.draw_colored_polygon(PackedVector2Array([lp2 + Vector2(0, -4), lp2 + Vector2(4, 0), lp2 + Vector2(0, 4), lp2 + Vector2(-4, 0)]), Color(0.85, 0.88, 0.95, 0.6))
 		for g in trial_gates:
 			var gp: Vector2 = to_map.call(Vector2(g["pos"].x, g["pos"].z))
-			view.draw_arc(gp, 6.0, 0, TAU, 20, C_GOLD if not g["cleared"] else Color(0.55, 0.58, 0.62), 2.0)
+			var gc: Color = C_GOLD if not g["cleared"] else Color(0.55, 0.58, 0.62)
+			view.draw_circle(gp, 7.5, Color(1.0, 0.72, 0.30, 0.22))
+			view.draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -6), gp + Vector2(4.5, 0), gp + Vector2(0, 6), gp + Vector2(-4.5, 0)]), gc)
+			view.draw_line(gp + Vector2(-4, -6), gp + Vector2(4, -6), C_VERMILION, 2.2)
 		# Scale bar.
 		var sb := Vector2(24, view.size.y - 34)
 		view.draw_line(sb, sb + Vector2(90, 0), Color(0.97, 0.94, 0.86, 0.8), 3.0)
 		view.draw_line(sb + Vector2(45, 0), sb + Vector2(90, 0), Color(0.10, 0.13, 0.30, 0.9), 3.0)
 		view.draw_string(ThemeDB.fallback_font, sb + Vector2(0, -6), "0        100m        200m",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.97, 0.94, 0.86, 0.8))
+
+	# rev14: lived-in chart — district colour washes, contour rings on
+	# the highlands, wave marks + dashed sea lane in the water, pine
+	# glyphs in the Mist Pinewood, harbour lantern dots on the coast.
+	if big:
+		var washes := [[Vector2(-215, -60), 150.0, Color(0.10, 0.32, 0.22, 0.10)],
+			[Vector2(150, 30), 170.0, Color(0.55, 0.44, 0.16, 0.08)],
+			[Vector2(90, -300), 180.0, Color(0.62, 0.26, 0.14, 0.08)],
+			[Vector2(-270, 150), 140.0, Color(0.14, 0.42, 0.44, 0.09)],
+			[Vector2(-60, 300), 150.0, Color(0.72, 0.48, 0.18, 0.08)]]
+		for w in washes:
+			var wp: Vector2 = to_map.call(w[0])
+			var wr: float = w[1] / span * view.size.x
+			for ring_i in 5:
+				view.draw_circle(wp, wr * (1.0 - float(ring_i) * 0.16), w[2])
+		# Contour rings: volcano + temple highlands + star tower hill.
+		for hill in [Vector2(-60, -320), Vector2(300, -300), Vector2(-325, -225), Vector2(185, -185)]:
+			var hp: Vector2 = to_map.call(hill)
+			for ring_i in 4:
+				view.draw_arc(hp, 14.0 + float(ring_i) * 13.0, 0, TAU, 40,
+					Color(0.98, 0.82, 0.50, 0.20 - float(ring_i) * 0.035), 1.4)
+		# Pine glyphs scattered through the Mist Pinewood.
+		var pine_rng := RandomNumberGenerator.new()
+		pine_rng.seed = 1414
+		for gi in 46:
+			var gp2 := Vector2(pine_rng.randf_range(-330, -120), pine_rng.randf_range(-210, 30))
+			if height_at(gp2.x, gp2.y) < 2.0:
+				continue
+			var mp3: Vector2 = to_map.call(gp2)
+			view.draw_colored_polygon(PackedVector2Array([mp3 + Vector2(0, -6), mp3 + Vector2(4, 3), mp3 + Vector2(-4, 3)]),
+				Color(0.16, 0.42, 0.28, 0.75))
+		# Wave marks in open water.
+		for wi in 60:
+			var wpos := Vector2(pine_rng.randf_range(-460, 460), pine_rng.randf_range(-460, 460))
+			if height_at(wpos.x, wpos.y) > -2.0:
+				continue
+			var wm: Vector2 = to_map.call(wpos)
+			view.draw_arc(wm, 6.0, PI * 1.08, PI * 1.92, 12, Color(0.62, 0.84, 0.88, 0.34), 1.4)
+		# Dashed sea lane Port Lampion -> Karang channel gates -> lighthouse.
+		var lane := [Vector2(-40, 300), Vector2(-200, 330), Vector2(-320, 310),
+			Vector2(-348, 294), Vector2(-370, 222), Vector2(-348, 126), Vector2(-318, 160)]
+		for li in lane.size() - 1:
+			var la: Vector2 = to_map.call(lane[li])
+			var lb: Vector2 = to_map.call(lane[li + 1])
+			var segs := int(la.distance_to(lb) / 13.0)
+			for si in segs:
+				if si % 2 == 0:
+					view.draw_line(la.lerp(lb, float(si) / float(segs)),
+						la.lerp(lb, float(si + 1) / float(segs)), Color(0.62, 0.84, 0.88, 0.65), 2.0)
+		# Harbour lantern dots strung along the south coast.
+		for ci in 15:
+			var cp := Vector2(-55.0 + float(ci) * 19.0, 348.0 + sin(float(ci) * 0.7) * 10.0)
+			var cmp: Vector2 = to_map.call(cp)
+			view.draw_circle(cmp, 5.0, Color(1.0, 0.72, 0.30, 0.20))
+			view.draw_circle(cmp, 2.2, Color(1.0, 0.78, 0.34, 0.9))
 	# Roads.
 	for link in ROAD_LINKS:
 		view.draw_line(to_map.call(LANDMARKS[link[0]]["pos"]), to_map.call(LANDMARKS[link[1]]["pos"]), Color(0.80, 0.72, 0.55, 0.8), 2.0 if big else 1.2)
@@ -3201,7 +3285,7 @@ func pose_shot(mode_name: String) -> void:
 			cam_pitch = 0.30
 			shot_cam_dist = 30.0
 			burst(Vector3(252, 50, -264), C_GOLD, 70)
-			popup(Vector3(252, 63, -264), "THERMAL LIFT!", C_GOLD)
+			popup(Vector3(252, 63, -264), "LANTERN ARCH — LIFT!", C_GOLD)
 	update_objective()
 	update_camera(1.0)
 

@@ -6,7 +6,7 @@
 
 **TIDEWALKER — The Drowned Atlas · 5 districts · 5 district deeds ·
 10 landmarks · 8 quest chapters · 3 vehicles + on foot · 40 tide pearls ·
-12 lore stones · 12 lantern gates/thermal rings ·
+12 lore stones · 12 lantern gates/arches ·
 18 islanders · sheep, deer, cats, gulls & butterflies · day–night & weather**
 
 You are the atlas courier of a sinking archipelago. Walk the stone roads
@@ -38,10 +38,11 @@ chain of lit lanterns becomes your fast-travel network.
   harbour catch (fish racks), dive the Reef tide pools, thresh the
   Windmill harvest, gather Pinewood glowcaps, forge an Ember charm.
   Diamond markers on the atlas, +3 tide pearls each.
-- **12 trial gates** — six lantern gates thread the Karang channel
-  (sail through one for a tailwind surge) and six thermal rings hang
-  on the summit-to-temple glide line (thread one for lift). Counted
-  in the HUD (Gates x/12) and charted as rings on the atlas.
+- **12 trial gates** — six vermilion torii lantern gates thread the
+  Karang channel (sail through one for a tailwind surge) and six
+  paper-lantern arches hang on the summit-to-temple glide line
+  (thread one for lift). Counted in the HUD (Gates x/12) and charted
+  as lantern diamonds on the atlas.
 - **Discovery systems** — 40 tide pearls, 12 lore stones with island
   history, landmark discovery toasts, fast-travel along lit lanterns.
   The HUD always shows the loop: lantern chain pips (●●●○○○○○ 3/8),
