@@ -166,6 +166,7 @@ var rev56_detail_count := 0 # rev56 layered background silhouettes sail/glide, s
 var rev57_detail_count := 0 # rev57 midground density sail/glide, straight from rev56
 var rev58_detail_count := 0 # rev58 foreground density sail/glide, straight from rev57
 var rev59_detail_count := 0 # rev59 dramatic sunset sky sail/glide, straight from rev58
+var rev60_detail_count := 0 # rev60 sun glitter path + lantern glow sail/glide, straight from rev59
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -743,6 +744,7 @@ func _ready() -> void:
 	build_rev57_depth()
 	build_rev58_depth()
 	build_rev59_depth()
+	build_rev60_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -783,9 +785,9 @@ func build_environment() -> void:
 	e.tonemap_exposure = 1.00 # rev31 glare control, panel rev30
 	e.tonemap_white = 1.38 # rev31 sun path rolls off, no white slab
 	e.glow_enabled = true
-	e.glow_intensity = 0.45 # rev49 at hero_grade glare cap; rev48 lantern halation deepened; rev48 lantern halation like key art
+	e.glow_intensity = 0.52 # rev60 lantern halation strengthened (panel rev59 sky worked, glow next)
 	e.glow_strength = 1.25
-	e.glow_bloom = 0.08
+	e.glow_bloom = 0.11 # rev60 lantern/sun bloom
 	e.adjustment_enabled = true
 	e.adjustment_saturation = 1.12 # rev53 rev50 proven saturation
 	e.adjustment_contrast = 1.18 # rev55 rev50 proven contrast
@@ -3058,11 +3060,24 @@ func build_collectibles() -> void:
 # rev14: paper lantern with identity — squashed glowing paper body,
 # vermilion caps, gold tassel. Panel rev13: gates read as generic
 # rings/orbs; every gate light is now a harbour paper lantern.
+var _lantern_halo_mat: StandardMaterial3D
+func lantern_halo_mat() -> StandardMaterial3D:
+	if _lantern_halo_mat == null:
+		_lantern_halo_mat = StandardMaterial3D.new()
+		_lantern_halo_mat.albedo_color = Color(1.0, 0.58, 0.20, 0.13) # rev60 glow, not white blob
+		_lantern_halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_lantern_halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _lantern_halo_mat
+
 func paper_lantern(parent: Node, pos: Vector3, r: float, warm := true) -> void:
 	# rev27: own material names — "lamp_glow" was already cached by
 	# build_roads at emission 2.2, so the rev21 amber never applied
 	# and every paper lantern blew out white (panel rev26).
 	var body_mat := mat("paper_warm", Color(1.0, 0.48, 0.14), 0.4, 0.95) if warm else mat("paper_cream", Color(1.0, 0.66, 0.30), 0.4, 0.80)
+	# rev60: soft warm halo so lanterns glow like the key art instead
+	# of reading as flat yellow orbs (panel rev59 sky rose; glow next).
+	var halo := sphere(parent, r * 1.85, pos, lantern_halo_mat(), 0.82, 14)
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sphere(parent, r, pos, body_mat, 0.82, 14)
 	cyl(parent, r * 0.55, r * 0.62, r * 0.34, pos + Vector3(0, r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
 	cyl(parent, r * 0.62, r * 0.55, r * 0.34, pos + Vector3(0, -r * 0.82, 0), mat("gate_post", C_VERMILION), 10)
@@ -5584,6 +5599,77 @@ func build_rev59_depth() -> void:
 		rev59_detail_count += 2
 
 
+func build_rev60_depth() -> void:
+	# rev60 sun glitter path + lantern glow (panel rev59 pictured:
+	# Gemini 5.6/57 BEST, AI Studio 6.4/65-66.8 — the dramatic
+	# sunset sky worked; baseline top-50 72.19-73.67%). Straight
+	# from rev59: the big low sun now throws a broken gold glitter
+	# lane across the judged sail channel water and the glide sea,
+	# and every paper lantern carries a soft warm halo (in
+	# paper_lantern) with env glow raised. Delta, prone pilot and
+	# HUD untouched.
+	var tiers: Array = []
+	for spec in [[1.0, 0.72, 0.34, 0.34], [1.0, 0.62, 0.22, 0.24], [0.98, 0.55, 0.18, 0.15]]:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(spec[0], spec[1], spec[2], spec[3])
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		tiers.append(m)
+	# Sail channel: glitter lane running north up the Karang
+	# channel toward the rev59 sun (az 3.52, NNW) — broken streaks
+	# elongated toward the sun, brightest near the hero boat.
+	for i in 96:
+		var t := float(i) / 95.0
+		var cz := lerpf(322.0, 118.0, t)
+		var cx := -348.0 + sin(t * 5.0) * 16.0 + (detail_hash(i, 3, 60) - 0.5) * 34.0
+		if height_at(cx, cz) > 2.5: # rev60 shallow streaks hide under terrain
+			continue
+		var tier: int = 0 if detail_hash(i, 7, 60) < 0.30 else (1 if detail_hash(i, 7, 60) < 0.68 else 2)
+		var streak := box(self, Vector3(0.9 + detail_hash(i, 11, 60) * 2.2, 0.07, 5.0 + detail_hash(i, 13, 60) * 7.0),
+			Vector3(cx, 0.40, cz), tiers[tier])
+		streak.rotation.y = 0.36 + (detail_hash(i, 17, 60) - 0.5) * 0.30 # toward NNW sun
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev60_detail_count += 1
+	# Sparkle flecks inside the lane, denser near the boat.
+	for i in 64:
+		var t2 := detail_hash(i, 19, 60)
+		var sz := lerpf(330.0, 170.0, t2)
+		var sx := -344.0 + sin(t2 * 5.0) * 14.0 + (detail_hash(i, 23, 60) - 0.5) * 44.0
+		if height_at(sx, sz) > 2.5: # rev60 shallow streaks hide under terrain
+			continue
+		var fleck := sphere(self, 0.55 + detail_hash(i, 29, 60) * 0.8, Vector3(sx, 0.42, sz), tiers[0], 0.16, 10)
+		fleck.scale.x = 2.4
+		fleck.rotation.y = 0.36
+		fleck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev60_detail_count += 1
+	# Glide sea: brighter core lane on the open sea east/north-east
+	# of Sunyi Temple under the glide line, over the rev42 lane.
+	for i in 48:
+		var t3 := float(i) / 47.0
+		var gx := lerpf(318.0, 575.0, t3) + sin(float(i) * 2.39996) * 30.0
+		var gz := lerpf(-318.0, -535.0, t3) + cos(float(i) * 1.7) * 20.0
+		if height_at(gx, gz) > -1.0:
+			continue
+		var tier2: int = 0 if detail_hash(i, 31, 60) < 0.35 else 1
+		var lane := box(self, Vector3(1.6 + t3 * 2.6, 0.07, 8.0 + t3 * 9.0),
+			Vector3(gx, 0.40, gz), tiers[tier2])
+		lane.rotation.y = 0.78
+		lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev60_detail_count += 1
+	# Temple-shore lantern glow columns: warm streaks under the
+	# glide destination shore so its lanterns sit in lit water.
+	for i in 20:
+		var ang := float(i) * 2.39996
+		var tx := 292.0 + cos(ang) * (30.0 + float(i % 5) * 8.0)
+		var tz := -292.0 + sin(ang) * (26.0 + float(i % 4) * 7.0)
+		if height_at(tx, tz) > 2.5: # rev60 shallow streaks hide under terrain
+			continue
+		var col := box(self, Vector3(1.1, 0.06, 5.2), Vector3(tx, 0.38, tz), tiers[1])
+		col.rotation.y = ang
+		col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev60_detail_count += 1
+
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -5811,7 +5897,7 @@ func run_simtest() -> void:
 	check.call("shore_depth", shore_detail_count >= 60, str(shore_detail_count)) # rev22
 	check.call("flow_ribbons", flow_ribbons.size() >= 24, str(flow_ribbons.size())) # rev34 water current only, no airborne slabs
 	check.call("sky_depth", sky_depth_count >= 280, str(sky_depth_count)) # rev24
-	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.45, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
+	check.call("hero_grade", sun.light_energy >= 1.4 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.55, "sun=%.2f ambient=%.2f glow=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity]) # rev25
 	check.call("signature_crossing", event_counts["sky_lanterns"] == 80 and boat_node.scale.x >= 1.25 and glider_node.scale.x >= 1.12, "sky_lanterns=%d boat=%.2f glider=%.2f" % [event_counts["sky_lanterns"], boat_node.scale.x, glider_node.scale.x]) # rev26
 	check.call("lantern_warmth", mats.has("paper_warm") and mats["paper_warm"].emission_energy_multiplier <= 1.0 and mats["paper_warm"].albedo_color.g < 0.55 and beacon_reflection_mat().albedo_color.a < 0.4, "paper_warm em=%.2f g=%.2f streak_a=%.2f" % [mats["paper_warm"].emission_energy_multiplier, mats["paper_warm"].albedo_color.g, beacon_reflection_mat().albedo_color.a]) # rev27
 	check.call("rev29_on_rev27", mats.has("lamp_glow") and mats["lamp_glow"].emission_energy_multiplier <= 1.2 and mats["lamp_glow"].albedo_color.g < 0.65 and env.environment.fog_sky_affect < 0.5, "lamp_glow em=%.2f g=%.2f fog_sky=%.2f" % [mats["lamp_glow"].emission_energy_multiplier, mats["lamp_glow"].albedo_color.g, env.environment.fog_sky_affect]) # rev29 rev27 dusk, not rev6 pastel
@@ -5842,6 +5928,7 @@ func run_simtest() -> void:
 	check.call("rev57_midground_density", rev57_detail_count >= 220, "detail=%d" % rev57_detail_count) # rev57 readable medium houses/trees sail+glide, soft mounds
 	check.call("rev58_foreground_density", rev58_detail_count >= 120, "detail=%d" % rev58_detail_count) # rev58 foreground buoys/reefs sail + big ridge trees/houses glide
 	check.call("rev59_sunset_sky", rev59_detail_count >= 80 and sky_mat.sky_curve >= 0.06, "detail=%d sky_curve=%.2f" % [rev59_detail_count, sky_mat.sky_curve]) # rev59 big low sun + layered cloud banks sail/glide
+	check.call("rev60_sun_glitter_glow", rev60_detail_count >= 90 and env.environment.glow_intensity >= 0.50 and lantern_halo_mat().albedo_color.a <= 0.16, "detail=%d glow=%.2f halo_a=%.2f" % [rev60_detail_count, env.environment.glow_intensity, lantern_halo_mat().albedo_color.a]) # rev60 sun glitter path + lantern halos sail/glide
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

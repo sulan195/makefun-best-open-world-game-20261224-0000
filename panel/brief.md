@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev59 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev60 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -107,10 +107,19 @@ serpihan/terlalu terang dilembutkan. Simtest PASS 62/62
 detail=207. Screenshot 161.527-242.249 byte, pindai penuh 4/4
 nol overflow/tabrak HUD. Ekspor pck 1.189.248, game/ 41.038.677
 (<48MiB).
+Panel rev59: Gemini 5,6/57% TERBAIK Gemini (melewati rev50
+5,4/55), AI Studio 6,4/65-66,8% — langit senja bekerja. Rev60
+straight rev59: pantulan matahari + glow lentera sail+glide
+(jalur glitter emas putus-putus air kanal Karang menuju matahari
+NNW, lane inti laut glide, kolom glow pantai kuil; halo hangat
+lembut di setiap paper lantern alpha 0,13, glow env 0,52),
+delta/pilot/HUD tetap. Simtest PASS 63/63 detail=90. Screenshot
+161.352-247.864 byte, pindai penuh sail+glide+atlas nol overflow.
+Ekspor pck 1.191.456, game/ 41.040.885 (<48MiB).
 Sisa jujur: mesh tetap prosedural low-poly, jurang key art-gameplay
-belum tertutup; apakah langit senja rev59 mengangkat win dari
-53-66,3% melewati rev50 55-67,5% menuju 72,19-73,67% adalah
-pertanyaan panel rev59.
+belum tertutup; apakah glitter+glow rev60 mengangkat win dari
+57-66,8% melewati rev50 55-67,5% menuju 72,19-73,67% adalah
+pertanyaan panel rev60.
 
 Baseline zona: batas top-50 edisi sejenis flight 73.67%. escape-room
 72.19%. Pertanyaan wajib panel: diingat besok? Skor /10 + win% +
