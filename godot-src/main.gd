@@ -161,6 +161,7 @@ var rev42_detail_count := 0 # rev42 prone anatomy, sunset sea lane, channel foam
 var rev43_detail_count := 0 # rev43 gate banners, single sail emblem, soft water, foreground lanterns
 var rev44_detail_count := 0 # rev44 terraced karang, distant lantern sails, crafted boat/pilot
 var rev45_detail_count := 0 # rev45 carved shore falls, horizon beacons, readable prone pilot
+var rev49_detail_count := 0 # rev49 sky lantern river + giant whale, straight from rev48
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -689,6 +690,7 @@ func _ready() -> void:
 	build_rev44_depth()
 	build_rev45_depth()
 	build_rev46_depth()
+	build_rev49_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -716,12 +718,12 @@ func build_environment() -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.30, 0.36, 0.52) # rev48 cool indigo shade fill
-	e.ambient_light_energy = 0.34 # rev48 modelled shade vs warm sun
+	e.ambient_light_energy = 0.30 # rev49 deeper shade; rev48 modelled shade vs warm sun
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev48 warm mauve haze
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
 	e.fog_depth_begin = 90.0
-	e.fog_depth_end = 1100.0
+	e.fog_depth_end = 920.0 # rev49 deeper layered haze
 	e.fog_depth_curve = 1.4
 	e.fog_density = 0.0011
 	e.fog_sky_affect = 0.16 # rev48 horizon melts into peach haze
@@ -729,11 +731,11 @@ func build_environment() -> void:
 	e.tonemap_exposure = 1.00 # rev31 glare control, panel rev30
 	e.tonemap_white = 1.38 # rev31 sun path rolls off, no white slab
 	e.glow_enabled = true
-	e.glow_intensity = 0.42 # rev48 lantern halation like key art
+	e.glow_intensity = 0.45 # rev49 at hero_grade glare cap; rev48 lantern halation deepened; rev48 lantern halation like key art
 	e.glow_strength = 1.25
 	e.glow_bloom = 0.08
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.08 # rev48 key-art colour separation
+	e.adjustment_saturation = 1.12 # rev49; rev48 key-art colour separation
 	e.adjustment_contrast = 1.18 # rev48
 	e.adjustment_brightness = 0.98
 	env.environment = e
@@ -751,7 +753,7 @@ func build_environment() -> void:
 	# edges catch dusk light like the key art, both judged frames.
 	rim = DirectionalLight3D.new()
 	rim.shadow_enabled = false
-	rim.light_energy = 0.38
+	rim.light_energy = 0.46 # rev49 stronger dusk rim
 	rim.light_color = Color(1.0, 0.58, 0.36)
 	add_child(rim)
 	# Rain and fireflies follow the player.
@@ -2608,7 +2610,7 @@ func make_tide_whale(center: Vector3, yaw: float, s: float, phase: float, named:
 	add_child(root)
 	var body := Node3D.new()
 	root.add_child(body)
-	var skin := mat("rock_whale", Color(0.30, 0.62, 0.74), 0.5) # rev19 lighter: silhouette reads at contact-sheet size
+	var skin := mat("rock_whale", Color(0.40, 0.72, 0.82), 0.5, 0.18) # rev49 breach reads against dark sea # rev19 lighter: silhouette reads at contact-sheet size
 	var skin_dark := mat("rock_whale_dark", Color(0.11, 0.27, 0.42), 0.6)
 	var belly_m := mat("wall_whale_belly", Color(0.82, 0.86, 0.80), 0.7)
 	var foam_m := mat("foam_event", C_FOAM, 0.5)
@@ -2699,8 +2701,8 @@ func build_world_events() -> void:
 	# in from the far shore to breach beside the gate lane itself, calf
 	# 0.68x trailing in open water west of Gate 2 — the sail frame's
 	# left half is now whale, not empty sea behind the fleet.
-	make_tide_whale(Vector3(-412, 0, 216), 2.49, 1.15, 0.0, true)
-	make_tide_whale(Vector3(-384, 0, 268), 2.49, 0.68, 2.4, false)
+	make_tide_whale(Vector3(-398, 0, 232), 2.49, 1.55, 0.0, true) # rev49 giant lantern-whale breach fills sail left frame
+	make_tide_whale(Vector3(-372, 0, 272), 2.49, 0.85, 2.4, false) # rev49 calf closer
 	# Lantern Ascension: paper lanterns spiral up from the Sunyi
 	# terraces, through the glide line, into the dusk.
 	for i in 80: # rev26 fewer, larger paper lanterns (panel rev25: confetti dots, no attraction)
@@ -5044,6 +5046,32 @@ func update_hud() -> void:
 		map_view.queue_redraw()
 
 # ------------------------------------------------------------ shots & tests
+func build_rev49_depth() -> void:
+	# rev49 memorable event: a river of sky lanterns arcs over the
+	# glide sea — one huge glowing band the eye follows, not confetti.
+	var warm := mat("rev49_sky_lantern", Color(1.0, 0.66, 0.28), 0.4, 1.6)
+	var rose := mat("rev49_sky_rose", Color(1.0, 0.45, 0.38), 0.4, 1.3)
+	var gold := mat("rev49_sky_gold", Color(1.0, 0.82, 0.42), 0.4, 1.8)
+	for i in 72:
+		var t := float(i) / 71.0
+		var ang := lerpf(-0.9, 1.15, t)
+		var rad := 330.0 + sin(t * PI) * 60.0
+		var pos := Vector3(240.0 + sin(ang) * rad, 86.0 + sin(t * PI) * 92.0 + sin(t * 22.0) * 5.0, -266.0 - cos(ang) * rad * 0.72)
+		var m: Material = warm if i % 3 == 0 else (rose if i % 3 == 1 else gold)
+		var orb := sphere(self, 3.0 + sin(t * PI) * 2.6, pos, m, 1.12, 10)
+		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev49_detail_count += 1
+	# Giant low lantern moon over the glide horizon, ringed like a
+	# festival lantern — the silhouette remembered tomorrow.
+	var moon2 := sphere(self, 34.0, Vector3(30, 66, -560), mat("rev49_moon", Color(1.0, 0.78, 0.48), 0.5, 0.85), 1.0, 24)
+	moon2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k in 5:
+		var ring := torus(self, 33.0, 34.6, Vector3(30, 66 + (float(k) - 2.0) * 13.0, -560), mat("rev49_moon_band", Color(0.72, 0.24, 0.16), 0.6, 0.35))
+		ring.scale = Vector3(1.0, 1.0, 0.32)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev49_detail_count += 1
+
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -5295,6 +5323,7 @@ func run_simtest() -> void:
 	check.call("rev46_depth", rev46_detail_count >= 90 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev46_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev46 straight from rev45, delta/prone kept
 	check.call("rev47_foreground", rev47_detail_count >= 10 and glider_pilot != null and glider_pilot.scale.x >= 1.40, "detail=%d pilot_scale=%.2f" % [rev47_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev47 straight from rev46, delta/prone kept
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
+	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

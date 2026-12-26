@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev48 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev49 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -25,7 +25,7 @@ game/ 41.019.205 byte (<48MiB).
 
 Panel rev46: Gemini 5,0/~50%, AI Studio 6,4/62-65%. Panel rev47:
 Gemini 5,0/~50%, AI Studio 6,4/63-66%, PERBAIKI DULU. Prop/subjek
-stagnan, jadi rev48 ganti tuas GRADE & ATMOSFER straight dari rev47:
+stagnan, jadi rev49 ganti tuas GRADE & ATMOSFER straight dari rev47:
 zenit navy dalam + pita peach key art, kabut kedalaman berlapis
 (begin 90/end 1100), ambient indigo dingin vs sun peach hangat,
 rim light senja berlawanan sun, laut gelap navy-teal fresnel peach
@@ -36,7 +36,7 @@ Ekspor pck 1.171.024 byte, game/ 41.020.453 byte (<48MiB).
 
 Sisa jujur: mesh tetap prosedural low-poly; jurang key art-gameplay
 belum tertutup aset mesh eksternal; apakah grade atmosfer ini
-mengangkat win dari 50-66% adalah pertanyaan panel rev48.
+mengangkat win dari 50-66% adalah pertanyaan panel rev49.
 
 Baseline zona: batas top-50 edisi sejenis flight 73.67%. escape-room
 72.19%. Pertanyaan wajib panel: diingat besok? Skor /10 + win% +
