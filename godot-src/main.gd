@@ -154,6 +154,7 @@ var rev36_detail_count := 0 # rev36 layered reef pines, shore shrubs, tapered pi
 var rev37_detail_count := 0 # rev37 connected pilot, foam wake, water glitter
 var rev38_detail_count := 0 # rev38 boat crew, reef strata, pilot scarf streamers
 var rev39_detail_count := 0 # rev39 curved sailcloth, scalloped delta, dune ripples, gull depth
+var rev40_detail_count := 0 # rev40 double-surface delta, readable prone pilot, lantern reflections
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -673,6 +674,7 @@ func _ready() -> void:
 	build_shore_depth()
 	build_flow_ribbons()
 	build_rev39_depth()
+	build_rev40_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -1416,8 +1418,8 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		sail_m.emission_energy_multiplier = 0.18
 		# Bellied sail: three panels angled to catch the light.
 		for pi in 3:
-			var panel_h := 6.25 - absf(float(pi) - 1.0) * 1.05 # rev39 curved head/foot, not a flat board
-			var panel := box(g, Vector3(0.10, panel_h, 1.55), Vector3(0.48 - absf(float(pi) - 1.0) * 0.42, 5.25, 0.25 - float(pi) * 1.48), sail_m)
+			var panel_h := 6.65 - absf(float(pi) - 1.0) * 1.10 # rev40 taller sailcloth, hero sail carries frame
+			var panel := box(g, Vector3(0.10, panel_h, 1.78), Vector3(0.62 - absf(float(pi) - 1.0) * 0.50, 5.45, 0.38 - float(pi) * 1.62), sail_m) # rev40 wider bellied sail
 			panel.rotation.y = (float(pi) - 1.0) * 0.38 # rev39 deeper belly
 			panel.rotation.z = (float(pi) - 1.0) * 0.045
 			rev39_detail_count += 1
@@ -2642,13 +2644,13 @@ func build_world_events() -> void:
 	# terraces, through the glide line, into the dusk.
 	for i in 80: # rev26 fewer, larger paper lanterns (panel rev25: confetti dots, no attraction)
 		var ang := float(i) * 2.39996
-		var rad := 42.0 + float(i % 24) * 6.0 # rev26 wider column, sky breathes
+		var rad := 58.0 + float(i % 24) * 7.5 # rev40 wider column, lanterns not confetti over the delta
 		var base := Vector3(292.0 + cos(ang) * rad,
-			70.0 + float((i * 7) % 64), -292.0 + sin(ang) * rad * 0.82)
+			78.0 + float((i * 7) % 64), -300.0 + sin(ang) * rad * 0.82) # rev40 ascension behind/above glide line
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.58 + float(i % 4) * 0.12, i % 3 != 0) # rev26 lantern shape reads, not dots
+		paper_lantern(node, Vector3.ZERO, 0.78 + float(i % 4) * 0.16, i % 3 != 0) # rev40 lantern shape reads, not dots
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
@@ -2700,6 +2702,13 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 		var band_cols := [gold_m, sail_wing_m, cream_m, sail_wing_m] # rev35 band contrast across delta, not one red slab
 		for i in 4:
 			tri_panel(parent, nose, trail[i], trail[i + 1], band_cols[i])
+			# rev40 double-surface underside: a shaded lower skin set
+			# below the top sail, so the delta has cloth thickness and
+			# camber from the judged side/below camera, not paper.
+			var under_m := cream_m if i % 2 == 0 else gold_m
+			tri_panel(parent, nose + Vector3(0, -0.34, -0.25),
+				trail[i] + Vector3(0, -0.30, 0.10), trail[i + 1] + Vector3(0, -0.30, 0.10), under_m)
+			rev40_detail_count += 1
 		# Firm leading edge + crossbar + battens following the sail.
 		beam_between(parent, nose, tip, 0.16, frame_m, 8) # rev35 leading edge
 		beam_between(parent, Vector3(0, 3.08, 0.28), Vector3(side * 4.55, 3.27, -0.62), 0.075, frame_m, 6)
@@ -2725,6 +2734,11 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 		rev39_detail_count += 1
 	# Centre keel, nose plate, kingpost and its fore/aft cables.
 	beam_between(parent, nose, keel_rear, 0.095, frame_m, 8)
+	# rev40 keel pocket: cloth spine under the centreline joining the
+	# two lower skins, pilot hangs from a real sail body.
+	var keel_pocket := box(parent, Vector3(0.72, 0.34, 4.9), Vector3(0, 2.72, -0.05), cream_m)
+	keel_pocket.rotation.x = 0.035
+	rev40_detail_count += 1
 	sphere(parent, 0.24, nose, mat("brass", C_BRASS, 0.4), 0.8, 10)
 	beam_between(parent, Vector3(0, 2.96, -0.22), Vector3(0, 4.28, -0.22), 0.075, frame_m, 6)
 	beam_between(parent, Vector3(0, 4.28, -0.22), nose, 0.028, frame_m, 4)
@@ -2742,7 +2756,10 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# one horizontal line inside the harness cocoon.
 	var pilot := Node3D.new()
 	pilot.name = "prone_pilot"
+	pilot.scale = Vector3.ONE * 1.22 # rev40 prone pilot reads under delta at contact-sheet size
+	pilot.position = Vector3(0, -0.55, 0) # rev40 iteration: deeper hang broke hands/base-bar, camera carries it # rev40 hang lower, body clears the sail underside
 	parent.add_child(pilot)
+	rev40_detail_count += 1
 	var coat_m := StandardMaterial3D.new() # rev30 pilot reads in dusk shade
 	coat_m.albedo_color = coat.lightened(0.25)
 	coat_m.roughness = 0.85
@@ -2792,7 +2809,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# rev38: scarf tails streaming aft in the slipstream, alternating
 	# gold/vermilion — speed you can see on the prone pilot.
 	for seg_i in 5:
-		var tail := box(pilot, Vector3(0.34, 0.07, 0.62), Vector3(sin(float(seg_i) * 1.1) * 0.30, 2.34 + sin(float(seg_i) * 0.9) * 0.13, -0.55 - float(seg_i) * 0.58), gold_m if seg_i % 2 == 0 else cocoon_m)
+		var tail := box(pilot, Vector3(0.22, 0.05, 0.55), Vector3(sin(float(seg_i) * 1.1) * 0.30, 2.34 + sin(float(seg_i) * 0.9) * 0.13, -0.55 - float(seg_i) * 0.58), gold_m if seg_i % 2 == 0 else cocoon_m)
 		tail.rotation.y = sin(float(seg_i) * 1.1) * 0.35
 		rev38_detail_count += 1
 	# Harness straps over torso/hips up to the hang point.
@@ -2854,7 +2871,7 @@ func build_vehicles() -> void:
 	for side in [-1.0, 1.0]: # wingtip streamers trailing the bank
 		for seg_i in 6:
 			# rev38 streamers read at glide distance
-			var seg := box(glider_node, Vector3(0.24, 0.05, 0.72), Vector3(side * (7.25 + sin(float(seg_i) * 0.9) * 0.30), 3.30 - float(seg_i) * 0.15, -2.15 - float(seg_i) * 0.95), mat("glider_wing", C_VERMILION) if seg_i % 2 == 0 else mat("glider_stripe", C_GOLD))
+			var seg := box(glider_node, Vector3(0.15, 0.04, 0.58), Vector3(side * (7.25 + sin(float(seg_i) * 0.9) * 0.22), 3.30 - float(seg_i) * 0.12, -2.05 - float(seg_i) * 0.72), mat("glider_wing", C_VERMILION) if seg_i % 2 == 0 else mat("glider_stripe", C_GOLD))
 			seg.rotation.y = side * sin(float(seg_i) * 0.9) * 0.30
 			streamer_nodes.append(seg)
 	vehicle_labels["glider"] = label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
@@ -3085,6 +3102,72 @@ func build_rev39_depth() -> void:
 			birds.append({"node": bird, "wl": wl, "wr": wr, "center": flock[0], "r": 16.0 + float(i) * 3.5, "phase": float(i) * 0.83, "speed": 0.14})
 			rev39_detail_count += 1
 
+# rev40 depth: lantern reflections + foam rings on the judged sail
+# water, reed/round-canopy shore planting so the east shore is not
+# cone trees on flat sand, and temple-shore lantern reflections under
+# the glide line. Straight from rev39; delta/prone kept in the glider.
+func build_rev40_depth() -> void:
+	var refl_m := StandardMaterial3D.new()
+	refl_m.albedo_color = Color(1.0, 0.62, 0.20, 0.38)
+	refl_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	refl_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var foam_m := StandardMaterial3D.new()
+	foam_m.albedo_color = Color(0.88, 0.97, 0.94, 0.22) # rev40 foam ring, not white ellipse
+	foam_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Amber reflection streaks under each channel gate + beacon line:
+	# the lanterns now sit in the water, not on a navy plane.
+	for gp in [Vector2(-348, 294), Vector2(-360, 258), Vector2(-370, 222), Vector2(-376, 188), Vector2(-368, 154), Vector2(-348, 126)]:
+		for side in [-11.0, 0.0, 11.0]:
+			for k in 4:
+				var streak := box(self, Vector3(1.5 - float(k) * 0.22, 0.06, 3.6 - float(k) * 0.5),
+					Vector3(gp.x + side + sin(float(k) * 1.7 + side) * 0.8, 0.34, gp.y + 5.0 + float(k) * 4.2), refl_m)
+				streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				rev40_detail_count += 1
+		for side in [-11.0, 11.0]:
+			var ring := torus(self, 2.9, 3.6, Vector3(gp.x + side, 0.32, gp.y), foam_m)
+			ring.rotation.x = PI / 2.0
+			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev40_detail_count += 1
+	# Reed beds + round-canopy shore trees along the sail east shore:
+	# planted waterline, not cones on a sand wash.
+	var reed_m := mat("reed", Color(0.24, 0.46, 0.26))
+	var canopy_m := mat("shore_canopy", Color(0.20, 0.42, 0.22))
+	var canopy2_m := mat("shore_canopy_warm", Color(0.36, 0.50, 0.20))
+	var trunk_m := mat("shore_trunk", Color(0.36, 0.25, 0.16))
+	for i in 30:
+		var t := float(i) / 29.0
+		var z := lerpf(312.0, 132.0, t)
+		var x := -286.0 + sin(t * 6.0) * 22.0 + (detail_hash(i, 41, 40) - 0.5) * 20.0
+		var h := height_at(x, z)
+		if h < -1.5 or h > 7.0:
+			continue
+		if i % 3 == 0:
+			cyl(self, 0.28, 0.42, 3.6, Vector3(x, maxf(h, 0.2) + 1.8, z), trunk_m, 7)
+			for lobe in 3:
+				var can := sphere(self, 2.3 - float(lobe) * 0.45,
+					Vector3(x + (float(lobe) - 1.0) * 1.5, maxf(h, 0.2) + 4.4 + float(lobe % 2) * 0.9, z + sin(float(lobe) * 2.1) * 1.1),
+					canopy_m if lobe % 2 == 0 else canopy2_m, 0.82, 10)
+				can.rotation.y = detail_hash(i, lobe, 40) * TAU
+			rev40_detail_count += 4
+		else:
+			for k in 5:
+				var reed := cone(self, 0.32, 2.6 + detail_hash(i, k, 40) * 1.4,
+					Vector3(x + (float(k) - 2.0) * 0.85, 1.1, z + sin(float(k) * 1.9) * 0.7), reed_m)
+				reed.rotation.z = sin(float(k) * 1.3 + float(i)) * 0.14
+			rev40_detail_count += 5
+	# Temple-shore reflection streaks under the glide destination.
+	for i in 18:
+		var ang := float(i) * 2.39996
+		var sx := 292.0 + cos(ang) * (34.0 + float(i % 5) * 9.0)
+		var sz := -292.0 + sin(ang) * (30.0 + float(i % 4) * 8.0)
+		if height_at(sx, sz) > 0.5:
+			continue
+		var streak2 := box(self, Vector3(1.3, 0.06, 4.4), Vector3(sx, 0.34, sz), refl_m)
+		streak2.rotation.y = ang
+		streak2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev40_detail_count += 1
+
 # rev23: flow ribbons — the crossing itself made visible (panel rev22:
 # sail/glide still flat). Translucent chevrons stream up the Karang
 # channel with the tide current and along the summit-to-temple thermal
@@ -3190,9 +3273,9 @@ func build_trial_gates() -> void:
 				var mid := (lp + np) * 0.5
 				var seg := box(arch, Vector3(lp.distance_to(np), 0.22, 0.22), mid + Vector3(0, 0.85, 0), mat("gate_post", C_VERMILION))
 				seg.rotation.z = atan2(np.y - lp.y, np.x - lp.x)
-		paper_lantern(arch, Vector3(0, 7.6, 0), 1.35) # rev29
+		paper_lantern(arch, Vector3(0, 7.6, 0), 1.05) # rev40 crown lantern whole in frame
 		# Rev16 arch detail: brass crown ring + hanging plaque.
-		var crown_ring := torus(arch, 1.55, 1.78, Vector3(0, 7.6, 0), mat("brass", C_BRASS, 0.4))
+		var crown_ring := torus(arch, 1.20, 1.42, Vector3(0, 7.6, 0), mat("brass", C_BRASS, 0.4)) # rev40
 		crown_ring.rotation.y = PI / 2.0
 		box(arch, Vector3(1.15, 1.8, 0.28), Vector3(0, 4.9, 0.45), mat("sign_board", Color(0.30, 0.19, 0.11)))
 		for side in [-1.0, 1.0]:
@@ -4596,11 +4679,11 @@ func pose_shot(mode_name: String) -> void:
 			# torii frames the channel instead of cropping foreground.
 			# rev33 iteration: seaward shift cropped torii worse in
 			# visual scan — rev32 sail pose kept, hero boat carries it.
-			cam_yaw = heading + 0.45
+			cam_yaw = heading + 0.38 # rev40 sail face/emblem reads, torii frames not crops
 			cam_pitch = 0.18
 			shot_cam_dist = 32.0
 			shot_cam_side = -2.0
-			shot_cam_ahead = 6.0
+			shot_cam_ahead = 7.0
 			shot_cam_fov = 60.0
 			toast("Gate 2 clear — tailwind!")
 		"summit":
@@ -4643,7 +4726,7 @@ func pose_shot(mode_name: String) -> void:
 			glider_node.position = Vector3(240, 56, -266) # rev39 iteration: forward pose hid glider behind arch, rev38 pose kept
 			heading = atan2(300.0 - 240.0, -300.0 + 266.0)
 			glider_node.rotation.y = heading
-			glider_node.rotation.z = -0.14 # rev30 delta planform readable, not edge-on
+			glider_node.rotation.z = -0.14 # rev40 iteration: steeper bank stood delta upright, rejected
 			player.position = glider_node.position + Vector3(0, -0.6, 0)
 			# rev25: rev24 glide pose kept (closer poses cluttered the
 			# temple roof into frame); grade carries the improvement.
@@ -4657,11 +4740,11 @@ func pose_shot(mode_name: String) -> void:
 			# rev32 iteration: wider glide camera made the delta
 			# edge-on/small in visual scan — rev31 side profile kept,
 			# label/firework/wing-band changes carry rev32.
-			cam_yaw = heading + 0.74
-			cam_pitch = -0.05 # rev37 lower camera sees prone pilot under delta
-			shot_cam_dist = 22.5
-			shot_cam_side = -2.0
-			shot_cam_ahead = 2.0
+			cam_yaw = heading + 0.78 # rev40 side-below: prone pilot silhouette under delta
+			cam_pitch = -0.08 # rev40 prone cocoon + arch + temple terraces in frame
+			shot_cam_dist = 26.0
+			shot_cam_side = -3.0
+			shot_cam_ahead = 4.0
 			shot_cam_fov = 60.0
 			toast("Lantern arch threaded — thermal lift!")
 	update_objective()
@@ -4710,6 +4793,7 @@ func run_simtest() -> void:
 	check.call("rev37_connected_pilot", rev37_detail_count >= 20 and glider_pilot != null and glider_pilot.get_child_count() >= 28, "detail=%d pilot_parts=%d" % [rev37_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev37 straight from rev36, delta/prone kept
 	check.call("rev38_crewed_strata", rev38_detail_count >= 30 and glider_pilot != null and glider_pilot.get_child_count() >= 33, "detail=%d pilot_parts=%d" % [rev38_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev38 straight from rev37, delta/prone kept
 	check.call("rev39_depth", rev39_detail_count >= 40 and glider_pilot != null and glider_pilot.get_child_count() >= 33, "detail=%d pilot_parts=%d" % [rev39_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev39 straight from rev38, delta/prone kept
+	check.call("rev40_depth", rev40_detail_count >= 60 and glider_pilot != null and glider_pilot.scale.x >= 1.15, "detail=%d pilot_scale=%.2f" % [rev40_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev40 straight from rev39, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

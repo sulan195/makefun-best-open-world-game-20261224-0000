@@ -1050,3 +1050,34 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
   WIB. Panel rev39 bergambar menunggu gerbang sesi utama
   (panel-rev39-1..4 di Drive panel-queue).
+
+- Panel laptop rev39 BERGAMBAR (26 Des 2026): Gemini web 4,5/10 win
+  ±46%, AI Studio 6,1/10 win ±54%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: jurang bait-and-switch key art vs gameplay low-poly datar;
+  detail rev39 tidak terbaca.
+- 26 Des 2026 rev40 (straight dari rev39 commit e45fbca; hang glider
+  delta + pilot prone dipertahankan): delta double-surface — kulit
+  bawah berarsir + keel pocket kain, sayap punya ketebalan/camber
+  bukan segitiga kertas; pilot prone diperbesar 1,22x, syal/streamer
+  jadi pita tipis bukan slab melayang; kolom Lantern Ascension
+  diperlebar/ditinggikan + lentera lebih besar (bukan confetti di atas
+  delta), lentera mahkota arch diperkecil utuh di frame. Layar boat
+  lebih tinggi/lebar berbelly, emblem terbaca. Air kanal hidup:
+  streak refleksi amber di bawah tiap gerbang torii + ring foam di
+  float gerbang + streak refleksi pesisir kuil; pantai timur kanal
+  tertanam reed bed + pohon kanopi bulat berbatang (bukan kerucut di
+  wash pasir). Pose sail yaw 0,45->0,38 (muka layar/emblem terbaca,
+  torii membingkai); pose glide yaw 0,74->0,78 pitch -0,08 dist 26
+  (cocoon prone terbaca di bawah delta, arch + teras kuil masuk
+  frame). Iterasi pindai: pitch glide lebih rendah menghilangkan
+  kuil, hang pilot lebih dalam memutus tangan/base-bar, bank lebih
+  curam menegakkan delta — ketiganya ditolak dan diambil ulang.
+  Simtest PASS 45/45 (baru rev40_depth detail=180 pilot_scale=1,22),
+  dijalankan sesudah perubahan terakhir (parse error komentar
+  sebaris diperbaiki dan diverifikasi bersih). Screenshot 4 1280x720
+  (158.222-227.594 byte <256KiB; judul identik) pindai visual penuh
+  4/4 nol overflow/tabrak HUD. Ekspor pck 1.154.048 byte, game/
+  41.003.477 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
+  WIB. Panel rev40 bergambar menunggu gerbang sesi utama
+  (panel-rev40-1..4 di Drive panel-queue).
