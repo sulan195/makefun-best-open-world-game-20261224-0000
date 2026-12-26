@@ -1909,3 +1909,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit final 27 Des 06.00 WIB (T-1 jam). Panel rev75 bergambar
   menunggu gerbang sesi utama (panel-rev75-1..4 di Drive
   panel-queue).
+- Panel laptop rev75 BERGAMBAR (27 Des 2026): Gemini web 4,7/10 win
+  46-51%, AI Studio 6,0/10 win 63-64,5%, PERBAIKI DULU, diingat
+  TIDAK — Gemini turun tipis, AI Studio datar dari rev74.
+  Pembunuh: jurang key art vs gameplay primitif/kosong, komposisi
+  rapi tidak menciptakan daya tarik.
+- 27 Des 2026 rev76 (straight dari rev75 commit e87bffe; delta +
+  pilot prone + HUD dipertahankan): kamera kembali lebih dekat
+  sail+glide (parameter tuning straight, bukan restore rev lama),
+  landmark bebas HUD — sail dist 27->25 side -6,0 ahead 7,5
+  pitch 0,22 FOV 61 (perahu hero lebih besar, shrine Karang Crown
+  + mercusuar bebas minimap); glide dist 23->20 side -0,5 ahead 3
+  pitch -0,06 FOV 61 (delta/pilot prone lebih besar, pagoda
+  Last-Light bebas minimap). Iterasi pindai: sail dist 24 membuat
+  batu karang menelan frame kanan + mercusuar terpotong, dilonggarkan
+  ke 25. Simtest headless PASS 78/78 (baru rev76_camera_closer
+  sail_dist=25,0 glide_dist=20,0), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.488-256.939 byte <256KiB; judul
+  identik 200.936) pindai visual penuh sail+glide: subjek lebih
+  besar, landmark bebas HUD/minimap, delta+pilot prone utuh, nol
+  overflow/tabrak HUD. Ekspor pck 1.224.784 byte, game/
+  41.074.213 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00
+  WIB (T-1 jam). Panel rev76 bergambar menunggu gerbang sesi
+  utama (panel-rev76-1..4 di Drive panel-queue).
