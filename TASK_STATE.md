@@ -1256,3 +1256,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
   Panel rev47 bergambar menunggu gerbang sesi utama
   (panel-rev47-1..4 di Drive panel-queue).
+- Panel laptop rev47 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ~50%, AI Studio 6,4/10 win 63-66%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: jurang key art vs gameplay primitif/kosong.
+- 26 Des 2026 rev48 (straight dari rev47 commit b1c7112; delta +
+  pilot prone dipertahankan; ganti tuas GRADE & ATMOSFER, bukan
+  prop/subjek): zenit navy dalam + pita peach key art (sky_curve
+  0,035, fog_sky_affect 0,45->0,16 sesudah iterasi mauve), kabut
+  kedalaman berlapis FOG_MODE_DEPTH begin 90/end 1100 (cuaca fog
+  320/rain 520), ambient indigo dingin 0,34 vs sun peach hangat
+  (0,62+sun_h*1,35), rim light senja peach berlawanan sun puncak
+  golden hour, laut gelap navy-teal fresnel peach 0,68 + specular
+  glitter matahari + sparkle lentera diperkuat, glow 0,42,
+  saturasi 1,08/kontras 1,18 (iterasi pertama terlalu oranye
+  ditolak pindai). Simtest PASS 53/53 (baru rev48_grade
+  fog_end=1100 rim>=0,3 sat=1,08), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (160.821-230.131 byte <256KiB; judul
+  identik 200.936) pindai visual penuh 4/4 nol overflow/tabrak
+  HUD — sail/glide navy-peach, laut gelap streak amber, jalur
+  glitter glide. Ekspor pck 1.171.024 byte, game/ 41.020.453 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev48 bergambar menunggu gerbang sesi utama
+  (panel-rev48-1..4 di Drive panel-queue).
