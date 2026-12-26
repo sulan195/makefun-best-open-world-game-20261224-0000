@@ -160,6 +160,7 @@ var rev42_detail_count := 0 # rev42 prone anatomy, sunset sea lane, channel foam
 var rev43_detail_count := 0 # rev43 gate banners, single sail emblem, soft water, foreground lanterns
 var rev44_detail_count := 0 # rev44 terraced karang, distant lantern sails, crafted boat/pilot
 var rev45_detail_count := 0 # rev45 carved shore falls, horizon beacons, readable prone pilot
+var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -685,6 +686,7 @@ func _ready() -> void:
 	build_rev43_depth()
 	build_rev44_depth()
 	build_rev45_depth()
+	build_rev46_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -3479,6 +3481,147 @@ func build_rev45_depth() -> void:
 			rev45_detail_count += 2
 		rev45_detail_count += 4
 
+
+# rev46 depth: BIG layered subjects in both judged frames (panel
+# rev45 Gemini 5.1/win ~52, AI Studio 6.6/win 62-65, gameplay still
+# primitive/empty). Sail east shore becomes a terraced shrine
+# village (tiered roofs, lantern strings, pine canopies) over
+# layered wave crests; glide horizon gains layered island
+# mountains, broad dusk cloud bands and crest rows on the sea so
+# sky/sea are composed, not flat wash. Straight from rev45;
+# hang-glider delta + prone pilot untouched.
+func build_rev46_depth() -> void:
+	var wall_m := mat("rev46_wall", Color(0.92, 0.80, 0.62))
+	var roof_m := mat("rev46_roof", Color(0.62, 0.20, 0.14))
+	var roof2_m := mat("rev46_roof_teal", Color(0.10, 0.42, 0.44))
+	var wood_m := mat("rev46_wood", Color(0.36, 0.22, 0.13))
+	var pine_m := mat("rev46_pine", Color(0.13, 0.38, 0.22))
+	var moss_m := mat("rev46_moss", Color(0.24, 0.50, 0.26))
+	var stone_m := mat("rev46_stone", Color(0.58, 0.50, 0.44))
+	# Terraced shrine village climbing the sail east shore.
+	for spec in [[-278.0, 268.0, 1.55], [-272.0, 236.0, 1.35], [-276.0, 204.0, 1.65],
+			[-268.0, 174.0, 1.25], [-282.0, 146.0, 1.45], [-262.0, 292.0, 1.15]]:
+		var hx: float = spec[0]
+		var hz: float = spec[1]
+		var hs: float = spec[2]
+		var hh := height_at(hx, hz)
+		if hh < 1.5:
+			continue
+		var house := Node3D.new()
+		house.position = Vector3(hx, hh, hz)
+		house.rotation.y = -0.55
+		house.scale = Vector3.ONE * hs
+		add_child(house)
+		var terrace := cyl(house, 7.5, 8.6, 1.6, Vector3(0, 0.4, 0), stone_m, 10)
+		terrace.scale = Vector3(1.25, 1.0, 0.9)
+		box(house, Vector3(8.5, 5.2, 7.0), Vector3(0, 3.8, 0), wall_m)
+		for wx in [-2.6, 0.0, 2.6]:
+			box(house, Vector3(1.5, 2.0, 0.25), Vector3(wx, 4.0, -3.62),
+				mat("rev46_window", Color(1.0, 0.72, 0.30), 0.4, 1.15))
+			rev46_detail_count += 1
+		var roof1 := cone(house, 7.4, 3.4, Vector3(0, 8.0, 0), roof_m)
+		roof1.scale = Vector3(1.22, 1.0, 0.95)
+		box(house, Vector3(4.6, 2.6, 4.0), Vector3(0, 9.4, 0), wall_m)
+		var roof2 := cone(house, 4.6, 2.8, Vector3(0, 12.0, 0), roof2_m)
+		roof2.scale = Vector3(1.22, 1.0, 0.95)
+		sphere(house, 0.55, Vector3(0, 13.8, 0), mat("gate_flag", C_GOLD), 1.0, 10)
+		for lx in [-4.6, 4.6]:
+			paper_lantern(house, Vector3(lx, 5.6, -3.4), 0.85, lx < 0.0)
+			rev46_detail_count += 1
+		for px in [-6.8, 6.8]:
+			cyl(house, 0.35, 0.5, 4.6, Vector3(px, 2.6, 2.8), wood_m, 7)
+			var canopy := sphere(house, 3.4, Vector3(px, 7.6, 2.8), pine_m, 0.62, 12)
+			canopy.scale = Vector3(1.25, 0.62, 1.0)
+			var canopy2 := sphere(house, 2.4, Vector3(px + 1.2, 9.4, 2.2), moss_m, 0.6, 12)
+			canopy2.scale = Vector3(1.2, 0.6, 1.0)
+			rev46_detail_count += 3
+		rev46_detail_count += 7
+	# Layered wave crests: foam crescents in rows on the sail channel
+	# and the glide sea, so water carries scale and direction.
+	var crest_m := StandardMaterial3D.new()
+	crest_m.albedo_color = Color(0.78, 0.96, 0.94, 0.18)
+	crest_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	crest_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var crest2_m := StandardMaterial3D.new()
+	crest2_m.albedo_color = Color(0.45, 0.85, 0.82, 0.12)
+	crest2_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	crest2_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for row in 7:
+		var cz := 330.0 - float(row) * 34.0
+		for k in 5:
+			var cx := -392.0 + float(k) * 22.0 + float(row % 2) * 9.0
+			if height_at(cx, cz) > -0.5:
+				continue
+			var crest := torus(self, 4.6, 5.4, Vector3(cx, 0.55, cz),
+				crest_m if k % 2 == 0 else crest2_m)
+			crest.scale = Vector3(1.5, 0.16, 0.55)
+			crest.rotation.y = 0.35
+			crest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev46_detail_count += 1
+	for row2 in 6:
+		var gz := -300.0 - float(row2) * 42.0
+		for k2 in 7:
+			var gx := -140.0 + float(k2) * 58.0 + float(row2 % 2) * 24.0
+			if height_at(gx, gz) > -0.5:
+				continue
+			var crest_g := torus(self, 9.0, 10.2, Vector3(gx, 0.55, gz),
+				crest_m if k2 % 2 == 0 else crest2_m)
+			crest_g.scale = Vector3(1.7, 0.14, 0.5)
+			crest_g.rotation.y = -0.22
+			crest_g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev46_detail_count += 1
+	# Layered island mountains on the glide horizon: indigo silhouettes
+	# with warm rim caps and lantern dots, three depth planes.
+	var far_m := mat("rev46_far_isle", Color(0.24, 0.22, 0.38))
+	var mid_m := mat("rev46_mid_isle", Color(0.30, 0.26, 0.34))
+	var rim_m := mat("rev46_rim", Color(0.98, 0.58, 0.34), 0.8, 0.35)
+	for spec3 in [[-120.0, -405.0, 58.0, 44.0], [40.0, -430.0, 78.0, 56.0],
+			[210.0, -410.0, 64.0, 48.0], [360.0, -390.0, 52.0, 38.0],
+			[-270.0, -385.0, 48.0, 34.0]]:
+		var ix: float = spec3[0]
+		var iz: float = spec3[1]
+		var ir: float = spec3[2]
+		var ih: float = spec3[3]
+		var isle := cone(self, ir, ih, Vector3(ix, ih * 0.32, iz), far_m)
+		isle.scale = Vector3(1.45, 1.0, 0.8)
+		var shoulder := cone(self, ir * 0.62, ih * 0.66,
+			Vector3(ix + ir * 0.55, ih * 0.22, iz + 14.0), mid_m)
+		shoulder.scale = Vector3(1.3, 1.0, 0.8)
+		var cap := cone(self, ir * 0.20, ih * 0.24, Vector3(ix, ih * 0.80, iz), rim_m)
+		cap.scale = Vector3(1.45, 1.0, 0.8)
+		for dot in 4:
+			paper_lantern(self, Vector3(ix - ir * 0.5 + float(dot) * ir * 0.32,
+				ih * (0.16 + 0.10 * float(dot % 2)), iz + ir * 0.42), 1.6, dot % 2 == 0)
+			rev46_detail_count += 1
+		rev46_detail_count += 3
+	# Broad dusk cloud bands across the glide sky: layered flattened
+	# masses, peach underside over indigo top, composed not empty.
+	var cloud_top := StandardMaterial3D.new()
+	cloud_top.albedo_color = Color(0.30, 0.26, 0.48, 0.08)
+	cloud_top.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_top.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var cloud_under := StandardMaterial3D.new()
+	cloud_under.albedo_color = Color(0.99, 0.62, 0.42, 0.07)
+	cloud_under.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_under.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for spec4 in [[-160.0, 168.0, -430.0, 95.0], [60.0, 188.0, -470.0, 120.0],
+			[280.0, 158.0, -410.0, 84.0], [-330.0, 146.0, -380.0, 72.0],
+			[-420.0, 168.0, 60.0, 90.0], [-460.0, 144.0, 260.0, 76.0]]:
+		var bx: float = spec4[0]
+		var by: float = spec4[1]
+		var bz: float = spec4[2]
+		var bw: float = spec4[3]
+		var under := sphere(self, bw * 0.5, Vector3(bx, by, bz), cloud_under, 0.16, 16)
+		under.scale = Vector3(1.0, 0.16, 0.34)
+		under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var top := sphere(self, bw * 0.44, Vector3(bx + bw * 0.08, by + bw * 0.07, bz), cloud_top, 0.18, 16)
+		top.scale = Vector3(1.0, 0.18, 0.34)
+		top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var puff := sphere(self, bw * 0.26, Vector3(bx - bw * 0.30, by + bw * 0.05, bz + 6.0), cloud_under, 0.22, 14)
+		puff.scale = Vector3(1.0, 0.22, 0.4)
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev46_detail_count += 3
+
 # rev23: flow ribbons — the crossing itself made visible (panel rev22:
 # sail/glide still flat). Translucent chevrons stream up the Karang
 # channel with the tide current and along the summit-to-temple thermal
@@ -5113,6 +5256,7 @@ func run_simtest() -> void:
 	check.call("rev43_depth", rev43_detail_count >= 40 and glider_pilot != null and glider_pilot.scale.x >= 1.20, "detail=%d pilot_scale=%.2f" % [rev43_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev43 straight from rev42, delta/prone kept
 	check.call("rev44_depth", rev44_detail_count >= 50 and glider_pilot != null and glider_pilot.scale.x >= 1.20, "detail=%d pilot_scale=%.2f" % [rev44_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev44 straight from rev43, delta/prone kept
 	check.call("rev45_depth", rev45_detail_count >= 50 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev45_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev45 straight from rev44, delta/prone kept
+	check.call("rev46_depth", rev46_detail_count >= 90 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev46_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev46 straight from rev45, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
