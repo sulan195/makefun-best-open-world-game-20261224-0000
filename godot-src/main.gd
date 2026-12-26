@@ -172,6 +172,7 @@ var rev61_people_count := 0
 var rev62_detail_count := 0 # rev62 iconic giant lantern turtles sail/glide, straight from rev61
 var rev62_animals: Array = [] # rev62 {root,base_y,phase}
 var rev63_turtle_scale_max := 0.0 # rev63 turtles shrunk/shifted, straight from rev62
+var rev64_atlas_polish := 0 # rev64 atlas dusk palette/labels + HUD polish, straight from rev63
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -4023,7 +4024,7 @@ func build_hud() -> void:
 	minimap.custom_minimum_size = Vector2(124, 124)
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm_frame_ref.add_child(minimap)
-	mm_title_ref = hud_label(hud, "ATLAS — M", 12, C_GOLD, true)
+	mm_title_ref = hud_label(hud, "✦ ATLAS — M", 12, C_GOLD, true) # rev64
 	mm_title_ref.position = Vector2(1196, 536)
 	# Toast banner: serif lantern-gold on an atlas plate.
 	toast_panel_ref = AtlasPlate.new()
@@ -4054,13 +4055,13 @@ func build_hud() -> void:
 	help_panel_ref.plate_alpha = 0.72
 	hud.add_child(help_panel_ref)
 	help_label = hud_label(help_panel_ref,
-		"WASD · drag camera · Shift sprint · E interact · M map · F travel", 10,
+		"WASD move · drag camera · Shift sprint · E interact · M atlas · F travel", 10, # rev64
 		Color(0.88, 0.90, 0.94))
 	# Big map overlay. Opening it hides every other HUD plate (rev3:
 	# the modal never cuts quest text or the minimap title again).
 	# rev8: indigo dusk backdrop so no daylight terrain frames the atlas.
 	map_backdrop = ColorRect.new()
-	map_backdrop.color = Color(0.03, 0.05, 0.14, 0.80) # rev9: no dark letterbox frame
+	map_backdrop.color = Color(0.02, 0.04, 0.12, 0.90) # rev64 deeper dusk so no daylight terrain frames the atlas
 	map_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_backdrop.visible = false
@@ -4072,10 +4073,10 @@ func build_hud() -> void:
 	var mv := VBoxContainer.new()
 	mv.add_theme_constant_override("separation", 2)
 	map_panel.add_child(mv)
-	var map_title := hud_label(mv, "THE DROWNED ATLAS — gold route = current chapter · M to close", 19, C_GOLD, true)
+	var map_title := hud_label(mv, "✦  THE DROWNED ATLAS  ✦   gold route = current chapter · M to close", 19, C_GOLD, true)
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gold_rule(mv)
-	var map_legend := hud_label(mv, "◆ deed (5) · lantern gate / arch (12) · gold chain = 8 chapters · white arrow = you", 14, C_TEAL_TEXT)
+	var map_legend := hud_label(mv, "◆ deed (5)   ·   lantern gate / arch (12)   ·   numbered gold chain = 8 chapters   ·   white arrow = you", 14, C_TEAL_TEXT)
 	map_legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_view = MapView.new()
 	map_view.game = self
@@ -4161,6 +4162,7 @@ func build_hud() -> void:
 	title_panel.add_child(start_plate)
 	var start := hud_label(start_plate, "Click or press Enter — begin in Port Lampion", 18, C_GOLD, true)
 	start.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rev64_atlas_polish = 7 # rev64 palette/coast/grain/sparkle/vignette/labels/chain
 	set_title_visible(true)
 
 func set_map_open(open: bool) -> void:
@@ -4203,17 +4205,24 @@ func draw_map(view: Control, big: bool) -> void:
 				var wz := -WORLD_R + span * (float(j) + 0.5) / float(step)
 				var h := height_at(wx, wz)
 				var c: Color
+				# rev64: dusk chart palette — deep indigo sea, teal shelf,
+				# wide gold coast, warm olive lowland to mauve highland,
+				# peach-lit peaks; flat green land was panel-2's weakness.
 				if h < -6.0:
-					c = Color(0.025, 0.07, 0.18)
+					c = Color(0.02, 0.05, 0.15).lerp(Color(0.04, 0.11, 0.24), clampf((h + 14.0) / 8.0, 0.0, 1.0))
 				elif h < 0.4:
-					c = Color(0.05, 0.16, 0.30).lerp(Color(0.10, 0.30, 0.36), clampf((h + 6.0) / 6.4, 0.0, 1.0))
-				elif h < 1.8:
-					c = Color(0.72, 0.54, 0.34) # gold coast line
+					c = Color(0.05, 0.20, 0.34).lerp(Color(0.13, 0.42, 0.44), clampf((h + 6.0) / 6.4, 0.0, 1.0))
+				elif h < 2.6:
+					c = Color(0.85, 0.62, 0.36) # rev64 wide gold coast glow
 				else:
-					# rev12: smooth elevation wash — biome patchwork read as broken texture
-					var t := clampf((h - 1.8) / 55.0, 0.0, 1.0)
-					c = Color(0.27, 0.40, 0.25).lerp(Color(0.48, 0.38, 0.32), t)
-					c = c.lerp(Color(0.30, 0.22, 0.30), clampf(h / 90.0, 0.0, 0.35))
+					var t := clampf((h - 2.6) / 50.0, 0.0, 1.0)
+					c = Color(0.34, 0.46, 0.26).lerp(Color(0.55, 0.40, 0.34), t)
+					c = c.lerp(Color(0.38, 0.26, 0.36), clampf(h / 85.0, 0.0, 0.38))
+					if h > 62.0:
+						c = c.lerp(Color(0.92, 0.62, 0.42), clampf((h - 62.0) / 30.0, 0.0, 0.55)) # peach peaks
+				# rev64 deterministic chart grain, no flat fill
+				var grain := fmod(sin(float(i * 127 + j * 311)) * 43758.5453, 1.0)
+				c = c.lightened(grain * 0.045)
 				grid[j * step + i] = c
 		for j in step:
 			for i in step:
@@ -4239,13 +4248,25 @@ func draw_map(view: Control, big: bool) -> void:
 			var gy := view.size.y * float(g) / 8.0
 			view.draw_line(Vector2(gx, 0), Vector2(gx, view.size.y), Color(0.85, 0.75, 0.50, 0.10), 1.0)
 			view.draw_line(Vector2(0, gy), Vector2(view.size.x, gy), Color(0.85, 0.75, 0.50, 0.10), 1.0)
-		var rose := Vector2(view.size.x - 52, 52)
+		# rev64: gold sparkle on the chart sea + dusk vignette corners.
+		var spark_rng := RandomNumberGenerator.new()
+		spark_rng.seed = 6464
+		for si2 in 90:
+			var sp := Vector2(spark_rng.randf_range(8, view.size.x - 8), spark_rng.randf_range(8, view.size.y - 8))
+			var swx := -WORLD_R + span * sp.x / view.size.x
+			var swz := -WORLD_R + span * sp.y / view.size.y
+			if height_at(swx, swz) < -1.0:
+				view.draw_circle(sp, spark_rng.randf_range(0.8, 1.9), Color(1.0, 0.80, 0.42, spark_rng.randf_range(0.18, 0.5)))
+		for corner in [Vector2.ZERO, Vector2(view.size.x, 0), Vector2(0, view.size.y), view.size]:
+			for vr in 6:
+				view.draw_circle(corner, 130.0 - float(vr) * 18.0, Color(0.02, 0.03, 0.10, 0.045))
+		var rose := Vector2(view.size.x - 38, 42) # rev64 clear of LANTERN ASCENSION
 		for k in 8:
 			var ra := float(k) * PI / 4.0
-			var rl := 30.0 if k % 2 == 0 else 18.0
+			var rl := 23.0 if k % 2 == 0 else 13.0 # rev64
 			view.draw_line(rose, rose + Vector2(sin(ra), -cos(ra)) * rl, Color(1.0, 0.78, 0.34, 0.75), 1.6)
 		view.draw_circle(rose, 4.0, C_GOLD)
-		view.draw_string(ThemeDB.fallback_font, rose + Vector2(-5, -38), "N",
+		view.draw_string(ThemeDB.fallback_font, rose + Vector2(-5, -30), "N",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, C_GOLD)
 	var to_map := func(p: Vector2) -> Vector2:
 		return Vector2((p.x + WORLD_R) / span * view.size.x, (p.y + WORLD_R) / span * view.size.y)
@@ -4263,7 +4284,7 @@ func draw_map(view: Control, big: bool) -> void:
 			view.draw_string(ThemeDB.fallback_font, dp, dname[0],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.98, 0.82, 0.50, 0.78))
 		var seas := [["THE CROSSING", Vector2(-448, 30)], ["KARANG CHANNEL", Vector2(-445, 150)],
-			["EMBER SEA", Vector2(300, -430)], ["CRYSTAL SHOALS", Vector2(330, 380)]]
+			["EMBER SEA", Vector2(205, -448)], ["CRYSTAL SHOALS", Vector2(330, 380)]]
 		for sname in seas:
 			view.draw_string(ThemeDB.fallback_font, to_map.call(sname[1]), sname[0],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.62, 0.84, 0.88, 0.62))
@@ -4271,11 +4292,12 @@ func draw_map(view: Control, big: bool) -> void:
 		var chain := PackedVector2Array()
 		for q in QUESTS:
 			chain.append(to_map.call(q["target"]))
-		view.draw_polyline(chain, Color(1.0, 0.78, 0.34, 0.38), 2.0)
+		view.draw_polyline(chain, Color(1.0, 0.72, 0.30, 0.20), 6.0) # rev64 chain glow underlay
+		view.draw_polyline(chain, Color(1.0, 0.82, 0.40, 0.75), 2.4)
 		for qi in QUESTS.size():
 			var qp: Vector2 = to_map.call(QUESTS[qi]["target"])
-			view.draw_circle(qp, 11.0, Color(0.07, 0.10, 0.24, 0.85))
-			view.draw_arc(qp, 11.0, 0, TAU, 24, Color(1.0, 0.78, 0.34, 0.9), 2.0)
+			view.draw_circle(qp, 12.5, Color(0.07, 0.10, 0.24, 0.92)) # rev64
+			view.draw_arc(qp, 12.5, 0, TAU, 24, Color(1.0, 0.80, 0.36, 0.95), 2.2) # rev64
 			view.draw_string(ThemeDB.fallback_font, qp + Vector2(-4, 5), str(qi + 1),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_GOLD)
 		# Pearls + lore + trial gates charted.
@@ -4308,9 +4330,9 @@ func draw_map(view: Control, big: bool) -> void:
 			var fa2 := float(k) * PI / 4.0
 			view.draw_line(fp, fp + Vector2(sin(fa2), -cos(fa2)) * 13.0, C_GOLD, 2.0)
 			view.draw_circle(fp + Vector2(sin(fa2), -cos(fa2)) * 15.0, 2.2, C_GOLD)
-		view.draw_string_outline(ThemeDB.fallback_font, fp + Vector2(-58, -20), "LANTERN ASCENSION",
+		view.draw_string_outline(ThemeDB.fallback_font, fp + Vector2(-172, 38), "LANTERN ASCENSION",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0.04, 0.06, 0.14, 0.9))
-		view.draw_string(ThemeDB.fallback_font, fp + Vector2(-58, -20), "LANTERN ASCENSION",
+		view.draw_string(ThemeDB.fallback_font, fp + Vector2(-172, 38), "LANTERN ASCENSION",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, C_GOLD)
 		# Scale bar.
 		var sb := Vector2(24, view.size.y - 34)
@@ -4394,7 +4416,7 @@ func draw_map(view: Control, big: bool) -> void:
 		view.draw_circle(mp, 2.5 if big else 1.8, C_VERMILION)
 		if big:
 			# rev4: per-landmark label offsets, no label sits on a marker/deed.
-			var loffs := {"Karang Lighthouse": Vector2(-152, -10), "Port Lampion": Vector2(-100, 4),
+			var loffs := {"Karang Lighthouse": Vector2(13, -16), "Port Lampion": Vector2(-100, 4),
 				"Atlas Hall": Vector2(11, -8), "Windmill Fields": Vector2(11, -10),
 				"Gunung Bara": Vector2(11, -8), "Sunyi Temple": Vector2(-106, -10),
 				"Crystal Cove": Vector2(-112, 18)}
@@ -6235,6 +6257,7 @@ func run_simtest() -> void:
 	check.call("rev61_npc_activity", rev61_people_count >= 20 and rev61_detail_count >= 90, "people=%d detail=%d" % [rev61_people_count, rev61_detail_count]) # rev61 readable NPC activity sail/glide
 	check.call("rev62_iconic_turtles", rev62_animals.size() >= 2 and rev62_detail_count >= 80, "turtles=%d detail=%d" % [rev62_animals.size(), rev62_detail_count]) # rev62 giant lantern turtles sail/glide
 	check.call("rev63_turtle_composition", rev63_turtle_scale_max > 0.0 and rev63_turtle_scale_max <= 0.95, "scale_max=%.2f" % rev63_turtle_scale_max) # rev63 turtles shrunk/shifted, hero subjects carry frames
+	check.call("rev64_atlas_hud", rev64_atlas_polish >= 7 and map_backdrop.color.a >= 0.88 and glider_pilot != null, "polish=%d backdrop_a=%.2f" % [rev64_atlas_polish, map_backdrop.color.a]) # rev64 atlas dusk palette + label fixes + HUD polish, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

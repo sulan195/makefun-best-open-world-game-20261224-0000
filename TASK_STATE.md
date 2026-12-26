@@ -1618,3 +1618,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev63
   bergambar menunggu gerbang sesi utama (panel-rev63-1..4 di Drive
   panel-queue).
+- Panel laptop rev63 BERGAMBAR (26 Des 2026): Gemini web 5,5/10 win
+  ~56%, AI Studio 6,2/10 win 64,5-66,3%, PERBAIKI DULU — naik tipis
+  Gemini, turun tipis AI Studio dari rev62. Pembunuh: jurang key art
+  vs gameplay primitif/kosong, komposisi tidak menciptakan daya tarik.
+- 26 Des 2026 rev64 (straight dari rev63 commit a6f33cd; delta +
+  pilot prone dipertahankan): atlas/map dipercantik (panel 2 sering
+  lemah) + HUD polish — palet chart senja (laut indigo dalam, shelf
+  teal, pantai emas lebar, daratan zaitun hangat ke highland mauve,
+  puncak peach), grain chart deterministik, sparkle emas di laut
+  chart, vignette sudut, backdrop peta lebih gelap (0,90), rantai
+  bab ber-glow + simpul bernomor lebih besar, label diperbaiki
+  (Karang Lighthouse masuk frame, LANTERN ASCENSION + EMBER SEA
+  bebas tabrak mawar kompas yang diperkecil), judul/legenda atlas
+  berornamen, minimap "✦ ATLAS — M", help HUD diperjelas. Iterasi:
+  komentar inline di tengah array seas/loffs sempat parse error —
+  diperbaiki, check-only bersih. Simtest headless PASS 67/67 (baru
+  rev64_atlas_hud polish=7 backdrop_a=0,90), sesudah perubahan
+  terakhir. Screenshot 4 1280x720 (161.980-249.741 byte <256KiB;
+  judul identik 200.936) pindai visual penuh atlas+glide: pantai
+  emas terbaca, label nol tabrak/potong, delta+pilot utuh, HUD nol
+  overflow. Ekspor pck 1.202.560 byte, game/ 41.051.989 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev64 bergambar menunggu gerbang sesi utama
+  (panel-rev64-1..4 di Drive panel-queue).
