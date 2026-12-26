@@ -1760,3 +1760,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00 WIB
   (T-1 jam). Panel rev69 bergambar menunggu gerbang sesi utama
   (panel-rev69-1..4 di Drive panel-queue).
+- Panel laptop rev69 BERGAMBAR (26 Des 2026): Gemini web 5,1/10 win
+  ~53%, AI Studio 6,0/10 win ~64%, PERBAIKI DULU, diingat TIDAK
+  — turun tipis dari rev68. Pembunuh: jurang key art vs gameplay
+  primitif/kosong, saturasi tenang tidak menciptakan daya tarik.
+- 26 Des 2026 rev70 (straight dari rev69 commit d352adb; delta +
+  pilot prone + HUD dipertahankan): langit senja diperkuat lagi
+  arah rev59 terbaik — sky_curve 0,07->0,09, sky_energy
+  1,15->1,22, sun_angle_max 26->30, horizon burnt-peach lebih
+  dalam, halo matahari kedua lebih lebar (r360 alpha 0,07),
+  7 god-ray wedges dari matahari rendah, 6 bank awan horizon
+  rendah melintasi busur sail NW + glide NE, 11 cirrus rose
+  tier kedua, glow horizon diperlebar; alpha moderat supaya
+  tidak liar seperti rev68, saturasi tenang rev69 dipertahankan.
+  Catatan: /tmp penuh 100% oleh folder ekspor rev lama membuat
+  Xvfb gagal start; folder ekspor /tmp lama dibersihkan.
+  Simtest headless PASS 72/72 (baru rev70_sunset_sky detail=110
+  sky_curve=0,09 energy=1,22), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.756-254.628 byte <256KiB; judul
+  identik 200.936) pindai visual penuh sail+glide: strata awan
+  senja terbaca kedua frame, delta+pilot prone utuh, nol
+  overflow/tabrak HUD. Ekspor pck 1.211.488 byte, game/
+  41.060.917 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00
+  WIB (T-1 jam). Panel rev70 bergambar menunggu gerbang sesi
+  utama (panel-rev70-1..4 di Drive panel-queue).

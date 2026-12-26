@@ -180,6 +180,7 @@ var rev66_petal_max := 0.0
 var rev67_detail_count := 0 # rev67 contact shadows sail/glide, straight from rev66
 var rev67_glider_shadow: MeshInstance3D = null
 var rev68_detail_count := 0 # rev68 vivid water/vegetation sail/glide, straight from rev67
+var rev70_detail_count := 0 # rev70 stronger sunset sky sail/glide, straight from rev69
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -764,6 +765,7 @@ func _ready() -> void:
 	build_rev66_depth()
 	build_rev67_depth()
 	build_rev68_depth()
+	build_rev70_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -783,9 +785,9 @@ func build_environment() -> void:
 	sky_mat.sky_horizon_color = C_PEACH
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
 	sky_mat.ground_horizon_color = Color(0.78, 0.55, 0.45) # rev5: ground horizon = fog peach, seam dissolves
-	sky_mat.sky_curve = 0.07 # rev59 taller peach band toward key art (rev48 0.035 was a sliver)
-	sky_mat.sky_energy_multiplier = 1.15 # rev59 sunset sky luminance toward key art
-	sky_mat.sun_angle_max = 26.0 # rev59 broad low-sun glow in the sky shader
+	sky_mat.sky_curve = 0.09 # rev70 taller peach band, rev59 sky direction pushed further
+	sky_mat.sky_energy_multiplier = 1.22 # rev70 sunset sky luminance up, saturation kept calm rev69
+	sky_mat.sun_angle_max = 30.0 # rev70 broader low-sun glow in the sky shader
 	sky_mat.sun_curve = 0.06
 	sky.sky_material = sky_mat
 	e.sky = sky
@@ -4931,7 +4933,7 @@ func update_world(delta: float) -> void:
 	rim.light_energy = 0.16 + dusk_rim(sun_h) * 0.34
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
 	sky_mat.sky_top_color = Color(0.04, 0.08, 0.26).lerp(Color(0.10, 0.20, 0.46), clampf(sun_h * 1.4, 0, 1)) # rev59 navy zenith, not near-black (panel: flat dark sky)
-	sky_mat.sky_horizon_color = Color(1.0, 0.52, 0.28).lerp(Color(0.94, 0.58, 0.38), clampf(sun_h * 1.5, 0, 1)) # rev59 burnt-peach horizon toward key art
+	sky_mat.sky_horizon_color = Color(1.0, 0.50, 0.26).lerp(Color(0.96, 0.56, 0.34), clampf(sun_h * 1.5, 0, 1)) # rev70 deeper burnt-peach horizon, rev59 direction
 	env.environment.fog_light_color = Color(0.40, 0.34, 0.42).lerp(Color(0.42, 0.42, 0.52), clampf(sun_h, 0, 1)) # rev48 warm haze layers
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
@@ -6239,6 +6241,59 @@ func build_rev68_depth() -> void:
 					bloom_mats[(i + b2 + row) % 3], 0.9, 8)
 			rev68_detail_count += 6
 
+func build_rev70_depth() -> void:
+	# rev70 stronger sunset sky (panel rev69 pictured: Gemini
+	# 5.1/~53, AI Studio 6.0/~64; rev59 dramatic sky was the
+	# best Gemini direction 5.6/57, rev65 particles 5.7/57.5).
+	# Straight from rev69 calm saturation: a second wider sun
+	# halo, soft god-ray wedges fanning from the low sun, low
+	# horizon cloud banks veiling the disc in both judged
+	# frames, and rose cirrus higher up. Alphas stay moderate
+	# so it does not read wild like rev68. Delta/prone/HUD kept.
+	var sun_az := 3.52
+	var sun_pos := Vector3(sin(sun_az) * 1040.0, 195.0, cos(sun_az) * 1040.0)
+	var halo3 := sphere(self, 360.0, sun_pos, rev59_sky_mat(Color(1.0, 0.50, 0.27, 0.07)), 1.0, 32)
+	halo3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rev70_detail_count += 1
+	# God-ray wedges: long thin warm slabs fanning up from sun.
+	var ray_mat := rev59_sky_mat(Color(1.0, 0.62, 0.36, 0.10))
+	for i in 7:
+		var spread := (float(i) - 3.0) * 0.16
+		var az := sun_az + spread
+		var p := Vector3(sin(az) * 1010.0, 300.0 + absf(spread) * 160.0, cos(az) * 1010.0)
+		var ray := sphere(self, 46.0, p, ray_mat, 0.10, 20)
+		ray.scale = Vector3(4.6, 1.0, 1.0)
+		ray.rotation.y = -az
+		ray.rotation.z = spread * 1.6
+		ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev70_detail_count += 1
+	# Low horizon banks across sail (NW) and glide (NE) arcs.
+	var low_banks := [
+		[2.55, 920.0, 78.0, 360.0], [2.95, 900.0, 64.0, 340.0],
+		[3.30, 930.0, 84.0, 380.0], [3.78, 900.0, 70.0, 350.0],
+		[4.12, 920.0, 88.0, 370.0], [4.45, 900.0, 76.0, 330.0],
+	]
+	for i in low_banks.size():
+		var bk: Array = low_banks[i]
+		rev59_cloud_bank(bk[0], bk[1], bk[2], bk[3], i + 31)
+		rev70_detail_count += 15
+	# Higher rose cirrus, second tier above rev59 streaks.
+	for i in 11:
+		var az2 := 2.30 + float(i) * 0.22
+		var p2 := Vector3(sin(az2) * 1030.0, 500.0 + sin(float(i) * 1.9) * 48.0, cos(az2) * 1030.0)
+		var streak := sphere(self, 54.0, p2, rev59_sky_mat(Color(0.98, 0.62, 0.50, 0.24)), 0.06, 16)
+		streak.scale.x = 4.0
+		streak.rotation.y = -az2 + 0.10
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev70_detail_count += 1
+	# Warm horizon glow widened under the sun.
+	var glow2 := sphere(self, 150.0, Vector3(sin(sun_az) * 990.0, 26.0, cos(sun_az) * 990.0),
+		rev59_sky_mat(Color(1.0, 0.53, 0.28, 0.26)), 0.13, 24)
+	glow2.scale.x = 5.2
+	glow2.rotation.y = -sun_az
+	glow2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rev70_detail_count += 1
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -6506,6 +6561,7 @@ func run_simtest() -> void:
 	check.call("rev66_soft_pathlight", rev66_detail_count >= 60 and rev66_petal_max > 0.0 and rev66_petal_max <= 0.34 and glider_pilot != null, "detail=%d petal_max=%.2f" % [rev66_detail_count, rev66_petal_max]) # rev66 particles softened + lantern path light sail/glide, delta/prone kept
 	check.call("rev67_contact_shadows", rev67_detail_count >= 110 and rev67_glider_shadow != null and sun.shadow_opacity <= 0.75 and sun.shadow_blur <= 1.8 and glider_pilot != null, "detail=%d blur=%.1f opacity=%.2f" % [rev67_detail_count, sun.shadow_blur, sun.shadow_opacity]) # rev67 contact/blob shadows + tighter directional shadow sail/glide, delta/prone kept
 	check.call("rev69_saturation_tuned", rev68_detail_count >= 120 and C_PINE.g >= 0.40 and C_PINE.g <= 0.44 and C_SEA.g >= 0.32 and C_SEA.g <= 0.35 and env.environment.adjustment_saturation <= 1.09 and glider_pilot != null, "detail=%d pine_g=%.2f sea_g=%.2f sat=%.2f" % [rev68_detail_count, C_PINE.g, C_SEA.g, env.environment.adjustment_saturation]) # rev69 saturation pulled toward rev67 point straight from rev68, shrubs/reeds/delta/prone kept
+	check.call("rev70_sunset_sky", rev70_detail_count >= 80 and sky_mat.sky_curve >= 0.085 and sky_mat.sky_energy_multiplier >= 1.18 and glider_pilot != null, "detail=%d sky_curve=%.2f energy=%.2f" % [rev70_detail_count, sky_mat.sky_curve, sky_mat.sky_energy_multiplier]) # rev70 stronger sunset sky straight from rev69, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
