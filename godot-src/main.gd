@@ -163,6 +163,7 @@ var rev44_detail_count := 0 # rev44 terraced karang, distant lantern sails, craf
 var rev45_detail_count := 0 # rev45 carved shore falls, horizon beacons, readable prone pilot
 var rev49_detail_count := 0 # rev49 sky lantern river + giant whale, straight from rev48
 var rev56_detail_count := 0 # rev56 layered background silhouettes sail/glide, straight from rev55
+var rev57_detail_count := 0 # rev57 midground density sail/glide, straight from rev56
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -737,6 +738,7 @@ func _ready() -> void:
 	build_rev46_depth()
 	build_rev49_depth()
 	build_rev56_depth()
+	build_rev57_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -5218,6 +5220,158 @@ func build_rev56_depth() -> void:
 		rev56_detail_count += 1
 
 
+func rev57_house(x: float, z: float, s: float, wall_c: Color, roof_c: Color, yaw: float, y_override := -999.0) -> void:
+	# Medium readable dwelling: plaster walls, pyramid tile roof,
+	# lit windows, door — shaded forms, not silhouette cones.
+	var y := height_at(x, z) if y_override < -900.0 else y_override
+	var root := Node3D.new()
+	root.position = Vector3(x, y, z)
+	root.rotation.y = yaw
+	add_child(root)
+	box(root, Vector3(7.5 * s, 4.6 * s, 6.2 * s), Vector3(0, 2.3 * s, 0),
+		mat("rev57_wall_%d" % int(wall_c.r * 10.0), wall_c, 0.92))
+	var roof := cyl(root, 0.08, 5.6 * s, 3.4 * s, Vector3(0, 6.2 * s, 0),
+		mat("rev57_roof_%d" % int(roof_c.r * 10.0), roof_c, 0.9), 4)
+	roof.rotation.y = PI / 4.0
+	roof.scale = Vector3(1.18, 1.0, 0.98)
+	var lamp := mat("rev57_window", Color(1.0, 0.72, 0.32), 0.4, 1.35)
+	box(root, Vector3(1.15 * s, 1.35 * s, 0.22), Vector3(-1.9 * s, 2.5 * s, 3.18 * s), lamp)
+	box(root, Vector3(1.15 * s, 1.35 * s, 0.22), Vector3(1.9 * s, 2.5 * s, 3.18 * s), lamp)
+	box(root, Vector3(1.35 * s, 2.7 * s, 0.24), Vector3(0, 1.35 * s, 3.18 * s),
+		mat("rev57_door_wood", Color(0.34, 0.20, 0.12), 0.9))
+	rev57_detail_count += 5
+
+func rev57_tree(x: float, z: float, s: float, tone: int, y_override := -999.0) -> void:
+	# Rounded multi-lobe canopy tree at readable medium scale —
+	# soft dusk green, never a sharp cartoon cone.
+	var y := height_at(x, z) if y_override < -900.0 else y_override
+	var greens: Array[Color] = [Color(0.16, 0.34, 0.20), Color(0.20, 0.40, 0.22),
+		Color(0.13, 0.30, 0.24), Color(0.26, 0.42, 0.20)]
+	var leaf := mat("rev57_pine_leaf_%d" % tone, greens[tone % 4], 0.95)
+	cyl(self, 0.34 * s, 0.52 * s, 3.6 * s, Vector3(x, y + 1.8 * s, z),
+		mat("rev57_trunk_wood", Color(0.30, 0.20, 0.13), 0.95), 7)
+	sphere(self, 3.1 * s, Vector3(x, y + 5.6 * s, z), leaf, 0.82, 14)
+	sphere(self, 2.3 * s, Vector3(x - 1.9 * s, y + 4.5 * s, z + 0.7 * s), leaf, 0.80, 12)
+	sphere(self, 2.0 * s, Vector3(x + 2.0 * s, y + 4.8 * s, z - 0.6 * s), leaf, 0.80, 12)
+	sphere(self, 1.7 * s, Vector3(x + 0.4 * s, y + 7.3 * s, z - 0.4 * s), leaf, 0.85, 12)
+	rev57_detail_count += 5
+
+func rev57_lantern_post(x: float, z: float, s: float) -> void:
+	var y := height_at(x, z)
+	cyl(self, 0.16 * s, 0.22 * s, 4.6 * s, Vector3(x, y + 2.3 * s, z),
+		mat("rev57_post_wood", Color(0.36, 0.22, 0.14), 0.9), 7)
+	sphere(self, 0.78 * s, Vector3(x, y + 5.0 * s, z),
+		mat("rev57_post_lamp", Color(1.0, 0.70, 0.30), 0.4, 1.5), 0.88, 12)
+	rev57_detail_count += 2
+
+func build_rev57_depth() -> void:
+	# rev57 midground density (panel rev56 rose on layered
+	# background: Gemini 5.0/50, AI Studio 6.4/65.5-67). Continue
+	# that direction one plane nearer: readable medium-scale
+	# houses and rounded trees on the sail east shore and the
+	# glide temple approach, plus soft rounded hill mounds that
+	# break rev56's sharp cartoon triangles. Shaded warm forms,
+	# delta + prone pilot + HUD untouched.
+	var walls: Array[Color] = [Color(0.86, 0.74, 0.58), Color(0.78, 0.64, 0.50),
+		Color(0.90, 0.80, 0.66), Color(0.72, 0.58, 0.48)]
+	var roofs: Array[Color] = [Color(0.62, 0.26, 0.18), Color(0.48, 0.30, 0.20),
+		Color(0.70, 0.36, 0.20), Color(0.38, 0.34, 0.38)]
+	# Soft mounds in front of the sharp rev56 glide peaks and the
+	# sail north ridge — rounded, muted indigo-teal, shaded.
+	var mound_m := mat("rev57_mound_leaf", Color(0.20, 0.30, 0.36), 0.98)
+	var mound_m2 := mat("rev57_mound2_leaf", Color(0.24, 0.36, 0.34), 0.98)
+	for k in 7:
+		var mx := -30.0 + float(k) * 52.0
+		var mr := 44.0 + 14.0 * absf(sin(float(k) * 1.8))
+		var mound := sphere(self, mr, Vector3(mx, 7.0, -414.0 - float(k % 2) * 26.0),
+			mound_m if k % 2 == 0 else mound_m2, 0.46, 20)
+		mound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev57_detail_count += 1
+	for k2 in 5:
+		var mx2 := -470.0 + float(k2) * 78.0
+		var mr2 := 40.0 + 12.0 * absf(sin(float(k2) * 2.1))
+		var mound2 := sphere(self, mr2, Vector3(mx2, 5.0, 44.0 - float(k2 % 2) * 30.0),
+			mound_m2 if k2 % 2 == 0 else mound_m, 0.44, 20)
+		mound2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev57_detail_count += 1
+	# Sail midground: terraced dwellings + trees + lantern posts
+	# down the east shore slope between channel and lighthouse —
+	# the sandy slope that read sparse in rev56.
+	var idx := 0
+	for row in 6:
+		for col in 5:
+			var x := -272.0 + float(col) * 19.0 + sin(float(idx) * 2.7) * 4.0
+			var z := 258.0 - float(row) * 18.0 + cos(float(idx) * 1.9) * 4.0
+			var h := height_at(x, z)
+			idx += 1
+			if h < 1.2 or h > 24.0:
+				continue
+			if idx % 3 == 0:
+				rev57_house(x, z, 1.38 + 0.22 * absf(sin(float(idx))), walls[idx % 4], roofs[idx % 4], -0.5 + sin(float(idx)) * 0.35)
+			elif idx % 3 == 1:
+				rev57_tree(x, z, 1.45 + 0.35 * absf(cos(float(idx) * 1.3)), idx)
+			else:
+				rev57_tree(x, z, 0.85, idx + 1)
+				rev57_lantern_post(x + 5.0, z + 3.0, 1.0)
+	# Sail west midground: stilt dwellings on the open water so
+	# the left of frame is inhabited, not empty sea.
+	for w in 7:
+		var wx := -392.0 + float(w % 3) * 22.0 + sin(float(w) * 3.3) * 5.0
+		var wz := 252.0 - float(w / 3) * 34.0 - float(w % 3) * 9.0
+		for leg in 4:
+			cyl(self, 0.30, 0.36, 5.0, Vector3(wx + (float(leg % 2) - 0.5) * 6.4, 1.2,
+				wz + (float(leg / 2) - 0.5) * 5.4), mat("rev57_stilt_wood", Color(0.32, 0.21, 0.13), 0.95), 6)
+			rev57_detail_count += 1
+		var sroot := Node3D.new()
+		sroot.position = Vector3(wx, 3.4, wz)
+		sroot.rotation.y = 0.45 + sin(float(w)) * 0.3
+		add_child(sroot)
+		box(sroot, Vector3(7.2, 4.2, 6.0), Vector3(0, 2.1, 0),
+			mat("rev57_wall_%d" % int(walls[w % 4].r * 10.0), walls[w % 4], 0.92))
+		var sroof := cyl(sroot, 0.08, 5.4, 3.2, Vector3(0, 5.7, 0),
+			mat("rev57_roof_%d" % int(roofs[w % 4].r * 10.0), roofs[w % 4], 0.9), 4)
+		sroof.rotation.y = PI / 4.0
+		sroof.scale = Vector3(1.18, 1.0, 0.98)
+		box(sroot, Vector3(1.1, 1.3, 0.22), Vector3(-1.8, 2.3, 3.08),
+			mat("rev57_window", Color(1.0, 0.72, 0.32), 0.4, 1.35))
+		box(sroot, Vector3(1.1, 1.3, 0.22), Vector3(1.8, 2.3, 3.08),
+			mat("rev57_window", Color(1.0, 0.72, 0.32), 0.4, 1.35))
+		rev57_detail_count += 4
+	# Glide midground: village + trees terraced on the temple
+	# approach slopes below the delta, avoiding the temple pad.
+	var gidx := 0
+	for row2 in 6:
+		for col2 in 7:
+			var gx := 132.0 + float(col2) * 30.0 + sin(float(gidx) * 2.3) * 6.0
+			var gz := -238.0 - float(row2) * 24.0 + cos(float(gidx) * 1.7) * 5.0
+			gidx += 1
+			if Vector2(gx, gz).distance_to(Vector2(300, -300)) < 48.0:
+				continue
+			var gh := height_at(gx, gz)
+			if gh < 1.0 or gh > 34.0:
+				continue
+			if gidx % 3 == 0:
+				rev57_house(gx, gz, 1.0 + 0.18 * absf(sin(float(gidx) * 1.1)), walls[gidx % 4], roofs[(gidx + 1) % 4], 0.6 + sin(float(gidx)) * 0.4)
+			elif gidx % 3 == 1:
+				rev57_tree(gx, gz, 1.15 + 0.3 * absf(cos(float(gidx))), gidx)
+			else:
+				rev57_tree(gx, gz, 0.9, gidx + 2)
+				rev57_lantern_post(gx - 6.0, gz + 4.0, 1.05)
+
+
+	# Glide foothill village ON the soft mound band — the only
+	# midground plane the glide camera actually frames, so the
+	# dwellings/trees sit there at larger readable scale.
+	for f in 9:
+		var fx := -6.0 + float(f) * 42.0 + sin(float(f) * 2.9) * 7.0
+		var fz := -388.0 - float(f % 2) * 16.0
+		var fy := 27.0 + 7.0 * absf(sin(float(f) * 1.6))
+		if f % 2 == 0:
+			rev57_house(fx, fz, 1.65, walls[f % 4], roofs[f % 4], 0.25 + sin(float(f)) * 0.3, fy)
+		else:
+			rev57_tree(fx, fz, 1.9, f, fy)
+			rev57_tree(fx + 13.0, fz + 6.0, 1.45, f + 1, fy - 2.0)
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -5473,6 +5627,7 @@ func run_simtest() -> void:
 	check.call("rev53_surface_grade", rim.light_energy >= 0.44 and rim.light_energy <= 0.48 and env.environment.adjustment_saturation <= 1.13 and env.environment.fog_depth_end >= 900.0 and detail_textures.has("rock"), "rim=%.2f sat=%.2f fog_end=%.0f rock_detail=%s" % [rim.light_energy, env.environment.adjustment_saturation, env.environment.fog_depth_end, str(detail_textures.has("rock"))]) # rev53 grade softened to rev50 point + near-camera karang/water/ground pattern
 	check.call("rev55_outline_grade", env.environment.adjustment_contrast <= 1.20 and env.environment.adjustment_brightness >= 0.98 and env.environment.fog_light_color.r >= 0.50, "contrast=%.2f bright=%.2f fog_r=%.2f" % [env.environment.adjustment_contrast, env.environment.adjustment_brightness, env.environment.fog_light_color.r]) # rev55 sail bright again near rev50 proven point
 	check.call("rev56_background_density", rev56_detail_count >= 300, "detail=%d" % rev56_detail_count) # rev56 layered distant silhouettes behind sail+glide
+	check.call("rev57_midground_density", rev57_detail_count >= 220, "detail=%d" % rev57_detail_count) # rev57 readable medium houses/trees sail+glide, soft mounds
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
