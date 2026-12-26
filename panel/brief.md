@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev68 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev69 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -208,3 +208,17 @@ Sisa jujur: mesh tetap prosedural low-poly, jurang key art-gameplay
 belum tertutup; apakah warna hidup ini mengangkat win dari
 ~56,5-66,5% menuju baseline 72,19-73,67% adalah pertanyaan panel
 rev68.
+
+Panel rev68: Gemini 5,2/~54%, AI Studio 6,1/63,5-65,5% — turun,
+saturasi warna liar. Rev69 straight dari rev68: saturasi ditarik
+ke titik rev67 (parameter tuning, bukan restore; semak/reed tetap)
+— pinus g 0,47->0,42, laut g 0,38->0,34, saturasi global
+1,12->1,08, shader air + palet vegetasi/semak/bloom diredam.
+Delta + pilot prone + HUD utuh. Simtest PASS 71/71
+pine_g=0,42 sea_g=0,34 sat=1,08. Screenshot 161.799-254.030 byte
+<256KiB, pindai penuh sail+glide nol overflow/tabrak HUD. Ekspor
+pck 1.210.384, game/ 41.059.813 byte (<48MiB). Submit final
+27 Des 06.00 WIB. Sisa jujur: mesh tetap prosedural low-poly,
+jurang key art-gameplay belum tertutup; apakah saturasi tenang
+ini memulihkan win dari ~54-65,5% menuju baseline 72,19-73,67%
+adalah pertanyaan panel rev69.

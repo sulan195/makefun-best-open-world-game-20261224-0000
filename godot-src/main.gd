@@ -12,11 +12,11 @@ extends Node3D
 # sea, olive grass, sand, pine, volcanic rock, lantern gold, vermilion.
 const C_INDIGO := Color(0.11, 0.16, 0.32)
 const C_PEACH := Color(0.95, 0.65, 0.35)
-const C_SEA := Color(0.03, 0.38, 0.44) # rev68 livelier teal sea
+const C_SEA := Color(0.04, 0.34, 0.40) # rev69 saturation pulled back toward rev67 point (rev68 0.38 read wild)
 const C_FOAM := Color(0.75, 0.91, 0.87)
-const C_GRASS := Color(0.24, 0.52, 0.18) # rev68 livelier meadow green
+const C_GRASS := Color(0.26, 0.47, 0.18) # rev69 meadow saturation toward rev67
 const C_SAND := Color(0.88, 0.76, 0.52)
-const C_PINE := Color(0.12, 0.47, 0.25) # rev68 vivid pine green at dusk, not black cones
+const C_PINE := Color(0.14, 0.42, 0.24) # rev69 pine saturation toward rev67 (rev68 g=0.47 wild)
 const C_ROCK := Color(0.29, 0.25, 0.23)
 const C_LAVA := Color(1.0, 0.48, 0.18)
 const C_GOLD := Color(1.0, 0.78, 0.34)
@@ -411,7 +411,7 @@ func biome_color(x: float, z: float, h: float) -> Color:
 	var n1 := fposmod(sin(x * 12.9898 + z * 78.233) * 43758.5453, 1.0)
 	var n2 := 0.5 + 0.5 * sin(x * 0.16 + sin(z * 0.13) * 2.4) * cos(z * 0.15)
 	if h < 0.4:
-		return Color(0.58, 0.52, 0.34).lerp(Color(0.16, 0.68, 0.62), clampf((0.4 - h) / 3.0, 0.0, 1.0)) * (0.88 + 0.3 * n1) # rev68 turquoise shallows
+		return Color(0.56, 0.50, 0.34).lerp(Color(0.22, 0.60, 0.56), clampf((0.4 - h) / 3.0, 0.0, 1.0)) * (0.86 + 0.3 * n1) # rev69 shallows saturation toward rev67
 	if h < 1.9:
 		return C_SAND.lerp(Color(0.98, 0.82, 0.55), n2 * 0.5) * (0.82 + 0.3 * n1)
 	var forest := exp(-(pow((x + 200.0) / 190.0, 2.0) + pow((z + 60.0) / 210.0, 2.0)))
@@ -422,7 +422,7 @@ func biome_color(x: float, z: float, h: float) -> Color:
 	reef = maxf(reef, exp(-(pow((x - 325.0) / 105.0, 2.0) + pow((z - 235.0) / 105.0, 2.0))))
 	# Base meadow with mowing stripes.
 	var stripe := 0.5 + 0.5 * sin((x + z) * 0.11)
-	var c := Color(0.20, 0.52, 0.16).lerp(Color(0.48, 0.68, 0.20), stripe * 0.55 + n2 * 0.25) # rev68 vivid meadow
+	var c := Color(0.22, 0.48, 0.16).lerp(Color(0.45, 0.62, 0.20), stripe * 0.55 + n2 * 0.25) # rev69 meadow saturation toward rev67
 	# Chequered crop fields on the plains: wheat / green / ploughed rows.
 	if plains > 0.22:
 		var cell := int(floor(x / 34.0)) + int(floor(z / 30.0)) * 3
@@ -430,12 +430,12 @@ func biome_color(x: float, z: float, h: float) -> Color:
 		var crop: Color = crops[abs(cell) % 4]
 		var row := 0.88 + 0.24 * (0.5 + 0.5 * sin(z * 1.4))
 		c = c.lerp(crop * row, clampf(plains * 1.5, 0.0, 0.92))
-	c = c.lerp(Color(0.08, 0.34, 0.16), clampf(forest * 1.35, 0.0, 1.0)) # rev68 pinewood floor green
+	c = c.lerp(Color(0.09, 0.30, 0.15), clampf(forest * 1.35, 0.0, 1.0)) # rev69 pinewood floor toward rev67
 	c = c.lerp(Color(0.16, 0.13, 0.12), clampf(ember * 1.45, 0.0, 1.0)) # ash
 	if ember > 0.45 and n1 > 0.972:
 		c = c.lerp(Color(0.95, 0.38, 0.10), 0.75) # lava cracks in the ash
 	c = c.lerp(Color(0.62, 0.55, 0.44), clampf(harbour * 1.2, 0.0, 0.85)) # harbour cobble/plaza
-	c = c.lerp(Color(0.55, 0.60, 0.30), clampf(reef * 0.85, 0.0, 0.58)) # rev68 reef grass-sand, lively not desert
+	c = c.lerp(Color(0.58, 0.57, 0.33), clampf(reef * 0.85, 0.0, 0.58)) # rev69 reef saturation toward rev67
 	if h > 26.0:
 		c = c.lerp(Color(0.55, 0.50, 0.47), clampf((h - 26.0) / 18.0, 0.0, 1.0))
 	if h > 44.0:
@@ -808,7 +808,7 @@ func build_environment() -> void:
 	e.glow_strength = 1.25
 	e.glow_bloom = 0.11 # rev60 lantern/sun bloom
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.12 # rev53 rev50 proven saturation
+	e.adjustment_saturation = 1.08 # rev69 global saturation pulled toward rev67 calm (rev53 1.12 + rev68 vivid palette read wild)
 	e.adjustment_contrast = 1.18 # rev55 rev50 proven contrast
 	e.adjustment_brightness = 0.98 # rev55 rev50 proven brightness
 	env.environment = e
@@ -1023,8 +1023,8 @@ func build_water() -> void:
 	sh.code = """
 shader_type spatial;
 render_mode blend_mix, depth_prepass_alpha, specular_schlick_ggx;
-uniform vec3 deep : source_color = vec3(0.015, 0.20, 0.32);
-uniform vec3 shallow : source_color = vec3(0.04, 0.48, 0.48);
+uniform vec3 deep : source_color = vec3(0.02, 0.17, 0.27);
+uniform vec3 shallow : source_color = vec3(0.05, 0.38, 0.41);
 uniform vec3 sky_tint : source_color = vec3(0.85, 0.52, 0.36);
 uniform vec3 sparkle_tint : source_color = vec3(1.0, 0.72, 0.34);
 varying vec2 wpos;
@@ -1051,15 +1051,15 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.95;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep, shallow, h * 0.55);
-	col += vec3(0.02, 0.11, 0.10) * smoothstep(0.50, 0.95, rip);
-	col = mix(col, sky_tint, fres * 0.58);
+	col += vec3(0.018, 0.08, 0.075) * smoothstep(0.53, 0.95, rip);
+	col = mix(col, sky_tint, fres * 0.63);
 	ALBEDO = col;
 	ALPHA = 0.94;
 	ROUGHNESS = 0.32;
 	SPECULAR = 0.38;
 	METALLIC = 0.0;
 	float glint = smoothstep(0.855, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
-	EMISSION = sparkle_tint * glint * (0.22 + fres * 0.50);
+	EMISSION = sparkle_tint * glint * (0.19 + fres * 0.47);
 }
 """
 	var sm := ShaderMaterial.new()
@@ -1083,8 +1083,8 @@ void fragment() {
 	# rev10: foam lace, not lily pads — small, faint, dense at the
 	# shoreline contour; shallow shelf barely a tint. The shader
 	# carries the glitter now, instanced sparkle retired.
-	multimesh_discs(foam_pts, Color(0.94, 1.0, 0.98, 0.42), 0.85) # rev68 brighter foam lace
-	multimesh_discs(shallow_pts, Color(0.08, 0.62, 0.60, 0.16), 2.0) # rev68 turquoise shelf reads
+	multimesh_discs(foam_pts, Color(0.93, 0.99, 0.97, 0.38), 0.85) # rev69 foam toward rev67
+	multimesh_discs(shallow_pts, Color(0.09, 0.52, 0.54, 0.11), 2.0) # rev69 shelf saturation toward rev67
 
 func multimesh_discs(points: Array, color: Color, radius: float) -> void:
 	if points.is_empty():
@@ -1185,8 +1185,8 @@ func build_roads() -> void:
 func build_vegetation() -> void:
 	var trunk := mat("trunk", Color(0.32, 0.22, 0.14))
 	var pine := mat("pine", C_PINE)
-	var leaf := mat("leaf", Color(0.14, 0.48, 0.20))
-	var leaf2 := mat("leaf2", Color(0.58, 0.36, 0.14)) # rev68 warm autumn accent
+	var leaf := mat("leaf", Color(0.15, 0.41, 0.19)) # rev69 leaf saturation toward rev67
+	var leaf2 := mat("leaf2", Color(0.53, 0.33, 0.14)) # rev69 autumn saturation toward rev67
 	var rock := mat("rock", Color(0.45, 0.42, 0.40))
 	var placed := 0
 	var tries := 0
@@ -1230,12 +1230,12 @@ func build_vegetation() -> void:
 				# rev10: round canopy in five lobes with a dark
 				# underside and one sun-caught lobe.
 				var base: Material = leaf if rng.randf() < 0.75 else leaf2
-				sphere(self, 1.7 * s, Vector3(x, h + 4.1 * s, z), mat("leaf_dark", Color(0.07, 0.30, 0.13)), 0.72)
+				sphere(self, 1.7 * s, Vector3(x, h + 4.1 * s, z), mat("leaf_dark", Color(0.08, 0.26, 0.12)), 0.72) # rev69 toward rev67
 				sphere(self, 1.9 * s, Vector3(x, h + 4.9 * s, z), base, 0.85)
 				sphere(self, 1.25 * s, Vector3(x + 1.3 * s, h + 5.7 * s, z + 0.6), base, 0.85)
 				sphere(self, 1.05 * s, Vector3(x - 1.2 * s, h + 5.4 * s, z - 0.5), leaf2 if rng.randf() < 0.4 else base, 0.85)
 				sphere(self, 0.95 * s, Vector3(x + 0.3 * s, h + 6.3 * s, z - 0.4),
-					mat("leaf_sun", Color(0.52, 0.66, 0.20)), 0.8)
+					mat("leaf_sun", Color(0.47, 0.59, 0.20)), 0.8) # rev69 toward rev67
 		elif roll < 0.82:
 			# rev10: faceted warm rock cluster — main boulder plus a
 			# satellite, never a smooth black egg.
@@ -1269,8 +1269,8 @@ func build_vegetation() -> void:
 		grass_pts.append(Vector3(gx, gh, gz))
 		if rng.randf() < 0.30:
 			flower_pts.append(Vector3(gx + rng.randf_range(-2, 2), gh, gz + rng.randf_range(-2, 2)))
-	multimesh_cones(grass_pts, [Color(0.18, 0.58, 0.16), Color(0.36, 0.72, 0.18), Color(0.72, 0.72, 0.24), Color(0.12, 0.48, 0.20)], 0.62, 2.1) # rev68 vivid grass tufts
-	multimesh_cones(flower_pts, [Color(1.0, 0.36, 0.54), Color(1.0, 0.80, 0.24), Color(0.92, 0.90, 1.0), Color(0.92, 0.40, 0.92)], 0.42, 1.15) # rev68 vivid flower drifts
+	multimesh_cones(grass_pts, [Color(0.20, 0.52, 0.16), Color(0.37, 0.66, 0.19), Color(0.69, 0.68, 0.25), Color(0.14, 0.43, 0.19)], 0.62, 2.1) # rev69 grass saturation toward rev67
+	multimesh_cones(flower_pts, [Color(0.97, 0.39, 0.53), Color(0.99, 0.79, 0.27), Color(0.90, 0.89, 0.99), Color(0.88, 0.43, 0.88)], 0.40, 1.10) # rev69 flower saturation toward rev67
 	# Sand/ash speckle so pale ground is never a flat wash in frame.
 	var speck_pts: Array = []
 	for i in 1600:
@@ -2083,8 +2083,8 @@ func build_karang_lantern() -> void:
 		if sh < 1.4 or sh > 26.0:
 			continue
 		var sr := rng.randf_range(0.9, 1.9)
-		sphere(self, sr, Vector3(sx, sh + sr * 0.55, sz), mat("leaf", Color(0.14, 0.48, 0.20)), 0.72, 8)
-		sphere(self, sr * 0.62, Vector3(sx + sr * 0.8, sh + sr * 0.85, sz + sr * 0.4), mat("leaf_sun", Color(0.52, 0.66, 0.20)), 0.8, 8)
+		sphere(self, sr, Vector3(sx, sh + sr * 0.55, sz), mat("leaf", Color(0.15, 0.41, 0.19)), 0.72, 8) # rev69 toward rev67
+		sphere(self, sr * 0.62, Vector3(sx + sr * 0.8, sh + sr * 0.85, sz + sr * 0.4), mat("leaf_sun", Color(0.47, 0.59, 0.20)), 0.8, 8) # rev69 toward rev67
 		if i % 3 == 0:
 			sphere(self, 0.24, Vector3(sx - sr * 0.5, sh + sr * 1.05, sz - sr * 0.3), mat("flower", Color(0.95, 0.45, 0.55), 0.5, 0.4), 0.8, 7)
 		rev36_detail_count += 2
@@ -6195,14 +6195,14 @@ func build_rev67_depth() -> void:
 # Delta, prone pilot, HUD untouched.
 func build_rev68_depth() -> void:
 	var shrub_mats := [
-		mat("rev68_leaf_vivid", Color(0.13, 0.52, 0.20), 0.95),
-		mat("rev68_leaf_lime", Color(0.42, 0.68, 0.18), 0.95),
-		mat("rev68_leaf_teal", Color(0.10, 0.48, 0.34), 0.95)]
+		mat("rev68_leaf_vivid", Color(0.15, 0.45, 0.20), 0.95), # rev69 desaturated straight, structure kept
+		mat("rev68_leaf_lime", Color(0.42, 0.61, 0.19), 0.95), # rev69
+		mat("rev68_leaf_teal", Color(0.12, 0.42, 0.33), 0.95)] # rev69
 	var bloom_mats := [
-		mat("rev68_bloom_pink", Color(1.0, 0.38, 0.56), 0.6, 0.35),
-		mat("rev68_bloom_gold", Color(1.0, 0.78, 0.22), 0.6, 0.35),
-		mat("rev68_bloom_violet", Color(0.72, 0.42, 0.98), 0.6, 0.30)]
-	var reed_m := mat("rev68_reed_leaf", Color(0.16, 0.60, 0.30), 0.95)
+		mat("rev68_bloom_pink", Color(0.96, 0.42, 0.55), 0.6, 0.28), # rev69
+		mat("rev68_bloom_gold", Color(0.98, 0.76, 0.28), 0.6, 0.28), # rev69
+		mat("rev68_bloom_violet", Color(0.70, 0.45, 0.92), 0.6, 0.24)] # rev69
+	var reed_m := mat("rev68_reed_leaf", Color(0.17, 0.52, 0.29), 0.95) # rev69 toward rev67
 	# Sail east shore: flowering shrubs + reeds at the waterline.
 	for i in 30:
 		var t := float(i) / 29.0
@@ -6505,7 +6505,7 @@ func run_simtest() -> void:
 	check.call("rev65_dusk_particles", rev65_detail_count >= 240 and rev65_particles.size() >= 240 and glider_pilot != null, "detail=%d particles=%d" % [rev65_detail_count, rev65_particles.size()]) # rev65 petals + fireflies sail/glide, delta/prone kept
 	check.call("rev66_soft_pathlight", rev66_detail_count >= 60 and rev66_petal_max > 0.0 and rev66_petal_max <= 0.34 and glider_pilot != null, "detail=%d petal_max=%.2f" % [rev66_detail_count, rev66_petal_max]) # rev66 particles softened + lantern path light sail/glide, delta/prone kept
 	check.call("rev67_contact_shadows", rev67_detail_count >= 110 and rev67_glider_shadow != null and sun.shadow_opacity <= 0.75 and sun.shadow_blur <= 1.8 and glider_pilot != null, "detail=%d blur=%.1f opacity=%.2f" % [rev67_detail_count, sun.shadow_blur, sun.shadow_opacity]) # rev67 contact/blob shadows + tighter directional shadow sail/glide, delta/prone kept
-	check.call("rev68_vivid_water_veg", rev68_detail_count >= 120 and C_PINE.g >= 0.45 and C_SEA.g >= 0.36 and glider_pilot != null, "detail=%d pine_g=%.2f sea_g=%.2f" % [rev68_detail_count, C_PINE.g, C_SEA.g]) # rev68 vivid water/vegetation sail/glide, delta/prone kept
+	check.call("rev69_saturation_tuned", rev68_detail_count >= 120 and C_PINE.g >= 0.40 and C_PINE.g <= 0.44 and C_SEA.g >= 0.32 and C_SEA.g <= 0.35 and env.environment.adjustment_saturation <= 1.09 and glider_pilot != null, "detail=%d pine_g=%.2f sea_g=%.2f sat=%.2f" % [rev68_detail_count, C_PINE.g, C_SEA.g, env.environment.adjustment_saturation]) # rev69 saturation pulled toward rev67 point straight from rev68, shrubs/reeds/delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

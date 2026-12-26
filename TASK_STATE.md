@@ -1736,3 +1736,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   layout vendor dipertahankan. BELUM submit final — submit final
   27 Des 06.00 WIB (T-1 jam). Panel rev68 bergambar menunggu
   gerbang sesi utama (panel-rev68-1..4 di Drive panel-queue).
+- Panel laptop rev68 BERGAMBAR (26 Des 2026): Gemini web 5,2/10 win
+  ~54%, AI Studio 6,1/10 win 63,5-65,5%, PERBAIKI DULU, diingat
+  TIDAK — turun dari rev67. Pembunuh: jurang key art vs gameplay
+  primitif/kosong, saturasi warna liar; warna hidup tidak
+  menciptakan daya tarik.
+- 26 Des 2026 rev69 (straight dari rev68 commit 3fc884c; delta +
+  pilot prone + HUD dipertahankan): saturasi ditarik ke titik rev67
+  (parameter tuning straight, BUKAN restore rev lama; struktur
+  semak/reed rev68 tetap) — C_PINE g 0,47->0,42, C_SEA g 0,38->0,34,
+  C_GRASS g 0,52->0,47, saturasi global 1,12->1,08, shader air
+  deep/shallow/ripple/glint diredam, foam/shelf alpha turun, palet
+  daun/rumput/bunga/semak/bloom/reed didesaturasi, tanah
+  meadow/shallows/forest/reef mendekati rev67. Iterasi: komentar
+  inline sempat menyisip di tengah argumen/array/shader — parse
+  error dua putaran, diperbaiki. Simtest headless PASS 71/71 (baru
+  rev69_saturation_tuned detail=423 pine_g=0,42 sea_g=0,34
+  sat=1,08), sesudah perubahan terakhir. Screenshot 4 1280x720
+  (161.799-254.030 byte <256KiB; judul identik 200.936) pindai
+  visual penuh sail+glide: warna tenang, delta+pilot prone utuh,
+  nol overflow/tabrak HUD. Ekspor pck 1.210.384 byte, game/
+  41.059.813 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00 WIB
+  (T-1 jam). Panel rev69 bergambar menunggu gerbang sesi utama
+  (panel-rev69-1..4 di Drive panel-queue).
