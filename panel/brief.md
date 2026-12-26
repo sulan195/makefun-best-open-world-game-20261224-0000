@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev77 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev78 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -347,3 +347,20 @@ Ekspor pck 1.224.416, game/ 41.073.845 (<48MiB). Submit final
 jurang key art-gameplay belum tertutup; apakah kamera mundur ini
 memulihkan win dari 43-62,5% menuju baseline 72,19-73,67% adalah
 pertanyaan panel rev77.
+
+Panel rev77: Gemini 4,5/42-47%, AI Studio 5,3/59,5-61,5% — datar/
+turun, kamera mundur tidak menciptakan daya tarik. Rev78 straight
+dari rev77: pencahayaan/grade diperkuat sail+glide arah rev48-50 —
+sun 1,48->1,58 (formula dusk 0,70+sun_h*1,42 cap 1,72), rim
+0,46->0,48, ambient 0,30->0,27, glow 0,52->0,55 bloom 0,11->0,14,
+kontras 1,18->1,20, brightness 0,98->1,00, fog_sky 0,16->0,20,
+sky energy 1,22->1,26; saturasi tenang 1,08 dipertahankan.
+Delta + pilot prone + HUD utuh. Simtest PASS 80/80 rev78_grade
+sun=1,58 ambient=0,27 glow=0,55 contrast=1,20. Screenshot
+161.702-244.330 byte <256KiB (sail/glide dikompres ulang q84),
+pindai penuh sail+glide nol overflow/tabrak HUD. Ekspor pck
+1.224.432, game/ 41.073.861 (<48MiB). Submit final 27 Des 06.00
+WIB. Sisa jujur: mesh tetap prosedural low-poly, jurang key
+art-gameplay belum tertutup; apakah grade lebih kuat ini
+mengangkat win dari 42-61,5% menuju baseline 72,19-73,67% adalah
+pertanyaan panel rev78.

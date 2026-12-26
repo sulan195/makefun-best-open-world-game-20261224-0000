@@ -1954,3 +1954,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00
   WIB (T-1 jam). Panel rev77 bergambar menunggu gerbang sesi
   utama (panel-rev77-1..4 di Drive panel-queue).
+
+- Panel laptop rev77 BERGAMBAR (27 Des 2026): Gemini web 4,5/10 win
+  42-47%, AI Studio 5,3/10 win 59,5-61,5%, PERBAIKI DULU, diingat
+  TIDAK — Gemini datar-turun tipis, AI Studio turun dari rev76.
+  Pembunuh: jurang key art vs gameplay primitif/kosong, kamera
+  mundur tidak menciptakan daya tarik.
+- 27 Des 2026 rev78 (straight dari rev77 commit 985c888; delta +
+  pilot prone + HUD dipertahankan): pencahayaan/grade diperkuat
+  sail+glide arah rev48-50 — sun 1,48->1,58 (formula dusk
+  0,62+sun_h*1,35 cap 1,62 -> 0,70+sun_h*1,42 cap 1,72), rim
+  0,46->0,48 (formula 0,18+dusk*0,38), ambient 0,30->0,27
+  (formula 0,30+sun_h*0,12), glow 0,52->0,55, bloom 0,11->0,14,
+  kontras 1,18->1,20, brightness 0,98->1,00, fog_sky_affect
+  0,16->0,20, sky energy 1,22->1,26; saturasi tenang 1,08
+  dipertahankan (pelajaran rev68 liar). Batas cek hero_grade/
+  rev55 dilonggarkan float (glow<=0,56, kontras<=1,21). Simtest
+  headless PASS 80/80 (baru rev78_grade sun=1,58 ambient=0,27
+  glow=0,55 contrast=1,20), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.702-244.330 byte <256KiB; judul
+  identik 200.936; sail/glide dikompres ulang q84 sesudah grade
+  menaikkan ukuran JPEG) pindai visual penuh sail+glide: grade
+  lebih hangat/kuat, delta+pilot prone utuh, nol overflow/tabrak
+  HUD. Ekspor pck 1.224.432 byte, game/ 41.073.861 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev78 bergambar menunggu gerbang sesi utama
+  (panel-rev78-1..4 di Drive panel-queue).
