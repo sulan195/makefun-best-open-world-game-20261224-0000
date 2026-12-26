@@ -1299,3 +1299,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00
   WIB (T-1 jam). Panel rev49 bergambar menunggu gerbang sesi
   utama (panel-rev49-1..4 di Drive panel-queue).
+- Panel laptop rev49 BERGAMBAR (26 Des 2026): Gemini web 5,2/10 win
+  53%, AI Studio 6,4/10 win 65-66,5%, PERBAIKI DULU, stagnan/turun
+  dari rev48 (5,2/53 + 6,5/65-67 terbaik). Paus/sungai lentera
+  tidak membuat gameplay diingat.
+- 26 Des 2026 rev50 (straight dari rev49 commit 30cee8b; delta +
+  pilot prone dipertahankan; tuas baru HUD CRAFTED + KOMPOSISI
+  SINEMATIK): quest plate ribbon chapter vermilion ber-notch +
+  8 pip lentera tergambar di kaki plate (menggantikan titik teks),
+  compass strip lebar ber-tick tanpa emoji, toast berujung lentera
+  kertas, vignette sinematik 0,08->0,17; komposisi rule of thirds
+  sail shot_cam_side -4,5 (perahu kanan-third, kanal memimpin
+  kiri), glide +3,2 (delta kiri-third, arch/laut kanan). Iterasi
+  pindai: ribbon menutup huruf pertama + pip terpotong + lentera
+  toast menimpa teks -> plate dilebarkan, ruang kaki pip, toast
+  450px. Simtest PASS 55/55 (baru rev50_hud_thirds), sesudah
+  perubahan terakhir. Screenshot 4 1280x720 (159.930-227.711 byte
+  <256KiB; judul identik 200.936) pindai visual penuh 4/4 nol
+  overflow/tabrak HUD. Ekspor pck 1.173.264 byte, game/
+  41.022.693 byte (<48MiB), fileSizes diperbarui. BELUM submit
+  final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev50
+  bergambar menunggu gerbang sesi utama (panel-rev50-1..4 Drive).

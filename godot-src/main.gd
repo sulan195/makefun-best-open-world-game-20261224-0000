@@ -215,12 +215,16 @@ class AtlasPlate:
 	var pill := false
 	var diamond := true
 	var accent := false
+	var ribbon := false # rev50 vermilion chapter ribbon
+	var pips := -1 # rev50 drawn lantern pips lit count, -1 off
+	var toast_lanterns := false # rev50
+	var content_left := 14.0 # rev50 ribbon plates shift text clear
 	var plate_alpha := 0.58 # rev33: lighter HUD still, world/subject reads first
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
 		var empty := StyleBoxEmpty.new()
-		empty.content_margin_left = 14
+		empty.content_margin_left = content_left
 		empty.content_margin_right = 14
 		empty.content_margin_top = 10
 		empty.content_margin_bottom = 10
@@ -272,6 +276,39 @@ class AtlasPlate:
 				draw_line(Vector2(lx + 3, 12), Vector2(lx + 3, 21), Color(0.78, 0.26, 0.17, 0.65), 1.0)
 				draw_rect(Rect2(lx - 5.5, 21, 11, 3), Color(0.78, 0.26, 0.17))
 				draw_line(Vector2(lx, 24), Vector2(lx, 29), Color(1.0, 0.78, 0.34, 0.9), 1.2)
+		if ribbon:
+			# rev50: vermilion chapter ribbon tab down the left edge,
+			# notched tail + gold diamond — quest plate reads crafted.
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(0, 6), Vector2(16, 6), Vector2(16, size.y - 14),
+				Vector2(8, size.y - 22), Vector2(0, size.y - 14)]),
+				Color(0.72, 0.20, 0.13, 0.96))
+			draw_line(Vector2(16, 6), Vector2(16, size.y - 14),
+				Color(1.0, 0.784, 0.341, 0.9), 1.6)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(8, 14), Vector2(12.5, 21), Vector2(8, 28),
+				Vector2(3.5, 21)]), Color(1.0, 0.784, 0.341))
+		if pips >= 0:
+			# rev50: eight tide-lantern pips drawn as lanterns along
+			# the plate foot — progress you see, not dots you read.
+			for i in 8:
+				var px := 30.0 + i * 24.0
+				var py := size.y - 15.0
+				var lit := i < pips
+				var body := Color(1.0, 0.72, 0.28) if lit else Color(0.45, 0.48, 0.62, 0.55)
+				if lit:
+					draw_circle(Vector2(px, py), 9.5, Color(1.0, 0.72, 0.30, 0.20))
+				draw_rect(Rect2(px - 3.5, py - 6, 7, 2.4), Color(0.72, 0.20, 0.13))
+				draw_rect(Rect2(px - 5, py - 3.6, 10, 7.2), body)
+				draw_rect(Rect2(px - 3.5, py + 3.6, 7, 2.4), Color(0.72, 0.20, 0.13))
+		if toast_lanterns:
+			for lx in [15.0, size.x - 15.0]:
+				draw_circle(Vector2(lx, size.y * 0.5), 13.0, Color(1.0, 0.72, 0.30, 0.22))
+				draw_rect(Rect2(lx - 5, size.y * 0.5 - 9, 10, 3), Color(0.72, 0.20, 0.13))
+				draw_rect(Rect2(lx - 7, size.y * 0.5 - 6, 14, 12), Color(1.0, 0.78, 0.34))
+				draw_line(Vector2(lx - 3.5, size.y * 0.5 - 6), Vector2(lx - 3.5, size.y * 0.5 + 6), Color(0.72, 0.20, 0.13, 0.7), 1.2)
+				draw_line(Vector2(lx + 3.5, size.y * 0.5 - 6), Vector2(lx + 3.5, size.y * 0.5 + 6), Color(0.72, 0.20, 0.13, 0.7), 1.2)
+				draw_rect(Rect2(lx - 5, size.y * 0.5 + 6, 10, 3), Color(0.72, 0.20, 0.13))
 		if diamond:
 			var cx := size.x * 0.5
 			draw_circle(Vector2(cx, 0), 8.5, Color(1.0, 0.784, 0.341, 0.20))
@@ -3873,7 +3910,7 @@ func build_hud() -> void:
 	var vig := TextureRect.new()
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.74, 1.0])
-	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.08)]) # rev9: vignette edges only, letterbox gone
+	grad.colors = PackedColorArray([Color(0.03, 0.04, 0.10, 0.0), Color(0.03, 0.04, 0.10, 0.17)]) # rev50 cinematic vignette pulls eye to thirds subject
 	var gtex := GradientTexture2D.new()
 	gtex.gradient = grad
 	gtex.fill = GradientTexture2D.FILL_RADIAL
@@ -3888,8 +3925,11 @@ func build_hud() -> void:
 	# Quest plate, top-left — atlas plate, serif chapter header, gold rule.
 	quest_panel_ref = AtlasPlate.new()
 	quest_panel_ref.accent = true
+	quest_panel_ref.ribbon = true # rev50
+	quest_panel_ref.pips = 0 # rev50 drawn lantern progress
+	quest_panel_ref.content_left = 26.0 # rev50 text clear of ribbon
+	quest_panel_ref.custom_minimum_size = Vector2(252, 0) # rev50 ribbon width room
 	quest_panel_ref.position = Vector2(14, 14)
-	quest_panel_ref.custom_minimum_size = Vector2(228, 0) # rev33 slimmer quest plate
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
 	qv.add_theme_constant_override("separation", 3)
@@ -3903,11 +3943,12 @@ func build_hud() -> void:
 	quest_meta = hud_label(qv, "", 12, C_TEAL_TEXT) # rev30
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_meta.custom_minimum_size = Vector2(208, 0) # rev30
+	hud_label(qv, " ", 15) # rev50 foot room for drawn lantern pips
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
 	compass_panel_ref.pill = true
-	compass_panel_ref.position = Vector2(580, 12) # rev11: slim pill, arrow only
-	compass_panel_ref.custom_minimum_size = Vector2(120, 0)
+	compass_panel_ref.position = Vector2(510, 12) # rev50 wide compass strip
+	compass_panel_ref.custom_minimum_size = Vector2(260, 0)
 	hud.add_child(compass_panel_ref)
 	compass_label = hud_label(compass_panel_ref, "N", 16, C_CREAM, true)
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -3947,8 +3988,9 @@ func build_hud() -> void:
 	# Toast banner: serif lantern-gold on an atlas plate.
 	toast_panel_ref = AtlasPlate.new()
 	toast_panel_ref.pill = true
-	toast_panel_ref.position = Vector2(440, 606) # rev30
-	toast_panel_ref.custom_minimum_size = Vector2(400, 0) # rev30
+	toast_panel_ref.toast_lanterns = true # rev50
+	toast_panel_ref.position = Vector2(415, 606) # rev50 lantern ends clear of text
+	toast_panel_ref.custom_minimum_size = Vector2(450, 0) # rev50
 	toast_panel_ref.visible = false
 	hud.add_child(toast_panel_ref)
 	toast_label = hud_label(toast_panel_ref, "", 18, C_GOLD, true) # rev30
@@ -5007,7 +5049,7 @@ func compass_text() -> String:
 		# rev11: arrow only — objective text + distance live once, on the
 		# quest plate (panel rev10: objective stacked three times).
 		obj = " · " + arrow
-	return "🧭 %s%s" % [dirs[idx], obj]
+	return "· · · %s · · ·%s" % [dirs[idx], obj] # rev50 tick strip, no emoji
 
 func update_hud() -> void:
 	compass_label.text = compass_text()
@@ -5020,8 +5062,10 @@ func update_hud() -> void:
 		if d < best_d:
 			best_d = d
 			district = lm["district"] if d < 170.0 else "The Crossing"
-	chain_label.text = "◆ Tide-lanterns %s %d/8 · deeds %d/5" % [
-		"●".repeat(lanterns_lit) + "○".repeat(8 - lanterns_lit), lanterns_lit, deeds]
+	chain_label.text = "◆ Tide-lanterns %d/8 · deeds %d/5" % [lanterns_lit, deeds] # rev50 pips drawn below
+	if quest_panel_ref.pips != lanterns_lit:
+		quest_panel_ref.pips = lanterns_lit
+		quest_panel_ref.queue_redraw()
 	status_label.text = "%s · %s · %d km/h\nPearls %d/40 · Lore %d/12 · Gates %d/12\n%02d:%02d · %s · stamina %s" % [
 		district, mode.capitalize(), int(absf(speed_now) * 1.9),
 		pearls, lore_found, gates_cleared,
@@ -5203,7 +5247,7 @@ func pose_shot(mode_name: String) -> void:
 			cam_yaw = heading + 0.82 # rev41 side profile: sail face/emblem reads, not edge-on
 			cam_pitch = 0.15
 			shot_cam_dist = 23.0 # rev47 hero boat foreground fills sail frame
-			shot_cam_side = 0.0
+			shot_cam_side = -4.5 # rev50 rule of thirds: boat right-third, channel leads left
 			shot_cam_ahead = 5.0
 			shot_cam_fov = 60.0
 			toast("Gate 2 clear — tailwind!")
@@ -5264,7 +5308,7 @@ func pose_shot(mode_name: String) -> void:
 			cam_yaw = heading + 0.62 # rev41 three-quarter below: prone pilot + delta both read
 			cam_pitch = -0.25 # rev45 below delta, prone pilot silhouettes against sea/sky
 			shot_cam_dist = 18.5 # rev47 delta/pilot foreground fills glide frame
-			shot_cam_side = 0.0
+			shot_cam_side = 3.2 # rev50 rule of thirds: delta left-third, arch/sea right
 			shot_cam_ahead = 2.0
 			shot_cam_fov = 60.0
 			toast("Lantern arch threaded — thermal lift!")
@@ -5323,6 +5367,7 @@ func run_simtest() -> void:
 	check.call("rev46_depth", rev46_detail_count >= 90 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev46_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev46 straight from rev45, delta/prone kept
 	check.call("rev47_foreground", rev47_detail_count >= 10 and glider_pilot != null and glider_pilot.scale.x >= 1.40, "detail=%d pilot_scale=%.2f" % [rev47_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev47 straight from rev46, delta/prone kept
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
+	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
