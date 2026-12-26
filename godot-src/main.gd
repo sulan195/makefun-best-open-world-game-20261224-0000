@@ -764,7 +764,7 @@ func build_environment() -> void:
 	e.ambient_light_color = Color(0.30, 0.36, 0.52) # rev48 cool indigo shade fill
 	e.ambient_light_energy = 0.30 # rev49 deeper shade; rev48 modelled shade vs warm sun
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.42, 0.30, 0.34) # rev54 deeper haze, less mauve washout sail frame
+	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev55 back to rev50 proven warm haze (rev54 dark contrast, Gemini fell to 4.5)
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
 	e.fog_depth_begin = 90.0 # rev53 back to rev50 proven haze start (rev51/52 deeper grade, panel fell)
 	e.fog_depth_end = 920.0 # rev53 rev50 proven layered haze
@@ -780,8 +780,8 @@ func build_environment() -> void:
 	e.glow_bloom = 0.08
 	e.adjustment_enabled = true
 	e.adjustment_saturation = 1.12 # rev53 rev50 proven saturation
-	e.adjustment_contrast = 1.24 # rev54 subject/background separation sail
-	e.adjustment_brightness = 0.96 # rev54
+	e.adjustment_contrast = 1.18 # rev55 rev50 proven contrast
+	e.adjustment_brightness = 0.98 # rev55 rev50 proven brightness
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -5379,7 +5379,7 @@ func run_simtest() -> void:
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
 	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.4, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
 	check.call("rev53_surface_grade", rim.light_energy >= 0.44 and rim.light_energy <= 0.48 and env.environment.adjustment_saturation <= 1.13 and env.environment.fog_depth_end >= 900.0 and detail_textures.has("rock"), "rim=%.2f sat=%.2f fog_end=%.0f rock_detail=%s" % [rim.light_energy, env.environment.adjustment_saturation, env.environment.fog_depth_end, str(detail_textures.has("rock"))]) # rev53 grade softened to rev50 point + near-camera karang/water/ground pattern
-	check.call("rev54_sail_contrast", env.environment.adjustment_contrast >= 1.22 and env.environment.fog_light_color.r <= 0.45, "contrast=%.2f fog_r=%.2f" % [env.environment.adjustment_contrast, env.environment.fog_light_color.r]) # rev54 sail frame contrast, dark karang, deep sailcloth
+	check.call("rev55_outline_grade", env.environment.adjustment_contrast <= 1.20 and env.environment.adjustment_brightness >= 0.98 and env.environment.fog_light_color.r >= 0.50, "contrast=%.2f bright=%.2f fog_r=%.2f" % [env.environment.adjustment_contrast, env.environment.adjustment_brightness, env.environment.fog_light_color.r]) # rev55 sail bright again near rev50 proven point
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
