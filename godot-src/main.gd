@@ -151,6 +151,7 @@ var shore_detail_count := 0 # rev22 layered shore props sail/glide coasts
 var flow_ribbons: Array = [] # rev23 {node,a,b,u,speed} current + thermal chevrons
 var sky_depth_count := 0 # rev24 stars + moon + layered cloud bands
 var rev36_detail_count := 0 # rev36 layered reef pines, shore shrubs, tapered pilot
+var rev37_detail_count := 0 # rev37 connected pilot, foam wake, water glitter
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -937,17 +938,17 @@ void fragment() {
 	float hx = vnoise(p1 + vec2(e, 0.0)) * 0.65 + vnoise(p2 + vec2(e * 2.2, 0.0)) * 0.35;
 	float hz = vnoise(p1 + vec2(0.0, e)) * 0.65 + vnoise(p2 + vec2(0.0, e * 2.2)) * 0.35;
 	NORMAL_MAP = normalize(vec3((h - hx) * 0.45, (h - hz) * 0.45, 1.0)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 0.85;
+	NORMAL_MAP_DEPTH = 0.95;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep, shallow, h * 0.55);
-	col = mix(col, sky_tint, fres * 0.42);
+	col = mix(col, sky_tint, fres * 0.50);
 	ALBEDO = col;
 	ALPHA = 0.94;
 	ROUGHNESS = 0.44;
 	SPECULAR = 0.16;
 	METALLIC = 0.0;
-	float glint = smoothstep(0.895, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
-	EMISSION = sparkle_tint * glint * (0.05 + fres * 0.14);
+	float glint = smoothstep(0.855, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
+	EMISSION = sparkle_tint * glint * (0.09 + fres * 0.24);
 }
 """
 	var sm := ShaderMaterial.new()
@@ -1445,7 +1446,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	sphere(g, 0.30, Vector3(0, 3.25, -4.45), mat("lamp_glow", C_GOLD, 0.4, 2.4))
 	cyl(g, 0.06, 0.08, 1.1, Vector3(0, 2.65, -4.45), hull_dark, 6)
 	var wake_mat := StandardMaterial3D.new()
-	wake_mat.albedo_color = Color(0.82, 0.96, 0.94, 0.24) # rev30 foam, not white slabs
+	wake_mat.albedo_color = Color(0.86, 0.97, 0.95, 0.42) # rev37 foam reads at speed, not white slabs
 	wake_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wake_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for wi in 4:
@@ -1453,7 +1454,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# rev17 cinematic wake: long foam V + bow spray, reads at speed.
 	for side in [-1.0, 1.0]:
-		var arm := box(g, Vector3(0.62, 0.07, 18.0), Vector3(side * 3.4, -0.05, -12.0), wake_mat) # rev30
+		var arm := box(g, Vector3(1.0, 0.07, 23.0), Vector3(side * 4.1, -0.05, -14.5), wake_mat) # rev37 wider/longer foam V
 		arm.rotation.y = side * 0.30
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wake_nodes.append(arm)
@@ -1461,6 +1462,19 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 			var spray := sphere(g, 0.42 - float(si) * 0.045, Vector3(side * (1.25 + float(si) * 0.48), 0.15 + float(si) * 0.34, 3.6 - float(si) * 0.85), wake_mat, 0.55)
 			spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			wake_nodes.append(spray)
+	# rev37: foam collar hugging the waterline + stern churn, so the
+	# hull sits IN moving water instead of on a flat navy plane.
+	for side in [-1.0, 1.0]:
+		for fi in 7:
+			var foam := sphere(g, 0.52 - float(fi) * 0.03, Vector3(side * 1.62, -0.18, 4.4 - float(fi) * 1.45), wake_mat, 0.16)
+			foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			wake_nodes.append(foam)
+			rev37_detail_count += 1
+	for ci in 5:
+		var churn := sphere(g, 0.85 + float(ci) * 0.30, Vector3(sin(float(ci) * 2.1) * 0.7, -0.22, -5.6 - float(ci) * 1.7), wake_mat, 0.14)
+		churn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wake_nodes.append(churn)
+		rev37_detail_count += 1
 	return g
 
 func tide_lantern(pos2: Vector2, idx: int) -> void:
@@ -2673,9 +2687,9 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# Hang strap from keel hang point down to the pilot harness.
 	beam_between(parent, Vector3(0, 2.96, 0.18), Vector3(0, 2.28, 0.12), 0.075, mat("harness_strap", Color(0.78, 0.26, 0.17)), 6)
 	# Triangular control frame: apex at keel, downtubes to base bar.
-	beam_between(parent, Vector3(-1.08, 1.34, 1.06), Vector3(1.08, 1.34, 1.06), 0.11, frame_m, 6) # rev35 base bar
+	beam_between(parent, Vector3(-1.08, 1.34, 1.06), Vector3(1.08, 1.34, 1.06), 0.15, gold_m, 6) # rev37 base bar reads in pilot hands
 	for side in [-1.0, 1.0]:
-		beam_between(parent, Vector3(0, 2.88, 0.58), Vector3(side * 1.08, 1.34, 1.06), 0.11, frame_m, 6) # rev35 downtubes
+		beam_between(parent, Vector3(0, 2.88, 0.58), Vector3(side * 1.08, 1.34, 1.06), 0.15, gold_m, 6) # rev37 downtubes connect wing to pilot
 		beam_between(parent, Vector3(side * 1.08, 1.34, 1.06), Vector3(side * 5.65, 3.22, -0.85), 0.024, frame_m, 4)
 	# Prone pilot: head/shoulders forward, hips and legs trailing in
 	# one horizontal line inside the harness cocoon.
@@ -2687,10 +2701,15 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	coat_m.roughness = 0.85
 	coat_m.emission_enabled = true
 	coat_m.emission = coat
-	coat_m.emission_energy_multiplier = 0.68 # rev35 prone pilot reads under delta
+	coat_m.emission_energy_multiplier = 0.88 # rev37 prone pilot reads under delta
 	var hat_m := mat("hat_" + str(hat.to_html()), hat)
 	var skin_m := mat("skin", Color(0.85, 0.62, 0.45))
-	var strap_m := mat("harness_strap", Color(0.78, 0.26, 0.17))
+	var strap_m := StandardMaterial3D.new() # rev37 hang straps glow gold, pilot visibly hangs from keel
+	strap_m.albedo_color = Color(1.0, 0.62, 0.16)
+	strap_m.roughness = 0.8
+	strap_m.emission_enabled = true
+	strap_m.emission = Color(1.0, 0.55, 0.12)
+	strap_m.emission_energy_multiplier = 0.55
 	var leather_m := mat("seat_leather", Color(0.42, 0.24, 0.14))
 	# Harness cocoon enclosing hips/legs, tapered toward the boots.
 	var cocoon_m := StandardMaterial3D.new() # rev34 harness cocoon glows warm, pilot not a dark lump
@@ -2707,15 +2726,19 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	cocoon_mid.rotation.x = 0.03
 	var cocoon_tail := box(pilot, Vector3(0.54, 0.40, 0.80), Vector3(0, 1.94, -2.24), cocoon_m) # rev36 tail same harness cloth, no black tip
 	cocoon_tail.rotation.x = 0.03
+	# rev37: rounded joints soften the cocoon boxes into one body.
+	for joint in [[0.52, Vector3(0, 1.97, -0.10)], [0.44, Vector3(0, 1.96, -1.08)], [0.34, Vector3(0, 1.95, -1.94)], [0.26, Vector3(0, 1.94, -2.58)]]:
+		sphere(pilot, joint[0], joint[1], cocoon_m, 0.72, 10)
+		rev37_detail_count += 1
 	for side in [-1.0, 1.0]:
 		box(pilot, Vector3(0.24, 0.18, 0.46), Vector3(side * 0.16, 1.92, -2.78), leather_m) # boots together aft, tucked
 	# Bright hang straps keel->harness so pilot visibly hangs from wing.
 	for side in [-1.0, 1.0]:
-		beam_between(pilot, Vector3(side * 0.30, 2.18, -0.55), Vector3(0, 2.92, 0.02), 0.085, strap_m, 6)
+		beam_between(pilot, Vector3(side * 0.30, 2.18, -0.55), Vector3(0, 2.92, 0.02), 0.14, strap_m, 6) # rev37
 	# Torso prone, slightly head-up; head looking along flight path.
 	beam_between(pilot, Vector3(0, 2.02, -0.28), Vector3(0, 2.18, 0.72), 0.48, coat_m, 10) # rev34 torso reads prone
-	sphere(pilot, 0.38, Vector3(0, 2.30, 1.08), skin_m)
-	cyl(pilot, 0.55, 0.59, 0.14, Vector3(0, 2.54, 1.08), hat_m, 12)
+	sphere(pilot, 0.45, Vector3(0, 2.30, 1.08), skin_m) # rev37 head reads prone
+	cyl(pilot, 0.64, 0.68, 0.16, Vector3(0, 2.60, 1.08), hat_m, 12) # rev37
 	cyl(pilot, 0.31, 0.37, 0.40, Vector3(0, 2.76, 1.08), hat_m, 12)
 	var scarf := box(pilot, Vector3(0.68, 0.14, 1.05), Vector3(0, 2.28, 0.18), mat("scarf", C_GOLD))
 	scarf.rotation.x = -0.10
@@ -2726,8 +2749,8 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	box(pilot, Vector3(0.88, 0.16, 0.30), Vector3(0, 2.18, -0.18), strap_m)
 	# Arms reaching down/forward, both hands gripping the base bar.
 	for side in [-1.0, 1.0]:
-		beam_between(pilot, Vector3(side * 0.42, 2.16, 0.68), Vector3(side * 0.82, 1.76, 0.90), 0.150, coat_m, 8)
-		beam_between(pilot, Vector3(side * 0.82, 1.76, 0.90), Vector3(side * 1.04, 1.37, 1.06), 0.130, coat_m, 8)
+		beam_between(pilot, Vector3(side * 0.42, 2.16, 0.68), Vector3(side * 0.82, 1.76, 0.90), 0.19, coat_m, 8) # rev37 arms to base bar
+		beam_between(pilot, Vector3(side * 0.82, 1.76, 0.90), Vector3(side * 1.04, 1.37, 1.06), 0.17, coat_m, 8) # rev37
 		sphere(pilot, 0.17, Vector3(side * 1.04, 1.35, 1.06), skin_m)
 		var grip := cyl(pilot, 0.10, 0.10, 0.34, Vector3(side * 1.04, 1.34, 1.06), gold_m, 8)
 		grip.rotation.z = PI / 2.0
@@ -4553,7 +4576,7 @@ func pose_shot(mode_name: String) -> void:
 			# edge-on/small in visual scan — rev31 side profile kept,
 			# label/firework/wing-band changes carry rev32.
 			cam_yaw = heading + 0.74
-			cam_pitch = 0.01
+			cam_pitch = -0.05 # rev37 lower camera sees prone pilot under delta
 			shot_cam_dist = 22.5
 			shot_cam_side = -2.0
 			shot_cam_ahead = 2.0
@@ -4602,6 +4625,7 @@ func run_simtest() -> void:
 	check.call("rev33_hero_subjects", boat_node.scale.x >= 1.44 and glider_node.scale.x >= 1.28 and quest_panel_ref.plate_alpha <= 0.60 and glider_pilot != null, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev33 straight from rev32, delta/prone kept
 	check.call("rev35_warm_subjects", glider_pilot != null and boat_node.scale.x >= 1.44 and C_PINE.g > 0.30, "pine_g=%.2f boat=%.2f" % [C_PINE.g, boat_node.scale.x]) # rev35 straight from rev34, delta/prone kept
 	check.call("rev36_crafted_detail", rev36_detail_count >= 60 and glider_pilot != null and glider_pilot.get_child_count() >= 24, "detail=%d pilot_parts=%d" % [rev36_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev36 straight from rev35, delta/prone kept
+	check.call("rev37_connected_pilot", rev37_detail_count >= 20 and glider_pilot != null and glider_pilot.get_child_count() >= 28, "detail=%d pilot_parts=%d" % [rev37_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev37 straight from rev36, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

@@ -980,3 +980,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
   rev36 bergambar menunggu gerbang sesi utama (panel-rev36-1..4 di
   Drive panel-queue).
+
+- Panel laptop rev36 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  49%, AI Studio 6,3/10 win 58%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev37 (straight dari rev36 commit 3ac0658; hang glider
+  delta + pilot prone dipertahankan): pilot terhubung terbaca —
+  strap hang emas berpendar lebih tebal keel->harness, control frame
+  base bar/downtube emas lebih tebal, lengan lebih tebal ke base
+  bar, kepala/topi diperbesar, coat lebih berpendar, sendi cocoon
+  membulat menyatu satu badan; kamera glide pitch 0,01->-0,05
+  supaya pilot prone terlihat di bawah delta. Boat duduk di air
+  bergerak: foam collar di garis air + stern churn + wake-V lebih
+  lebar/panjang/terang. Air: glitter matahari lebih rapat/kuat,
+  normal depth 0,85->0,95, fresnel horizon peach naik. Simtest
+  PASS 42/42 (baru rev37_connected_pilot detail=377 pilot_parts=29),
+  dijalankan sesudah perubahan terakhir (shader sempat gagal compile
+  karena komentar di GLSL, diperbaiki dan diverifikasi bersih).
+  Screenshot 4 1280x720 (158.156-219.652 byte <256KiB; judul
+  identik) pindai visual penuh 4/4 nol overflow/tabrak HUD, pilot
+  prone + strap emas terbaca di bawah delta, foam terbaca di hull.
+  Ekspor pck 1.147.888 byte, game/ 40.997.317 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
+  beku 27 Des 06.00, submit final 06.30 WIB. Panel rev37 bergambar
+  menunggu gerbang sesi utama (panel-rev37-1..4 di Drive panel-queue).
