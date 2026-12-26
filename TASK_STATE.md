@@ -1202,3 +1202,13 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui. layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00. submit final 06.30 WIB. Panel rev45 bergambar
   menunggu gerbang sesi utama (panel-rev45-1..4 di Drive panel-queue).
+- 26 Des 2026 17.29 WIB SUBMIT PENGAMAN RONDE 4 rev45 (commit b1ce3c5)
+  atas perintah user: submission 01a2b1e6-5224-70f2-ab95-ce38e032c036,
+  checked lolos, counts_from_round 4. Bundle transkrip baru sesi
+  rev1-44 (authorship kit check rev45 79,0%, ok true) di
+  hidden_files/openworld-submit-20261226/. Kuota sebelum submit:
+  entries_made 1, can_submit true, blind slot tersedia. Aturan baru
+  user 26 Des 17.24 WIB: setiap ronde minimal submit 1 di T-1 jam
+  sebelum cutoff/deadline ronde; submit final besok 27 Des 06.00 WIB
+  (job submit-final-tidewalker-20261227 mulai 05.30), bukan 06.30.
+  Push rev46+ berlanjut straight dari rev45.
