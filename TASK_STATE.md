@@ -1004,3 +1004,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev37 bergambar
   menunggu gerbang sesi utama (panel-rev37-1..4 di Drive panel-queue).
+
+- Panel laptop rev37 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ±50%, AI Studio 6,1/10 win ±54%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev38 (straight dari rev37 commit 594b6c6; hang glider
+  delta + pilot prone dipertahankan): awak kapal terbaca di dek —
+  juru mudi aft + pengintai haluan bertiang lentera di semua boat,
+  kapal hero berawak bukan lambung kosong; reef stack berstrata
+  sedimen tiga band (karang/moss/karang terang) + relung lentera
+  berledg kayu di muka kanal — karst berlapis bukan blob cokelat;
+  foam ring di buoy kanal; syal pilot prone berkibar lima segmen
+  gold/vermilion di slipstream, lentera kingpost memahkotai delta,
+  streamer ujung sayap diperbesar. Simtest PASS 43/43 (baru
+  rev38_crewed_strata detail=141 pilot_parts=34), dijalankan sesudah
+  perubahan terakhir (parse error komentar sebaris di streamer
+  diperbaiki dan diverifikasi bersih). Screenshot 4 1280x720
+  (158.150-220.869 byte <256KiB; judul identik) pindai visual penuh
+  4/4 nol overflow/tabrak HUD, awak teal terbaca di haluan, strata +
+  relung lentera terbaca di batu sail. Ekspor pck 1.149.888 byte,
+  game/ 40.999.317 byte (<48MiB), fileSizes diperbarui, layout
+  vendor dipertahankan. BELUM submit — beku 27 Des 06.00, submit
+  final 06.30 WIB. Panel rev38 bergambar menunggu gerbang sesi utama
+  (panel-rev38-1..4 di Drive panel-queue).

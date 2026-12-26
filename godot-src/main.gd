@@ -152,6 +152,7 @@ var flow_ribbons: Array = [] # rev23 {node,a,b,u,speed} current + thermal chevro
 var sky_depth_count := 0 # rev24 stars + moon + layered cloud bands
 var rev36_detail_count := 0 # rev36 layered reef pines, shore shrubs, tapered pilot
 var rev37_detail_count := 0 # rev37 connected pilot, foam wake, water glitter
+var rev38_detail_count := 0 # rev38 boat crew, reef strata, pilot scarf streamers
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -1475,6 +1476,16 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		churn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wake_nodes.append(churn)
 		rev37_detail_count += 1
+	# rev38: crewed deck — helmsman aft, lookout forward with a lantern
+	# pole, so the hero boat is sailed by people, not an empty hull.
+	var helm := make_person(g, Color(0.78, 0.26, 0.17), C_GOLD, 0.88)
+	helm.position = Vector3(0.55, 1.26, -1.95)
+	helm.rotation.y = 0.0
+	var lookout := make_person(g, Color(0.16, 0.42, 0.46), Color(0.95, 0.75, 0.35), 0.88)
+	lookout.position = Vector3(-0.55, 1.26, 2.75)
+	beam_between(g, Vector3(-0.95, 2.2, 2.95), Vector3(-1.25, 4.15, 3.45), 0.045, hull_dark, 6)
+	sphere(g, 0.34, Vector3(-1.28, 4.35, 3.52), mat("lamp_glow", C_GOLD, 0.4, 2.2), 1.1, 10)
+	rev38_detail_count += 4
 	return g
 
 func tide_lantern(pos2: Vector2, idx: int) -> void:
@@ -1882,6 +1893,17 @@ func build_karang_lantern() -> void:
 		rock_blob(self, Vector3(stack[0] - 5.2, 1.2, stack[1] - 3.4), 2.4, rock_b, 1.0, 0.66, 1.1)
 		rock_blob(self, Vector3(stack[0] + 1.8, stack[2] + 3.4, stack[1] - 1.6), 2.2, moss, 1.25, 0.42, 1.25)
 		rev36_detail_count += 7
+		# rev38: sedimentary strata bands + a lit lantern niche on the
+		# channel face — reef stacks read as layered karst, not blobs.
+		for band_i in 3:
+			var bt := 0.28 + float(band_i) * 0.27
+			var band_r := lerpf(7.4, 4.1, bt)
+			var band := cyl(self, band_r, band_r + 0.5, 0.62, Vector3(stack[0] + sin(bt * 5.0) * 1.6, 2.0 + bt * stack[2], stack[1] + cos(bt * 4.0) * 1.4), [rock_c, moss, rock_b][band_i], 11)
+			band.rotation.y = bt * 2.4
+			rev38_detail_count += 1
+		box(self, Vector3(3.4, 0.42, 2.2), Vector3(stack[0] + 4.6, stack[2] * 0.52, stack[1] + 4.2), wood, 0.72)
+		paper_lantern(self, Vector3(stack[0] + 5.4, stack[2] * 0.52 + 1.7, stack[1] + 5.0), 0.72)
+		rev38_detail_count += 2
 		sphere(self, 0.55, Vector3(stack[0] + 3.4, stack[2] * 0.55, stack[1] + 3.0), glow_soft)
 		var sring := cyl(self, 9.5, 11.0, 0.2, Vector3(stack[0], 0.18, stack[1]), foam_mat, 18)
 		sring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1892,6 +1914,9 @@ func build_karang_lantern() -> void:
 		cyl(self, 0.22, 0.34, 3.4, Vector3(bp.x + side.x, 1.2, bp.y + side.y), wood, 7)
 		sphere(self, 0.50, Vector3(bp.x + side.x, 3.3, bp.y + side.y),
 			glow_soft if i % 2 == 0 else mat("buoy_teal", Color(0.25, 0.85, 0.80), 0.4, 1.8))
+		var buoy_foam := cyl(self, 1.7, 2.1, 0.16, Vector3(bp.x + side.x, 0.16, bp.y + side.y), foam_mat, 14) # rev38 buoy sits in moving water
+		buoy_foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev38_detail_count += 1
 	# Fishing fleet at anchor in the channel.
 	make_boat(Vector3(-284, 0.35, 254), 0.6)
 	make_boat(Vector3(-326, 0.35, 224), -0.4)
@@ -2684,6 +2709,8 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	beam_between(parent, Vector3(0, 2.96, -0.22), Vector3(0, 4.28, -0.22), 0.075, frame_m, 6)
 	beam_between(parent, Vector3(0, 4.28, -0.22), nose, 0.028, frame_m, 4)
 	beam_between(parent, Vector3(0, 4.28, -0.22), keel_rear, 0.028, frame_m, 4)
+	sphere(parent, 0.30, Vector3(0, 4.48, -0.22), mat("lamp_glow", C_GOLD, 0.4, 1.8), 1.1, 10) # rev38 kingpost lantern crowns the delta
+	rev38_detail_count += 1
 	# Hang strap from keel hang point down to the pilot harness.
 	beam_between(parent, Vector3(0, 2.96, 0.18), Vector3(0, 2.28, 0.12), 0.075, mat("harness_strap", Color(0.78, 0.26, 0.17)), 6)
 	# Triangular control frame: apex at keel, downtubes to base bar.
@@ -2742,6 +2769,12 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	cyl(pilot, 0.31, 0.37, 0.40, Vector3(0, 2.76, 1.08), hat_m, 12)
 	var scarf := box(pilot, Vector3(0.68, 0.14, 1.05), Vector3(0, 2.28, 0.18), mat("scarf", C_GOLD))
 	scarf.rotation.x = -0.10
+	# rev38: scarf tails streaming aft in the slipstream, alternating
+	# gold/vermilion — speed you can see on the prone pilot.
+	for seg_i in 5:
+		var tail := box(pilot, Vector3(0.34, 0.07, 0.62), Vector3(sin(float(seg_i) * 1.1) * 0.30, 2.34 + sin(float(seg_i) * 0.9) * 0.13, -0.55 - float(seg_i) * 0.58), gold_m if seg_i % 2 == 0 else cocoon_m)
+		tail.rotation.y = sin(float(seg_i) * 1.1) * 0.35
+		rev38_detail_count += 1
 	# Harness straps over torso/hips up to the hang point.
 	for side in [-1.0, 1.0]:
 		beam_between(pilot, Vector3(side * 0.36, 2.24, 0.62), Vector3(0, 2.34, 0.12), 0.070, strap_m, 6)
@@ -2800,7 +2833,8 @@ func build_vehicles() -> void:
 	glider_pilot.visible = false
 	for side in [-1.0, 1.0]: # wingtip streamers trailing the bank
 		for seg_i in 6:
-			var seg := box(glider_node, Vector3(0.16, 0.03, 0.55), Vector3(side * (7.25 + sin(float(seg_i) * 0.9) * 0.30), 3.30 - float(seg_i) * 0.15, -2.15 - float(seg_i) * 0.95), mat("glider_wing", C_VERMILION) if seg_i % 2 == 0 else mat("glider_stripe", C_GOLD))
+			# rev38 streamers read at glide distance
+			var seg := box(glider_node, Vector3(0.24, 0.05, 0.72), Vector3(side * (7.25 + sin(float(seg_i) * 0.9) * 0.30), 3.30 - float(seg_i) * 0.15, -2.15 - float(seg_i) * 0.95), mat("glider_wing", C_VERMILION) if seg_i % 2 == 0 else mat("glider_stripe", C_GOLD))
 			seg.rotation.y = side * sin(float(seg_i) * 0.9) * 0.30
 			streamer_nodes.append(seg)
 	vehicle_labels["glider"] = label3d(glider_node, "SUMMIT GLIDER — E", Vector3(0, 5.4, 0), 72, C_GOLD)
@@ -4626,6 +4660,7 @@ func run_simtest() -> void:
 	check.call("rev35_warm_subjects", glider_pilot != null and boat_node.scale.x >= 1.44 and C_PINE.g > 0.30, "pine_g=%.2f boat=%.2f" % [C_PINE.g, boat_node.scale.x]) # rev35 straight from rev34, delta/prone kept
 	check.call("rev36_crafted_detail", rev36_detail_count >= 60 and glider_pilot != null and glider_pilot.get_child_count() >= 24, "detail=%d pilot_parts=%d" % [rev36_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev36 straight from rev35, delta/prone kept
 	check.call("rev37_connected_pilot", rev37_detail_count >= 20 and glider_pilot != null and glider_pilot.get_child_count() >= 28, "detail=%d pilot_parts=%d" % [rev37_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev37 straight from rev36, delta/prone kept
+	check.call("rev38_crewed_strata", rev38_detail_count >= 30 and glider_pilot != null and glider_pilot.get_child_count() >= 33, "detail=%d pilot_parts=%d" % [rev38_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev38 straight from rev37, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
