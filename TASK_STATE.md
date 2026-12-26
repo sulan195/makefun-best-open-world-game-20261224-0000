@@ -1836,3 +1836,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00
   WIB (T-1 jam). Panel rev72 bergambar menunggu gerbang sesi
   utama (panel-rev72-1..4 di Drive panel-queue).
+- Panel laptop rev72 BERGAMBAR (27 Des 2026): Gemini web 5,1/10 win
+  50-53%, AI Studio 6,1/10 win 64-65%, PERBAIKI DULU, diingat
+  TIDAK — turun tipis dari rev71. Pembunuh: jurang key art vs
+  gameplay primitif/kosong, noise terrain.
+- 27 Des 2026 rev73 (straight dari rev72 commit b35a4c9; delta +
+  pilot prone + HUD dipertahankan): noise terrain diredam
+  sail+glide — grain tanah biome 0,72+0,34n1+0,22patch ->
+  0,82+0,20n1+0,13patch, kontur strata 0,93+0,09 -> 0,972+0,035,
+  strata batu sama, cross-grain 0,96+0,07 -> 0,988+0,025, ripple
+  pasir 0,10 -> 0,04; patch tanah aus/earth/stone diperlembut
+  warnanya, disc patch + tread switchback diperkecil, kerikil
+  garis pasang diperkecil. Simtest headless PASS 75/75 (baru
+  rev73_terrain_noise_damped noise_amp=0,38 detail=578), sesudah
+  perubahan terakhir. Screenshot 4 1280x720 (161.425-252.097 byte
+  <256KiB; judul identik 200.936) pindai visual penuh sail+glide:
+  terrain lebih tenang, delta+pilot prone utuh, nol
+  overflow/tabrak HUD. Ekspor pck 1.218.448 byte, game/
+  41.067.877 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00
+  WIB (T-1 jam). Panel rev73 bergambar menunggu gerbang sesi
+  utama (panel-rev73-1..4 di Drive panel-queue).

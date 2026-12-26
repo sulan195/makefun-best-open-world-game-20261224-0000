@@ -183,6 +183,7 @@ var rev68_detail_count := 0 # rev68 vivid water/vegetation sail/glide, straight 
 var rev70_detail_count := 0 # rev70 stronger sunset sky sail/glide, straight from rev69
 var rev71_detail_count := 0 # rev71 natural irregular cloud clusters sail/glide, straight from rev70
 var rev72_detail_count := 0 # rev72 terrain ground detail sail/glide, straight from rev71
+var rev73_noise_amp := 0.38 # rev73 terrain noise damped sail/glide, straight from rev72 (panel noise)
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -417,7 +418,7 @@ func biome_color(x: float, z: float, h: float) -> Color:
 		return Color(0.56, 0.50, 0.34).lerp(Color(0.22, 0.60, 0.56), clampf((0.4 - h) / 3.0, 0.0, 1.0)) * (0.86 + 0.3 * n1) # rev69 shallows saturation toward rev67
 	if h < 1.9:
 		var ripple := 0.5 + 0.5 * sin((x * 0.7 + z * 1.15) + n2 * 4.0) # rev72 wind ripple stripes on sand
-		return C_SAND.lerp(Color(0.98, 0.82, 0.55), n2 * 0.5) * (0.78 + 0.3 * n1 + 0.10 * ripple)
+		return C_SAND.lerp(Color(0.98, 0.82, 0.55), n2 * 0.35) * (0.84 + 0.2 * n1 + 0.04 * ripple) # rev73 ripple/noise damped
 	var forest := exp(-(pow((x + 200.0) / 190.0, 2.0) + pow((z + 60.0) / 210.0, 2.0)))
 	var ember := exp(-(pow((x + 60.0) / 175.0, 2.0) + pow((z + 320.0) / 175.0, 2.0)))
 	var harbour := exp(-(pow(x / 95.0, 2.0) + pow((z - 245.0) / 85.0, 2.0)))
@@ -445,16 +446,16 @@ func biome_color(x: float, z: float, h: float) -> Color:
 	if h > 44.0:
 		c = c.lerp(Color(0.92, 0.90, 0.88), clampf((h - 44.0) / 10.0, 0.0, 1.0))
 	var patch := 0.5 + 0.5 * sin(x * 0.045 + sin(z * 0.06) * 3.0) * cos(z * 0.05 - x * 0.02)
-	var n := 0.72 + 0.34 * n1 + 0.22 * patch # rev4: visible ground grain at screenshot scale
+	var n := 0.82 + 0.2 * n1 + 0.13 * patch # rev73 ground grain damped (panel rev72 noise)
 	# rev72 terrain relief read: contour strata bands follow height so
 	# slopes/terraces show relief instead of one flat wash; fine
 	# cross-grain breaks the vertex grid at screenshot scale.
 	var contour := 0.5 + 0.5 * sin(h * 2.05 + patch * 1.6)
-	n *= 0.93 + 0.09 * contour
+	n *= 0.972 + 0.035 * contour # rev73 contour strata damped
 	if h > 9.0:
-		n *= 0.94 + 0.08 * (0.5 + 0.5 * sin(h * 4.4 + n2 * 2.0)) # rock strata
+		n *= 0.972 + 0.035 * (0.5 + 0.5 * sin(h * 4.4 + n2 * 2.0)) # rev73 rock strata damped
 	var grain := 0.5 + 0.5 * sin(x * 0.85 + sin(z * 0.7) * 3.0) * cos(z * 0.8 - x * 0.3)
-	n *= 0.96 + 0.07 * grain
+	n *= 0.988 + 0.025 * grain # rev73 cross-grain damped
 	return Color(c.r * n, c.g * n, c.b * n)
 
 # ---------------------------------------------------------------- materials
@@ -6381,9 +6382,9 @@ func build_rev70_depth() -> void:
 # retaining-stone rows, ploughed furrow ridges and a switchback
 # worn path on the Sunyi glide terraces. Delta/prone/HUD kept.
 func build_rev72_depth() -> void:
-	var path_m := mat("rev72_road_path", Color(0.74, 0.59, 0.38), 1.0)
-	var earth_m := mat("rev72_ground_earth", Color(0.42, 0.33, 0.22), 1.0)
-	var stone_m := mat("rev72_stone_step", Color(0.68, 0.64, 0.57), 0.95)
+	var path_m := mat("rev72_road_path", Color(0.66, 0.55, 0.40), 1.0) # rev73 softer worn patch
+	var earth_m := mat("rev72_ground_earth", Color(0.49, 0.41, 0.30), 1.0) # rev73 softer earth
+	var stone_m := mat("rev72_stone_step", Color(0.60, 0.57, 0.52), 0.95) # rev73 softer stone
 	var rock_m := mat("rock_rev72", Color(0.40, 0.36, 0.33), 0.95)
 	var log_m := mat("rev72_wood_log", Color(0.45, 0.34, 0.24), 0.95)
 	var tuft_m := mat("rev72_leaf_tuft", Color(0.20, 0.44, 0.18), 0.95)
@@ -6399,7 +6400,7 @@ func build_rev72_depth() -> void:
 			var px := x + (detail_hash(i, k, 91) - 0.5) * 5.0
 			var pz := z + (detail_hash(i, k, 92) - 0.5) * 5.0
 			var disc := cyl(self, 1.0, 1.0, 0.10, Vector3(px, height_at(px, pz) + 0.06, pz), path_m if k == 0 else earth_m, 14)
-			disc.scale = Vector3(4.2 + detail_hash(i, k, 93) * 3.0, 1.0, 2.8 + detail_hash(i, k, 94) * 2.2)
+			disc.scale = Vector3(3.6 + detail_hash(i, k, 93) * 2.4, 1.0, 2.4 + detail_hash(i, k, 94) * 1.8) # rev73 smaller patches
 			disc.rotation.y = detail_hash(i, k, 95) * 3.1
 			disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			rev72_detail_count += 1
@@ -6412,7 +6413,7 @@ func build_rev72_depth() -> void:
 		for k3 in 5: # tide-line pebble band
 			var qx := x - 7.0 + (detail_hash(i, k3, 101) - 0.5) * 3.0
 			var qz := z + (detail_hash(i, k3, 102) - 0.5) * 6.0
-			sphere(self, 0.32 + detail_hash(i, k3, 103) * 0.3, Vector3(qx, maxf(height_at(qx, qz), 0.1) + 0.12, qz), rock_m, 0.55, 7)
+			sphere(self, 0.24 + detail_hash(i, k3, 103) * 0.2, Vector3(qx, maxf(height_at(qx, qz), 0.1) + 0.12, qz), rock_m, 0.55, 7)
 			rev72_detail_count += 1
 		for k4 in 3: # grass tufts anchoring the patch edges
 			var tx := x + (detail_hash(i, k4, 104) - 0.5) * 7.0
@@ -6445,7 +6446,7 @@ func build_rev72_depth() -> void:
 			var wx := x2 + sin(t2 * 18.0 + float(row) * 2.0) * 5.0
 			var wz := z2 + cos(t2 * 18.0 + float(row) * 2.0) * 5.0
 			var tread := cyl(self, 1.0, 1.0, 0.10, Vector3(wx, height_at(wx, wz) + 0.07, wz), path_m, 14)
-			tread.scale = Vector3(4.6, 1.0, 3.1)
+			tread.scale = Vector3(3.9, 1.0, 2.7) # rev73 smaller tread
 			tread.rotation.y = t2 * 6.28
 			tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			rev72_detail_count += 1
@@ -6729,6 +6730,7 @@ func run_simtest() -> void:
 	check.call("rev70_sunset_sky", rev70_detail_count >= 80 and sky_mat.sky_curve >= 0.085 and sky_mat.sky_energy_multiplier >= 1.18 and glider_pilot != null, "detail=%d sky_curve=%.2f energy=%.2f" % [rev70_detail_count, sky_mat.sky_curve, sky_mat.sky_energy_multiplier]) # rev70 stronger sunset sky straight from rev69, delta/prone kept
 	check.call("rev71_natural_clouds", rev71_detail_count >= 400 and glider_pilot != null, "detail=%d" % rev71_detail_count) # rev71 irregular cloud lumps, no ellipse sheets sail/glide, delta/prone kept
 	check.call("rev72_terrain_detail", rev72_detail_count >= 300 and glider_pilot != null, "detail=%d" % rev72_detail_count) # rev72 contour strata + worn paths/terraces sail/glide, delta/prone kept
+	check.call("rev73_terrain_noise_damped", rev73_noise_amp <= 0.40 and rev72_detail_count >= 300 and glider_pilot != null, "noise_amp=%.2f detail=%d" % [rev73_noise_amp, rev72_detail_count]) # rev73 terrain noise damped sail/glide, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

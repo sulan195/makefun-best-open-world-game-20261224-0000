@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev71 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev73 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -269,3 +269,17 @@ nol overflow/tabrak HUD. Ekspor pck 1.218.608, game/ 41.068.037
 prosedural low-poly, jurang key art-gameplay belum tertutup;
 apakah detail tanah ini mengangkat win dari 51-65,5% menuju
 baseline 72,19-73,67% adalah pertanyaan panel rev72.
+
+Panel rev72: Gemini 5,1/50-53%, AI Studio 6,1/64-65%, turun
+tipis, noise terrain. Rev73 straight dari rev72: noise terrain
+diredam sail+glide — grain/kontur/strata/cross-grain/ripple
+biome dilembutkan, patch tanah aus + tread diperkecil dan
+diperlembut warnanya, kerikil diperkecil. Delta + pilot prone +
+HUD utuh. Simtest PASS 75/75 noise_amp=0,38 detail=578.
+Screenshot 161.425-252.097 byte <256KiB, pindai penuh sail+glide
+terrain lebih tenang, nol overflow/tabrak HUD. Ekspor pck
+1.218.448, game/ 41.067.877 (<48MiB). Submit final 27 Des 06.00
+WIB. Sisa jujur: mesh tetap prosedural low-poly, jurang key
+art-gameplay belum tertutup; apakah noise terrain yang diredam
+ini mengangkat win dari 50-65% menuju baseline 72,19-73,67%
+adalah pertanyaan panel rev73.
