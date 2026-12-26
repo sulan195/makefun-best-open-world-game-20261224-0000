@@ -1643,3 +1643,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
   Panel rev64 bergambar menunggu gerbang sesi utama
   (panel-rev64-1..4 di Drive panel-queue).
+- Panel laptop rev64 BERGAMBAR (26 Des 2026): Gemini web 5,5/10 win
+  55%, AI Studio 6,2/10 win 64,5-66,5%, PERBAIKI DULU, diingat
+  TIDAK — datar dari rev63. Pembunuh: jurang key art vs gameplay
+  primitif/kosong, atlas HUD tidak menciptakan daya tarik.
+- 26 Des 2026 rev65 (straight dari rev64 commit d9a064c; delta +
+  pilot prone + HUD dipertahankan): efek cuaca/partikel senja
+  sail+glide — 160 kelopak bunga pink/peach/cream jatuh berputar
+  (loop 15m) + 120 kunang-kunang emas berhalo berdenyut/berayun di
+  kanal Karang dan teras Sunyi Temple, mesh partikel bergerak di
+  update_world (bukan GPU points yang hilang di still). Simtest
+  headless PASS 68/68 (baru rev65_dusk_particles detail=400
+  particles=280), dijalankan ulang sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.981-252.499 byte <256KiB; judul
+  identik 200.936) pindai visual penuh sail+glide: kelopak +
+  kunang-kunang terbaca sebagai titik warna di udara senja tanpa
+  menutupi subjek, nol overflow/tabrak HUD, delta+pilot utuh.
+  Ekspor pck 1.205.184 byte, game/ 41.054.613 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit
+  final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev65
+  bergambar menunggu gerbang sesi utama (panel-rev65-1..4 di Drive
+  panel-queue).

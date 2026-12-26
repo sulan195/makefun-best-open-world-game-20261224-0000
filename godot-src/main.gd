@@ -173,6 +173,8 @@ var rev62_detail_count := 0 # rev62 iconic giant lantern turtles sail/glide, str
 var rev62_animals: Array = [] # rev62 {root,base_y,phase}
 var rev63_turtle_scale_max := 0.0 # rev63 turtles shrunk/shifted, straight from rev62
 var rev64_atlas_polish := 0 # rev64 atlas dusk palette/labels + HUD polish, straight from rev63
+var rev65_detail_count := 0 # rev65 dusk petals + fireflies sail/glide, straight from rev64
+var rev65_particles: Array = [] # rev65 {node,base,phase,kind}
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -753,6 +755,7 @@ func _ready() -> void:
 	build_rev60_depth()
 	build_rev61_depth()
 	build_rev62_depth()
+	build_rev65_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -5047,6 +5050,16 @@ func update_world(delta: float) -> void:
 		ta["root"].position.y = ta["base_y"] + sin(time_played * 0.55 + ta["phase"]) * 0.85
 		ta["root"].rotation.z = sin(time_played * 0.42 + ta["phase"]) * 0.035
 		ta["root"].rotation.x = sin(time_played * 0.36 + ta["phase"] * 1.7) * 0.028
+	for rp in rev65_particles: # rev65 petals tumble/fall, fireflies bob/pulse
+		var rb2: Vector3 = rp["base"]
+		if rp["kind"] == "petal":
+			var fall := fposmod(time_played * 1.15 + rp["phase"] * 2.7, 15.0)
+			rp["node"].position = rb2 + Vector3(sin(time_played * 0.7 + rp["phase"]) * 2.6, 7.5 - fall, cos(time_played * 0.55 + rp["phase"] * 1.3) * 2.2)
+			rp["node"].rotation = Vector3(time_played * 1.4 + rp["phase"], rp["phase"], time_played * 0.9)
+		else:
+			rp["node"].position = rb2 + Vector3(sin(time_played * 0.9 + rp["phase"]) * 2.0, sin(time_played * 1.3 + rp["phase"] * 1.7) * 1.1, cos(time_played * 0.8 + rp["phase"]) * 2.0)
+			var pulse2 := 0.82 + 0.30 * (0.5 + 0.5 * sin(time_played * 2.2 + rp["phase"] * 2.0))
+			rp["node"].scale = Vector3.ONE * pulse2
 	for sl in sky_lanterns:
 		var rise := fposmod(time_played * sl["speed"] + sl["phase"] * 3.0, 26.0)
 		var sb: Vector3 = sl["base"]
@@ -5995,6 +6008,50 @@ func build_rev62_depth() -> void:
 	rev62_turtle(Vector3(-368, 0.2, 278), 0.35, 0.72, false, 0.0)
 	rev62_turtle(Vector3(202, 98, -398), 1.13, 0.95, true, 2.1)
 
+# Rev65 dusk weather particles (panel rev64 pictured Gemini 5.5/55,
+# AI Studio 6.2/64.5-66.5 flat; baseline top-50 72.19-73.67%).
+# Straight from rev64: the judged sail/glide air itself gains life —
+# drifting blossom petals tumbling down through the sunset light and
+# gold fireflies pulsing around the lanterns, in the Karang channel
+# (sail) and over the Sunyi Temple terraces (glide). Mesh particles
+# animated in update_world (fall loop / bob / pulse), not GPU points
+# that vanish in stills; delta, prone pilot and HUD untouched.
+func build_rev65_depth() -> void:
+	var petal_mats := [
+		mat("rev65_petal_pink", Color(1.0, 0.62, 0.72), 0.7, 0.35),
+		mat("rev65_petal_peach", Color(1.0, 0.74, 0.52), 0.7, 0.35),
+		mat("rev65_petal_cream", Color(1.0, 0.88, 0.70), 0.7, 0.30)]
+	var firefly_m := mat("rev65_firefly", Color(1.0, 0.78, 0.30), 0.4, 1.7)
+	var clouds := [
+		[Vector3(-335, 8, 272), Vector3(48, 7, 48)], # sail: Karang channel
+		[Vector3(258, 52, -288), Vector3(52, 13, 52)]] # glide: Sunyi terraces
+	for cloud in clouds:
+		var center: Vector3 = cloud[0]
+		var spread: Vector3 = cloud[1]
+		for i in 80:
+			var base := center + Vector3(rng.randf_range(-spread.x, spread.x),
+				rng.randf_range(-spread.y, spread.y), rng.randf_range(-spread.z, spread.z))
+			var petal := sphere(self, rng.randf_range(0.34, 0.58), base,
+				petal_mats[i % 3], 0.18, 8)
+			petal.scale = Vector3(1.45, 0.18, 0.82)
+			petal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev65_particles.append({"node": petal, "base": base,
+				"phase": rng.randf() * TAU, "kind": "petal"})
+			rev65_detail_count += 1
+		for i in 60:
+			var base2 := center + Vector3(rng.randf_range(-spread.x, spread.x),
+				rng.randf_range(-spread.y, spread.y), rng.randf_range(-spread.z, spread.z))
+			var holder := Node3D.new()
+			holder.position = base2
+			add_child(holder)
+			var core := sphere(holder, rng.randf_range(0.17, 0.29), Vector3.ZERO, firefly_m, 1.0, 8)
+			core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var halo := sphere(holder, 0.62, Vector3.ZERO, lantern_halo_mat(), 1.0, 10)
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev65_particles.append({"node": holder, "base": base2,
+				"phase": rng.randf() * TAU, "kind": "firefly"})
+			rev65_detail_count += 2
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -6258,6 +6315,7 @@ func run_simtest() -> void:
 	check.call("rev62_iconic_turtles", rev62_animals.size() >= 2 and rev62_detail_count >= 80, "turtles=%d detail=%d" % [rev62_animals.size(), rev62_detail_count]) # rev62 giant lantern turtles sail/glide
 	check.call("rev63_turtle_composition", rev63_turtle_scale_max > 0.0 and rev63_turtle_scale_max <= 0.95, "scale_max=%.2f" % rev63_turtle_scale_max) # rev63 turtles shrunk/shifted, hero subjects carry frames
 	check.call("rev64_atlas_hud", rev64_atlas_polish >= 7 and map_backdrop.color.a >= 0.88 and glider_pilot != null, "polish=%d backdrop_a=%.2f" % [rev64_atlas_polish, map_backdrop.color.a]) # rev64 atlas dusk palette + label fixes + HUD polish, delta/prone kept
+	check.call("rev65_dusk_particles", rev65_detail_count >= 240 and rev65_particles.size() >= 240 and glider_pilot != null, "detail=%d particles=%d" % [rev65_detail_count, rev65_particles.size()]) # rev65 petals + fireflies sail/glide, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
