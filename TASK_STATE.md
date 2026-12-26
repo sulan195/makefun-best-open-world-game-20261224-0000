@@ -1175,3 +1175,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel rev44
   bergambar menunggu gerbang sesi utama (panel-rev44-1..4 di Drive
   panel-queue).
+
+- Panel laptop rev44 BERGAMBAR (26 Des 2026): Gemini web 5.0/10 win
+  ~51%. AI Studio 6.6/10 win 60-63%. PERBAIKI DULU. diingat TIDAK
+  (key art ya. gameplay tidak). Pembunuh: jurang key art vs gameplay
+  primitif/kosong.
+- 26 Des 2026 rev45 (straight dari rev44 commit 8974c12; hang glider
+  delta + pilot prone dipertahankan): pilot prone diperbesar
+  1.24->1.32. cocoon teal emission 0.45->0.62. dada krem + lengan
+  diperbesar. kamera glide dist 23->20.5 pitch -0.17->-0.25 — delta/
+  pilot mengisi frame. pilot terbaca di bawah delta; kolom Lantern
+  Ascension diperlebar/dijauhkan dari siluet delta + lentera
+  diperkecil (bukan confetti di sekitar sayap); emblem sun-disc
+  menonjol di kedua muka layar + pita kaki teal (muka layar hero
+  terbaca dari dua sisi); tiga air terjun beruas + kolam busa +
+  tangga shrine bergerbang vermilion di pantai timur kanal sail;
+  menara beacon lentera berstrip di pulau horizon laut glide.
+  Iterasi pindai: falls pertama di pantai rendah tak terlihat ->
+  dipindah ke pantai tinggi + ribbon diperlebar; beacon horizon
+  diperbesar 1.55x. diambil ulang. Simtest PASS 50/50 (baru
+  rev45_depth detail=182 pilot_scale=1.32). dijalankan sesudah
+  perubahan terakhir. Screenshot 4 1280x720
+  (158184-217907 byte <256KiB; judul identik
+  200.936) pindai visual penuh 4/4 nol overflow/tabrak HUD.
+  Ekspor pck 1.164.480 byte. game/ 41.013.909 byte (<48MiB). fileSizes
+  diperbarui. layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00. submit final 06.30 WIB. Panel rev45 bergambar
+  menunggu gerbang sesi utama (panel-rev45-1..4 di Drive panel-queue).

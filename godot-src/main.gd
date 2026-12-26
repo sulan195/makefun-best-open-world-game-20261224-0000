@@ -159,6 +159,7 @@ var rev41_detail_count := 0 # rev41 readable subjects: sail face, prone anatomy,
 var rev42_detail_count := 0 # rev42 prone anatomy, sunset sea lane, channel foam/reflections
 var rev43_detail_count := 0 # rev43 gate banners, single sail emblem, soft water, foreground lanterns
 var rev44_detail_count := 0 # rev44 terraced karang, distant lantern sails, crafted boat/pilot
+var rev45_detail_count := 0 # rev45 carved shore falls, horizon beacons, readable prone pilot
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -683,6 +684,7 @@ func _ready() -> void:
 	build_rev42_depth()
 	build_rev43_depth()
 	build_rev44_depth()
+	build_rev45_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -1463,6 +1465,17 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		var emblem_back := torus(g, 0.72, 0.94, Vector3(-0.52, 5.80, -1.25), mat("sail_stripe", C_VERMILION)) # rev43 back emblem proud
 		emblem_back.rotation.y = PI / 2.0
 		rev43_detail_count += 1
+		# rev45 sun-disc emblem proud of BOTH sail faces + teal foot band:
+		# the hero sail carries a readable mark from either quarter.
+		for face_x in [1.02, -1.02]:
+			var disc := torus(g, 0.95, 1.18, Vector3(face_x, 5.85, -1.25), mat("sail_stripe", C_VERMILION))
+			disc.rotation.y = PI / 2.0
+			var disc_heart := cyl(g, 0.58, 0.58, 0.12, Vector3(face_x, 5.85, -1.25), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
+			disc_heart.rotation.z = PI / 2.0
+			rev45_detail_count += 2
+		box(g, Vector3(0.14, 0.55, 4.5), Vector3(0.34, 2.72, -1.25), mat("sail_teal", Color(0.08, 0.42, 0.46)))
+		box(g, Vector3(0.14, 0.55, 4.5), Vector3(-0.34, 2.72, -1.25), mat("sail_teal", Color(0.08, 0.42, 0.46)))
+		rev45_detail_count += 2
 		var yard := cyl(g, 0.07, 0.07, 4.4, Vector3(0, 7.95, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
 		yard.rotation.x = PI / 2.0
 		var boom := cyl(g, 0.07, 0.07, 4.2, Vector3(0, 2.45, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
@@ -2660,13 +2673,13 @@ func build_world_events() -> void:
 	# terraces, through the glide line, into the dusk.
 	for i in 80: # rev26 fewer, larger paper lanterns (panel rev25: confetti dots, no attraction)
 		var ang := float(i) * 2.39996
-		var rad := 58.0 + float(i % 24) * 7.5 # rev40 wider column, lanterns not confetti over the delta
+		var rad := 78.0 + float(i % 24) * 8.5 # rev45 wider column, lanterns clear of the delta silhouette
 		var base := Vector3(292.0 + cos(ang) * rad,
 			78.0 + float((i * 7) % 64), -300.0 + sin(ang) * rad * 0.82) # rev40 ascension behind/above glide line
 		var node := Node3D.new()
 		node.position = base
 		add_child(node)
-		paper_lantern(node, Vector3.ZERO, 0.95 + float(i % 4) * 0.20, i % 3 != 0) # rev44 larger warm lanterns, not confetti dots
+		paper_lantern(node, Vector3.ZERO, 0.80 + float(i % 4) * 0.16, i % 3 != 0) # rev45 warm lanterns, not confetti around delta
 		sky_lanterns.append({"node": node, "base": base,
 			"phase": float(i) * 0.37, "speed": 0.55 + float(i % 5) * 0.07})
 		event_counts["sky_lanterns"] += 1
@@ -2772,7 +2785,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# one horizontal line inside the harness cocoon.
 	var pilot := Node3D.new()
 	pilot.name = "prone_pilot"
-	pilot.scale = Vector3.ONE * 1.24 # rev42 prone pilot anatomy reads under delta at contact size
+	pilot.scale = Vector3.ONE * 1.32 # rev45 prone pilot anatomy reads under delta at contact size
 	pilot.position = Vector3(0, -0.55, 0) # rev40 iteration: deeper hang broke hands/base-bar, camera carries it # rev40 hang lower, body clears the sail underside
 	parent.add_child(pilot)
 	rev40_detail_count += 1
@@ -2797,7 +2810,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	cocoon_m.roughness = 0.8
 	cocoon_m.emission_enabled = true
 	cocoon_m.emission = Color(0.05, 0.34, 0.40) # rev41
-	cocoon_m.emission_energy_multiplier = 0.45 # rev41
+	cocoon_m.emission_energy_multiplier = 0.62 # rev45 teal harness reads against dusk sea
 	# rev36: tapered cocoon in three shrinking segments tucked under
 	# the trailing edge — one prone body, not a detached red slab.
 	var cocoon := box(pilot, Vector3(0.78, 0.54, 1.15), Vector3(0, 1.98, -0.62), cocoon_m)
@@ -2817,7 +2830,8 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 		beam_between(pilot, Vector3(side * 0.30, 2.18, -0.55), Vector3(0, 2.92, 0.02), 0.14, strap_m, 6) # rev37
 	# Torso prone, slightly head-up; head looking along flight path.
 	beam_between(pilot, Vector3(0, 2.02, -0.28), Vector3(0, 2.18, 0.72), 0.46, coat_m, 10) # rev42 torso reads prone
-	box(pilot, Vector3(0.78, 0.26, 1.25), Vector3(0, 1.80, 0.22), cream_m) # rev44 larger cream chest reads under delta at contact size
+	box(pilot, Vector3(0.92, 0.32, 1.45), Vector3(0, 1.78, 0.22), cream_m) # rev45 larger cream chest reads under delta at contact size
+	rev45_detail_count += 1
 	rev42_detail_count += 1
 	sphere(pilot, 0.54, Vector3(0, 2.30, 1.12), skin_m) # rev42 head reads prone
 	cyl(pilot, 0.74, 0.78, 0.18, Vector3(0, 2.66, 1.12), hat_m, 12) # rev42 gold hat brim reads
@@ -2837,7 +2851,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	box(pilot, Vector3(0.88, 0.16, 0.30), Vector3(0, 2.18, -0.18), strap_m)
 	# Arms reaching down/forward, both hands gripping the base bar.
 	for side in [-1.0, 1.0]:
-		beam_between(pilot, Vector3(side * 0.42, 2.16, 0.68), Vector3(side * 0.82, 1.76, 0.90), 0.19, coat_m, 8) # rev37 arms to base bar
+		beam_between(pilot, Vector3(side * 0.42, 2.16, 0.68), Vector3(side * 0.82, 1.76, 0.90), 0.23, coat_m, 8) # rev45 arms to base bar read at contact size
 		beam_between(pilot, Vector3(side * 0.82, 1.76, 0.90), Vector3(side * 1.04, 1.37, 1.06), 0.17, coat_m, 8) # rev37
 		sphere(pilot, 0.17, Vector3(side * 1.04, 1.35, 1.06), skin_m)
 		var grip := cyl(pilot, 0.10, 0.10, 0.34, Vector3(side * 1.04, 1.34, 1.06), gold_m, 8)
@@ -3380,6 +3394,90 @@ func build_rev44_depth() -> void:
 		lane.rotation.y = 0.45
 		lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rev44_detail_count += 6
+
+
+# rev45 depth: carved shore falls + shrine stairs on the sail east
+# shore (the foreground karang reads crafted, not a brown blob), and
+# lantern beacon towers on the glide horizon islets so the sea line
+# carries destinations, not dark rocks. Straight from rev44.
+func build_rev45_depth() -> void:
+	var fall_m := StandardMaterial3D.new()
+	fall_m.albedo_color = Color(0.72, 0.92, 0.95, 0.55)
+	fall_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fall_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var foam_m := StandardMaterial3D.new()
+	foam_m.albedo_color = Color(0.90, 0.98, 0.95, 0.50)
+	foam_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var stone_m := mat("rev45_stone", Color(0.60, 0.54, 0.48))
+	var moss_m := mat("rev45_moss", Color(0.24, 0.48, 0.26))
+	# Three segmented falls spilling from the terraced karang into the
+	# channel, each with a foam pool and mossy lip stones.
+	for spec in [[-285.0, 258.0], [-278.0, 232.0], [-272.0, 205.0]]: # rev45 falls on high shore, visible in sail frame
+		var fx: float = spec[0]
+		var fz: float = spec[1]
+		var fh := height_at(fx, fz)
+		if fh < 2.0:
+			continue
+		for seg in 6:
+			var t := float(seg) / 5.0
+			var ribbon := box(self, Vector3(2.3 - t * 0.5, fh / 5.0 + 0.5, 0.26),
+				Vector3(fx - 3.5 - t * 4.5, fh * (1.0 - t) + 0.4, fz + sin(t * 5.0) * 0.7), fall_m)
+			ribbon.rotation.z = 0.42
+			ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev45_detail_count += 1
+		var pool := cyl(self, 3.4, 3.9, 0.22, Vector3(fx - 9.5, 0.42, fz), foam_m, 14)
+		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for lip in 4:
+			var lip_stone := sphere(self, 0.9 + float(lip % 2) * 0.4,
+				Vector3(fx - 3.0 + float(lip) * 1.6, fh + 0.3, fz - 2.4 + float(lip) * 1.5), moss_m, 0.6, 9)
+			lip_stone.scale = Vector3(1.2, 0.6, 0.9)
+			rev45_detail_count += 1
+		rev45_detail_count += 1
+	# Shrine stairs climbing the east shore between the falls: stone
+	# steps, side lanterns, a small vermilion gate at the top.
+	for stair_i in 2:
+		var sx := -284.0 + float(stair_i) * 7.0
+		var sz := 272.0 - float(stair_i) * 52.0
+		var sh := height_at(sx, sz)
+		if sh < 2.0:
+			continue
+		for step in 7:
+			var t2 := float(step) / 6.0
+			box(self, Vector3(3.4, 0.42, 1.5), Vector3(sx + t2 * 7.0, sh * t2 + 0.5, sz), stone_m)
+			rev45_detail_count += 1
+		paper_lantern(self, Vector3(sx + 1.0, sh * 0.35 + 2.6, sz + 2.6), 0.8, true)
+		paper_lantern(self, Vector3(sx + 5.5, sh * 0.8 + 2.6, sz - 2.6), 0.8, false)
+		for side in [-1.0, 1.0]:
+			cyl(self, 0.28, 0.36, 5.2, Vector3(sx + 8.0, sh + 2.6, sz + side * 2.4), mat("gate_post", C_VERMILION), 8)
+			rev45_detail_count += 1
+		box(self, Vector3(0.7, 0.55, 6.4), Vector3(sx + 8.0, sh + 5.3, sz), mat("gate_post", C_VERMILION))
+		rev45_detail_count += 3
+	# Horizon beacon towers on the glide sea islets: striped stone,
+	# gold lantern room, pine silhouettes — destinations on the line.
+	for spec2 in [[60.0, -380.0], [180.0, -420.0], [-60.0, -360.0]]: # rev45 beacons read on glide horizon
+		var bx: float = spec2[0]
+		var bz: float = spec2[1]
+		var tower := Node3D.new()
+		tower.position = Vector3(bx, 0.0, bz)
+		tower.scale = Vector3.ONE * 1.55 # rev45 horizon beacon reads at contact size
+		add_child(tower)
+		var isle := sphere(tower, 17.0, Vector3(0, -3.5, 0), mat("rev45_isle", Color(0.30, 0.26, 0.30)), 0.42, 12)
+		isle.scale = Vector3(1.35, 0.42, 0.9)
+		for band_i in 4:
+			cyl(tower, 2.5 - float(band_i) * 0.28, 2.8 - float(band_i) * 0.28, 4.6,
+				Vector3(0, 4.6 + float(band_i) * 4.6, 0),
+				mat("gate_post", C_VERMILION) if band_i % 2 == 0 else mat("rev45_white", Color(0.94, 0.90, 0.82)), 12)
+			rev45_detail_count += 1
+		cyl(tower, 2.1, 2.4, 2.8, Vector3(0, 24.6, 0), mat("lamp_glow", C_GOLD, 0.4, 1.9), 12)
+		cone(tower, 3.0, 3.2, Vector3(0, 27.6, 0), mat("gate_dark", C_VERMILION.darkened(0.25)))
+		paper_lantern(tower, Vector3(4.6, 7.5, 2.0), 1.0, true)
+		for pine_i in 3:
+			var px := -9.0 + float(pine_i) * 8.0
+			cyl(tower, 0.35, 0.5, 4.2, Vector3(px, 4.6, 5.5 - float(pine_i) * 3.0), mat("rev45_trunk", Color(0.30, 0.20, 0.12)), 7)
+			cone(tower, 3.1, 7.5, Vector3(px, 10.2, 5.5 - float(pine_i) * 3.0), mat("rev45_pine", Color(0.13, 0.34, 0.20)))
+			rev45_detail_count += 2
+		rev45_detail_count += 4
 
 # rev23: flow ribbons — the crossing itself made visible (panel rev22:
 # sail/glide still flat). Translucent chevrons stream up the Karang
@@ -4957,8 +5055,8 @@ func pose_shot(mode_name: String) -> void:
 			# edge-on/small in visual scan — rev31 side profile kept,
 			# label/firework/wing-band changes carry rev32.
 			cam_yaw = heading + 0.62 # rev41 three-quarter below: prone pilot + delta both read
-			cam_pitch = -0.17 # rev43 below delta, arch less cropped
-			shot_cam_dist = 23.0 # rev43 delta/pilot large, arch whole in frame
+			cam_pitch = -0.25 # rev45 below delta, prone pilot silhouettes against sea/sky
+			shot_cam_dist = 20.5 # rev45 delta/pilot large at contact size
 			shot_cam_side = 0.0
 			shot_cam_ahead = 2.0
 			shot_cam_fov = 60.0
@@ -5014,6 +5112,7 @@ func run_simtest() -> void:
 	check.call("rev42_depth", rev42_detail_count >= 50 and glider_pilot != null and glider_pilot.scale.x >= 1.20, "detail=%d pilot_scale=%.2f" % [rev42_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev42 straight from rev41, delta/prone kept
 	check.call("rev43_depth", rev43_detail_count >= 40 and glider_pilot != null and glider_pilot.scale.x >= 1.20, "detail=%d pilot_scale=%.2f" % [rev43_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev43 straight from rev42, delta/prone kept
 	check.call("rev44_depth", rev44_detail_count >= 50 and glider_pilot != null and glider_pilot.scale.x >= 1.20, "detail=%d pilot_scale=%.2f" % [rev44_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev44 straight from rev43, delta/prone kept
+	check.call("rev45_depth", rev45_detail_count >= 50 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev45_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev45 straight from rev44, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
