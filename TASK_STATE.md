@@ -1320,3 +1320,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   41.022.693 byte (<48MiB), fileSizes diperbarui. BELUM submit
   final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev50
   bergambar menunggu gerbang sesi utama (panel-rev50-1..4 Drive).
+
+- Panel laptop rev50 BERGAMBAR (26 Des 2026): Gemini web 5,4/10 win
+  55%, AI Studio 6,5/10 win 66-67,5%, PERBAIKI DULU — TERBAIK,
+  di atas R1 nyata 66,23%. HUD/komposisi/grade terbukti naik.
+  Pembunuh tetap jurang key art vs gameplay.
+- 26 Des 2026 rev51 (straight dari rev50 commit 6b9d9c5; delta +
+  pilot prone dipertahankan; lanjutkan tuas HUD/komposisi/grade):
+  bug margin HUD — content_left rev50 disetel sesudah _init dan
+  tidak pernah sampai stylebox, ribbon menimpa huruf pertama teks
+  quest di screenshot rev50; kini setter menerapkan margin, teks
+  bersih. Pilot prone 1,45->1,58, rim senja 0,46->0,52, saturasi
+  1,12->1,14, fog begin 90->70. Thirds diperkuat: sail dist
+  23->25 side -4,5->-6 pitch 0,17 (karang tidak menelan frame
+  kanan, kanal berlapis terbaca), glide dist 18,5->17,5 side
+  +3,2->+4. Simtest PASS 56/56 (baru rev51_hud_subject
+  content_left=28 pilot_scale=1,58 rim=0,52), sesudah perubahan
+  terakhir. Screenshot 4 1280x720 (160.092-229.235 byte <256KiB;
+  judul identik 200.936) pindai visual penuh 4/4 nol
+  overflow/tabrak HUD. Ekspor pck 1.173.152 byte, game/
+  41.022.581 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00
+  WIB (T-1 jam). Panel rev51 bergambar menunggu gerbang sesi
+  utama (panel-rev51-1..4 di Drive panel-queue).

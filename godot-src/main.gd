@@ -218,17 +218,22 @@ class AtlasPlate:
 	var ribbon := false # rev50 vermilion chapter ribbon
 	var pips := -1 # rev50 drawn lantern pips lit count, -1 off
 	var toast_lanterns := false # rev50
-	var content_left := 14.0 # rev50 ribbon plates shift text clear
+	var _empty: StyleBoxEmpty
+	var content_left := 14.0: # rev51 setter: rev50 assigned after _init, margin never applied, ribbon ate first letters
+		set(v):
+			content_left = v
+			if _empty != null:
+				_empty.content_margin_left = v
 	var plate_alpha := 0.58 # rev33: lighter HUD still, world/subject reads first
 	var _bg: StyleBoxFlat
 	var _inner: StyleBoxFlat
 	func _init() -> void:
-		var empty := StyleBoxEmpty.new()
-		empty.content_margin_left = content_left
-		empty.content_margin_right = 14
-		empty.content_margin_top = 10
-		empty.content_margin_bottom = 10
-		add_theme_stylebox_override("panel", empty)
+		_empty = StyleBoxEmpty.new()
+		_empty.content_margin_left = content_left
+		_empty.content_margin_right = 14
+		_empty.content_margin_top = 10
+		_empty.content_margin_bottom = 10
+		add_theme_stylebox_override("panel", _empty)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _styles() -> void:
 		if _bg != null:
@@ -759,7 +764,7 @@ func build_environment() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev48 warm mauve haze
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
-	e.fog_depth_begin = 90.0
+	e.fog_depth_begin = 70.0 # rev51 nearer haze layer, frame depth
 	e.fog_depth_end = 920.0 # rev49 deeper layered haze
 	e.fog_depth_curve = 1.4
 	e.fog_density = 0.0011
@@ -772,7 +777,7 @@ func build_environment() -> void:
 	e.glow_strength = 1.25
 	e.glow_bloom = 0.08
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.12 # rev49; rev48 key-art colour separation
+	e.adjustment_saturation = 1.14 # rev51; rev49 key-art colour separation
 	e.adjustment_contrast = 1.18 # rev48
 	e.adjustment_brightness = 0.98
 	env.environment = e
@@ -790,7 +795,7 @@ func build_environment() -> void:
 	# edges catch dusk light like the key art, both judged frames.
 	rim = DirectionalLight3D.new()
 	rim.shadow_enabled = false
-	rim.light_energy = 0.46 # rev49 stronger dusk rim
+	rim.light_energy = 0.52 # rev51 dusk rim deepened, proven grade lever
 	rim.light_color = Color(1.0, 0.58, 0.36)
 	add_child(rim)
 	# Rain and fireflies follow the player.
@@ -2857,7 +2862,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# one horizontal line inside the harness cocoon.
 	var pilot := Node3D.new()
 	pilot.name = "prone_pilot"
-	pilot.scale = Vector3.ONE * 1.45 # rev47 prone pilot foreground subject under delta # rev45 prone pilot anatomy reads under delta at contact size
+	pilot.scale = Vector3.ONE * 1.58 # rev51 prone pilot reads at contact size under delta # rev45 prone pilot anatomy reads under delta at contact size
 	pilot.position = Vector3(0, -0.55, 0) # rev40 iteration: deeper hang broke hands/base-bar, camera carries it # rev40 hang lower, body clears the sail underside
 	parent.add_child(pilot)
 	rev40_detail_count += 1
@@ -3927,7 +3932,7 @@ func build_hud() -> void:
 	quest_panel_ref.accent = true
 	quest_panel_ref.ribbon = true # rev50
 	quest_panel_ref.pips = 0 # rev50 drawn lantern progress
-	quest_panel_ref.content_left = 26.0 # rev50 text clear of ribbon
+	quest_panel_ref.content_left = 28.0 # rev51 margin actually applies now
 	quest_panel_ref.custom_minimum_size = Vector2(252, 0) # rev50 ribbon width room
 	quest_panel_ref.position = Vector2(14, 14)
 	hud.add_child(quest_panel_ref)
@@ -5245,10 +5250,10 @@ func pose_shot(mode_name: String) -> void:
 			# rev33 iteration: seaward shift cropped torii worse in
 			# visual scan — rev32 sail pose kept, hero boat carries it.
 			cam_yaw = heading + 0.82 # rev41 side profile: sail face/emblem reads, not edge-on
-			cam_pitch = 0.15
-			shot_cam_dist = 23.0 # rev47 hero boat foreground fills sail frame
-			shot_cam_side = -4.5 # rev50 rule of thirds: boat right-third, channel leads left
-			shot_cam_ahead = 5.0
+			cam_pitch = 0.17 # rev51 slightly higher: channel depth layers read
+			shot_cam_dist = 25.0 # rev51 pull back: karang stack no longer swallows right frame
+			shot_cam_side = -6.0 # rev51 thirds stronger: boat right, channel/gates lead left
+			shot_cam_ahead = 6.0
 			shot_cam_fov = 60.0
 			toast("Gate 2 clear — tailwind!")
 		"summit":
@@ -5307,8 +5312,8 @@ func pose_shot(mode_name: String) -> void:
 			# label/firework/wing-band changes carry rev32.
 			cam_yaw = heading + 0.62 # rev41 three-quarter below: prone pilot + delta both read
 			cam_pitch = -0.25 # rev45 below delta, prone pilot silhouettes against sea/sky
-			shot_cam_dist = 18.5 # rev47 delta/pilot foreground fills glide frame
-			shot_cam_side = 3.2 # rev50 rule of thirds: delta left-third, arch/sea right
+			shot_cam_dist = 17.5 # rev51 delta/pilot larger foreground
+			shot_cam_side = 4.0 # rev51 thirds stronger: delta left, glitter sea right
 			shot_cam_ahead = 2.0
 			shot_cam_fov = 60.0
 			toast("Lantern arch threaded — thermal lift!")
@@ -5367,6 +5372,7 @@ func run_simtest() -> void:
 	check.call("rev46_depth", rev46_detail_count >= 90 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev46_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev46 straight from rev45, delta/prone kept
 	check.call("rev47_foreground", rev47_detail_count >= 10 and glider_pilot != null and glider_pilot.scale.x >= 1.40, "detail=%d pilot_scale=%.2f" % [rev47_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev47 straight from rev46, delta/prone kept
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
+	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.5, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
