@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev78 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev79 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -364,3 +364,19 @@ WIB. Sisa jujur: mesh tetap prosedural low-poly, jurang key
 art-gameplay belum tertutup; apakah grade lebih kuat ini
 mengangkat win dari 42-61,5% menuju baseline 72,19-73,67% adalah
 pertanyaan panel rev78.
+
+Panel rev78: Gemini 4,5/42-47%, AI Studio 5,3/59,5-61,5% — datar,
+grade kuat memperjelas kesederhanaan. Rev79 straight dari rev78:
+grade ditarik ke titik rev77 sail+glide (parameter tuning straight,
+bukan restore rev lama) — sun 1,58->1,48, rim 0,48->0,46, ambient
+0,27->0,30, glow 0,55->0,52 bloom 0,14->0,11, kontras 1,20->1,18,
+brightness 1,00->0,98, fog_sky 0,20->0,16, sky energy 1,26->1,22;
+saturasi tenang 1,08 dipertahankan. Delta + pilot prone + HUD utuh.
+Simtest PASS 80/80 rev79_grade_back sun=1,48 ambient=0,30 glow=0,52
+contrast=1,18. Screenshot 161.476-260.144 byte <256KiB (judul
+identik 200.936), pindai penuh sail+glide nol overflow/tabrak HUD.
+Ekspor pck 1.224.576, game/ 41.074.005 (<48MiB). Submit final
+27 Des 06.00 WIB. Sisa jujur: mesh tetap prosedural low-poly, jurang
+key art-gameplay belum tertutup; apakah grade tenang ini memulihkan
+win dari 42-61,5% menuju baseline 72,19-73,67% adalah pertanyaan
+panel rev79.

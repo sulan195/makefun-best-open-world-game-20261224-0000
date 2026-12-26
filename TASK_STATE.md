@@ -1981,3 +1981,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
   Panel rev78 bergambar menunggu gerbang sesi utama
   (panel-rev78-1..4 di Drive panel-queue).
+
+- Panel laptop rev78 BERGAMBAR (27 Des 2026): Gemini web 4,5/10 win
+  42-47%, AI Studio 5,3/10 win 59,5-61,5%, PERBAIKI DULU, diingat
+  TIDAK — kedua permukaan datar dari rev77. Pembunuh: jurang key art
+  vs gameplay primitif/kosong, grade kuat justru memperjelas
+  kesederhanaan aset dan UI.
+- 27 Des 2026 rev79 (straight dari rev78 commit 87b3b81; delta +
+  pilot prone + HUD dipertahankan): grade ditarik ke titik rev77
+  sail+glide (parameter tuning straight, bukan restore rev lama)
+  — sun 1,58->1,48 (formula dusk 0,70+sun_h*1,42 cap 1,72 ->
+  0,62+sun_h*1,35 cap 1,62), rim 0,48->0,46 (formula dusk
+  0,18+dusk*0,38 -> 0,16+dusk*0,34), ambient 0,27->0,30 (formula
+  0,30+sun_h*0,12 -> 0,34+sun_h*0,14), glow 0,55->0,52, bloom
+  0,14->0,11, kontras 1,20->1,18, brightness 1,00->0,98, fog_sky
+  0,20->0,16, sky energy 1,26->1,22; saturasi tenang 1,08
+  dipertahankan. Simtest headless PASS 80/80 (cek rev78_grade
+  diganti rev79_grade_back sun=1,48 ambient=0,30 glow=0,52
+  contrast=1,18), sesudah perubahan terakhir. Screenshot 4
+  1280x720 (161.476-260.144 byte <256KiB; judul identik 200.936)
+  pindai visual penuh sail+glide: grade tenang kembali, delta+pilot
+  prone utuh, nol overflow/tabrak HUD. Ekspor pck 1.224.576 byte,
+  game/ 41.074.005 byte (<48MiB), fileSizes diperbarui, layout
+  vendor dipertahankan. BELUM submit final — submit final 27 Des
+  06.00 WIB (T-1 jam). Panel rev79 bergambar menunggu gerbang sesi
+  utama (panel-rev79-1..4 di Drive panel-queue).

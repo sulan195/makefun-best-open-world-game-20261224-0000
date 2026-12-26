@@ -856,14 +856,14 @@ func build_environment() -> void:
 	sky_mat.ground_bottom_color = C_SEA.darkened(0.4)
 	sky_mat.ground_horizon_color = Color(0.78, 0.55, 0.45) # rev5: ground horizon = fog peach, seam dissolves
 	sky_mat.sky_curve = 0.09 # rev70 taller peach band, rev59 sky direction pushed further
-	sky_mat.sky_energy_multiplier = 1.26 # rev78 grade strengthened straight from rev77, rev48-50 direction
+	sky_mat.sky_energy_multiplier = 1.22 # rev79 grade pulled back to rev77 point straight from rev78 (panel rev78 flat, stronger grade exposed simplicity)
 	sky_mat.sun_angle_max = 30.0 # rev70 broader low-sun glow in the sky shader
 	sky_mat.sun_curve = 0.06
 	sky.sky_material = sky_mat
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.30, 0.36, 0.52) # rev48 cool indigo shade fill
-	e.ambient_light_energy = 0.27 # rev78 deeper indigo shade, warm key separation up
+	e.ambient_light_energy = 0.30 # rev79 ambient back to rev77 point
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev55 back to rev50 proven warm haze (rev54 dark contrast, Gemini fell to 4.5)
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
@@ -871,18 +871,18 @@ func build_environment() -> void:
 	e.fog_depth_end = 920.0 # rev53 rev50 proven layered haze
 	e.fog_depth_curve = 1.4
 	e.fog_density = 0.0011
-	e.fog_sky_affect = 0.20 # rev78 horizon melts further into peach haze
+	e.fog_sky_affect = 0.16 # rev79 fog sky back to rev77 point
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.00 # rev31 glare control, panel rev30
 	e.tonemap_white = 1.38 # rev31 sun path rolls off, no white slab
 	e.glow_enabled = true
-	e.glow_intensity = 0.55 # rev78 lantern halation strengthened, hero_grade bound kept
+	e.glow_intensity = 0.52 # rev79 glow back to rev77 point
 	e.glow_strength = 1.25
-	e.glow_bloom = 0.14 # rev78 lantern/sun bloom up
+	e.glow_bloom = 0.11 # rev79 bloom back to rev77 point
 	e.adjustment_enabled = true
 	e.adjustment_saturation = 1.08 # rev69 global saturation pulled toward rev67 calm (rev53 1.12 + rev68 vivid palette read wild)
-	e.adjustment_contrast = 1.20 # rev78 contrast up to rev55 bound, saturation calm kept
-	e.adjustment_brightness = 1.00 # rev78 brightness up, sail/glide lift
+	e.adjustment_contrast = 1.18 # rev79 contrast back to rev77 point, saturation calm kept
+	e.adjustment_brightness = 0.98 # rev79 brightness back to rev77 point
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -891,7 +891,7 @@ func build_environment() -> void:
 	sun.shadow_blur = 1.7 # rev67 crisper contact edge (rev34 was 2.8, shadows washed out)
 	sun.shadow_opacity = 0.75 # rev67 deepest allowed by rev34 bound
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.light_energy = 1.58 # rev78 stronger warm key + shadow modelling
+	sun.light_energy = 1.48 # rev79 key light back to rev77 point
 	sun.shadow_normal_bias = 0.35 # rev67 contact stays glued to bases
 	sun.directional_shadow_split_1 = 0.08 # rev67 near split dense around hero subjects
 	sun.light_color = Color(1.0, 0.74, 0.52)
@@ -900,7 +900,7 @@ func build_environment() -> void:
 	# edges catch dusk light like the key art, both judged frames.
 	rim = DirectionalLight3D.new()
 	rim.shadow_enabled = false
-	rim.light_energy = 0.48 # rev78 rim up to rev53 bound, dusk edge light
+	rim.light_energy = 0.46 # rev79 rim back to rev77 point
 	rim.light_color = Color(1.0, 0.58, 0.36)
 	add_child(rim)
 	# Rain and fireflies follow the player.
@@ -5002,12 +5002,12 @@ func update_world(delta: float) -> void:
 	# rev27: dusk poses sat at sun_h~0.24 -> energy 0.46, so the
 	# rev25 hero grade never reached the judged frames. Warm key
 	# light now holds through golden hour, modelled shade kept.
-	sun.light_energy = clampf(0.70 + sun_h * 1.42, 0.12, 1.72) # rev78 warm key holds stronger at dusk
+	sun.light_energy = clampf(0.62 + sun_h * 1.35, 0.12, 1.62) # rev79 dusk key back to rev77 formula
 	# rev8: match the key art (navy zenith, peach band, gold light) instead
 	# of rev7's burnt-orange wash that flattened gameplay detail.
 	sun.light_color = Color(1.0, 0.68 + clampf(sun_h, 0, 1) * 0.18, 0.46 + clampf(sun_h, 0, 1) * 0.28) # rev48 peach key
 	rim.rotation_degrees = Vector3(-14.0, day_t * 360.0 + 90.0, 0)
-	rim.light_energy = 0.18 + dusk_rim(sun_h) * 0.38 # rev78 dusk rim strengthened
+	rim.light_energy = 0.16 + dusk_rim(sun_h) * 0.34 # rev79 dusk rim back to rev77 formula
 	var dusk := clampf(1.0 - absf(sun_h) * 2.2, 0.0, 1.0)
 	sky_mat.sky_top_color = Color(0.04, 0.08, 0.26).lerp(Color(0.10, 0.20, 0.46), clampf(sun_h * 1.4, 0, 1)) # rev59 navy zenith, not near-black (panel: flat dark sky)
 	sky_mat.sky_horizon_color = Color(1.0, 0.50, 0.26).lerp(Color(0.96, 0.56, 0.34), clampf(sun_h * 1.5, 0, 1)) # rev70 deeper burnt-peach horizon, rev59 direction
@@ -5015,7 +5015,7 @@ func update_world(delta: float) -> void:
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.30 + clampf(sun_h, 0, 1) * 0.12 # rev78 cool shade deeper, warm sun separation
+	env.environment.ambient_light_energy = 0.34 + clampf(sun_h, 0, 1) * 0.14 # rev79 ambient back to rev77 formula
 	env.environment.ambient_light_color = Color(0.28, 0.34, 0.52).lerp(Color(0.44, 0.46, 0.54), clampf(sun_h * 1.7, 0, 1)) # rev48 indigo fill
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
@@ -6897,7 +6897,7 @@ func run_simtest() -> void:
 	check.call("rev73_terrain_noise_damped", rev73_noise_amp <= 0.40 and rev72_detail_count >= 300 and glider_pilot != null, "noise_amp=%.2f detail=%d" % [rev73_noise_amp, rev72_detail_count]) # rev73 terrain noise damped sail/glide, delta/prone kept
 	check.call("rev74_landmark_heroes", rev74_detail_count >= 120 and glider_pilot != null, "detail=%d" % rev74_detail_count) # rev74 caged tide-lantern shrine sail + last-light pagoda glide, delta/prone kept
 	check.call("rev77_camera_back", rev77_sail_dist == rev75_sail_dist and rev77_glide_dist == rev75_glide_dist and rev77_sail_dist > rev76_sail_dist and rev77_glide_dist > rev76_glide_dist and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev77_sail_dist, rev77_glide_dist]) # rev77 camera back to rev75 point straight from rev76, delta/prone kept
-	check.call("rev78_grade", sun.light_energy >= 1.55 and env.environment.ambient_light_energy <= 0.28 and env.environment.glow_intensity >= 0.54 and env.environment.adjustment_contrast >= 1.19 and glider_pilot != null, "sun=%.2f ambient=%.2f glow=%.2f contrast=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity, env.environment.adjustment_contrast]) # rev78 lighting/grade strengthened sail/glide straight from rev77, delta/prone kept
+	check.call("rev79_grade_back", sun.light_energy >= 1.4 and sun.light_energy <= 1.52 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.53 and env.environment.adjustment_contrast <= 1.19 and glider_pilot != null, "sun=%.2f ambient=%.2f glow=%.2f contrast=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity, env.environment.adjustment_contrast]) # rev79 grade pulled back to rev77 point straight from rev78, delta/prone kept
 	check.call("rev76_camera_closer", rev76_sail_dist < rev75_sail_dist and rev76_glide_dist < rev75_glide_dist and rev76_sail_dist >= 22.0 and rev76_glide_dist >= 18.0 and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev76_sail_dist, rev76_glide_dist]) # rev76 camera closer straight from rev75, landmarks clear of HUD, delta/prone kept
 	check.call("rev75_frame_composition", rev75_sail_dist >= 25.0 and rev75_glide_dist >= 20.0 and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev75_sail_dist, rev75_glide_dist]) # rev75 breathing room sail/glide, landmarks clear of HUD/edges, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
