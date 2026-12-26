@@ -1664,3 +1664,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev65
   bergambar menunggu gerbang sesi utama (panel-rev65-1..4 di Drive
   panel-queue).
+- Panel laptop rev65 BERGAMBAR (26 Des 2026): Gemini web 5,7/10 win
+  57,5% TERBAIK Gemini, AI Studio 6,2/10 win 64,5-66,5%, PERBAIKI
+  DULU, diingat TIDAK. Pembunuh: jurang key art vs gameplay
+  primitif/kosong, partikel terbaca cakram.
+- 26 Des 2026 rev66 (straight dari rev65 commit dac91ec; delta +
+  pilot prone + HUD dipertahankan): partikel dilembutkan (kelopak
+  0,34-0,58 -> 0,18-0,32 lebih tipis/desaturasi/emisi 0,35->0,12,
+  inti kunang-kunang 0,17-0,29 -> 0,11-0,19 emisi 1,7->1,1, halo
+  0,62->0,40) + cahaya lentera jalan sail+glide — kolam amber
+  lembut di bawah barisan lentera prosesional pantai timur sail
+  dengan streak refleksi masuk kanal, kolam di bawah dua barisan
+  lentera teras Sunyi bawah jalur glide. Simtest headless PASS
+  69/69 (baru rev66_soft_pathlight petal_max<=0,34), sesudah
+  perubahan terakhir (check-only menggantung >5 menit dibunuh,
+  simtest sendiri lolos 0 failures). Screenshot 4 1280x720
+  (161.994-250.845 byte <256KiB; judul identik 200.936) pindai
+  visual penuh sail+glide: kolam cahaya hangat terbaca, partikel
+  titik lembut, nol overflow/tabrak HUD, delta+pilot utuh.
+  Ekspor pck 1.206.464 byte, game/ 41.055.893 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit
+  final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev66
+  bergambar menunggu gerbang sesi utama (panel-rev66-1..4 di Drive
+  panel-queue).
