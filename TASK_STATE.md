@@ -1467,3 +1467,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit final —
   submit final 27 Des 06.00 WIB (T-1 jam). Panel rev57 bergambar
   menunggu gerbang sesi utama (panel-rev57-1..4 di Drive).
+- Panel laptop rev57 BERGAMBAR (26 Des 2026): Gemini web 5,2/10 win
+  52%, AI Studio 6,4/10 win 65-66,8%, PERBAIKI DULU — NAIK lagi
+  dari rev56 (arah latar->menengah bekerja). Terbaik tetap rev50
+  5,4/55 + 6,5/66-67,5%.
+- 26 Des 2026 rev58 (straight dari rev57 commit 187e062; delta +
+  pilot prone + HUD dipertahankan): densitas FOREGROUND dekat
+  kamera, satu bidang lebih dekat lagi — buoy lentera besar
+  berstrip merah-krem berkerah buih + klaster karang foreground
+  + skiff nelayan bermast lentera membingkai kanal sail kiri/
+  kanan perahu hero; pohon kanopi/rumah besar di pita bukit
+  bawah delta glide. Iterasi pindai: foreground glide pertama
+  (punggungan z-196..-256) tenggelam di bawah frame, dipindah
+  ke pita bukit z~-388 yang benar-benar terbingkai kamera,
+  skala diperbesar. Simtest PASS 61/61 (baru
+  rev58_foreground_density detail=216), sesudah perubahan
+  terakhir. Screenshot 4 1280x720 (161.616-236.421 byte <256KiB;
+  judul identik 200.936) pindai visual penuh 4/4: buoy/skiff
+  foreground sail terbaca, pohon/rumah foreground glide besar
+  di bawah frame, nol overflow/tabrak HUD, delta+pilot utuh.
+  Ekspor pck 1.185.712 byte, game/ 41.035.141 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM
+  submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev58 bergambar menunggu gerbang sesi utama
+  (panel-rev58-1..4 di Drive panel-queue).

@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev57 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev58 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -84,10 +84,21 @@ bukit membulat lembut memecah puncak tajam rev56, desa foothill
 glide), delta/pilot/HUD tetap. Simtest PASS 60/60 detail=488.
 Screenshot 161.559-234.733 byte, pindai penuh 4/4 nol overflow.
 Ekspor pck 1.182.240, game/ 41.031.669 (<48MiB).
+Panel rev57: Gemini 5,2/52%, AI Studio 6,4/65-66,8% — naik lagi,
+arah latar->menengah bekerja. Rev58 straight rev57: densitas
+FOREGROUND dekat kamera (buoy lentera besar berstrip + karang
+berkerah buih + skiff nelayan bermast lentera membingkai kanal
+sail; pohon/rumah besar di pita bukit bawah delta glide),
+delta/pilot/HUD tetap. Iterasi pindai: foreground glide pertama
+di punggungan z-196..-256 tenggelam di bawah frame, dipindah ke
+pita bukit z~-388 yang terbingkai kamera. Simtest PASS 61/61
+detail=216. Screenshot 161.616-236.421 byte, pindai penuh 4/4
+nol overflow/tabrak HUD. Ekspor pck 1.185.712, game/ 41.035.141
+(<48MiB).
 Sisa jujur: mesh tetap prosedural low-poly, jurang key art-gameplay
-belum tertutup; apakah densitas menengah rev57 mengangkat win
-dari 50-67% melewati rev50 55-67,5% menuju 72,19-73,67% adalah
-pertanyaan panel rev57.
+belum tertutup; apakah foreground rev58 mengangkat win dari
+52-66,8% melewati rev50 55-67,5% menuju 72,19-73,67% adalah
+pertanyaan panel rev58.
 
 Baseline zona: batas top-50 edisi sejenis flight 73.67%. escape-room
 72.19%. Pertanyaan wajib panel: diingat besok? Skor /10 + win% +

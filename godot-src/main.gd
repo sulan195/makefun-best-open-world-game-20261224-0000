@@ -164,6 +164,7 @@ var rev45_detail_count := 0 # rev45 carved shore falls, horizon beacons, readabl
 var rev49_detail_count := 0 # rev49 sky lantern river + giant whale, straight from rev48
 var rev56_detail_count := 0 # rev56 layered background silhouettes sail/glide, straight from rev55
 var rev57_detail_count := 0 # rev57 midground density sail/glide, straight from rev56
+var rev58_detail_count := 0 # rev58 foreground density sail/glide, straight from rev57
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -739,6 +740,7 @@ func _ready() -> void:
 	build_rev49_depth()
 	build_rev56_depth()
 	build_rev57_depth()
+	build_rev58_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -5372,6 +5374,113 @@ func build_rev57_depth() -> void:
 			rev57_tree(fx, fz, 1.9, f, fy)
 			rev57_tree(fx + 13.0, fz + 6.0, 1.45, f + 1, fy - 2.0)
 
+func rev58_lantern_buoy(x: float, z: float, s: float) -> void:
+	# Large readable channel buoy: striped float, post, caged
+	# lantern, foam collar — foreground framing, not a dot.
+	var root := Node3D.new()
+	root.position = Vector3(x, 0.0, z)
+	add_child(root)
+	cyl(root, 1.55 * s, 1.95 * s, 1.15 * s, Vector3(0, 0.45 * s, 0),
+		mat("rev58_buoy_red", Color(0.72, 0.18, 0.12), 0.8), 12)
+	cyl(root, 1.62 * s, 1.62 * s, 0.38 * s, Vector3(0, 0.95 * s, 0),
+		mat("rev58_buoy_cream", Color(0.94, 0.86, 0.70), 0.85), 12)
+	cyl(root, 0.16 * s, 0.22 * s, 3.4 * s, Vector3(0, 2.6 * s, 0),
+		mat("rev58_buoy_post", Color(0.32, 0.20, 0.12), 0.9), 7)
+	sphere(root, 1.05 * s, Vector3(0, 4.65 * s, 0),
+		mat("rev58_buoy_lamp", Color(1.0, 0.68, 0.28), 0.35, 1.7), 0.92, 14)
+	cyl(root, 0.10, 1.25 * s, 0.85 * s, Vector3(0, 5.85 * s, 0),
+		mat("rev58_buoy_cap", Color(0.45, 0.16, 0.12), 0.85), 10)
+	var foam := torus(root, 2.15 * s, 2.75 * s, Vector3(0, 0.16, 0),
+		mat("rev58_foam", Color(0.82, 0.94, 0.90), 0.6, 0.25))
+	foam.rotation.x = PI / 2.0
+	rev58_detail_count += 6
+
+func rev58_reef_cluster(x: float, z: float, s: float) -> void:
+	# Foreground reef rocks with foam collars at the channel edge.
+	var rock_m := mat("rev58_reef_rock", Color(0.36, 0.28, 0.26), 0.97)
+	var rock_m2 := mat("rev58_reef_rock2", Color(0.46, 0.34, 0.28), 0.97)
+	for k in 5:
+		var ox := sin(float(k) * 2.4) * 3.4 * s
+		var oz := cos(float(k) * 1.9) * 2.8 * s
+		var r := (2.2 + 1.1 * absf(sin(float(k) * 1.7))) * s
+		sphere(self, r, Vector3(x + ox, r * 0.28, z + oz),
+			rock_m if k % 2 == 0 else rock_m2, 0.72, 11)
+		var foam := torus(self, r * 0.95, r * 1.28, Vector3(x + ox, 0.14, z + oz),
+			mat("rev58_foam", Color(0.82, 0.94, 0.90), 0.6, 0.25))
+		foam.rotation.x = PI / 2.0
+		rev58_detail_count += 2
+
+func build_rev58_depth() -> void:
+	# rev58 foreground density (panel rev57 rose again: Gemini
+	# 5.2/52, AI Studio 6.4/65-66.8; background->midground
+	# worked). Continue one plane nearer: large readable
+	# foreground framing at both judged frames' edges — channel
+	# lantern buoys + reef clusters around the sail boat, big
+	# trees/houses on the ridge under the glide wing. Subjects,
+	# delta, prone pilot and HUD untouched; nothing crosses the
+	# centre of frame.
+	# Sail foreground: buoys + reefs flanking the channel near
+	# the hero boat (-330,292), west and east edges.
+	rev58_lantern_buoy(-356.0, 306.0, 1.25)
+	rev58_lantern_buoy(-304.0, 272.0, 1.05)
+	rev58_lantern_buoy(-362.0, 268.0, 0.9)
+	rev58_reef_cluster(-350.0, 322.0, 1.15)
+	rev58_reef_cluster(-300.0, 306.0, 0.95)
+	rev58_reef_cluster(-368.0, 288.0, 0.85)
+	# Moored fishing skiffs with lantern masts at the west edge.
+	for k in 3:
+		var sx := -366.0 + float(k) * 7.0
+		var sz := 300.0 - float(k) * 15.0
+		var skiff := Node3D.new()
+		skiff.position = Vector3(sx, 0.25, sz)
+		skiff.rotation.y = 0.5 + float(k) * 0.35
+		add_child(skiff)
+		box(skiff, Vector3(2.6, 1.0, 7.5), Vector3(0, 0.5, 0),
+			mat("rev58_skiff_wood", Color(0.42, 0.27, 0.16), 0.92))
+		box(skiff, Vector3(2.9, 0.35, 7.9), Vector3(0, 1.05, 0),
+			mat("rev58_skiff_rim", Color(0.62, 0.20, 0.14), 0.88))
+		cyl(skiff, 0.12, 0.16, 5.2, Vector3(0, 3.4, -0.6),
+			mat("rev58_buoy_post", Color(0.32, 0.20, 0.12), 0.9), 7)
+		sphere(skiff, 0.72, Vector3(0, 6.2, -0.6),
+			mat("rev58_buoy_lamp", Color(1.0, 0.68, 0.28), 0.35, 1.7), 0.92, 12)
+		rev58_detail_count += 4
+	# Glide foreground: big readable trees + houses on the ridge
+	# below-left of the wing (glider 240,56,-266), larger scale
+	# than rev57 midground so the lower frame has a near plane.
+	var walls: Array[Color] = [Color(0.86, 0.74, 0.58), Color(0.78, 0.64, 0.50),
+		Color(0.90, 0.80, 0.66), Color(0.72, 0.58, 0.48)]
+	var roofs: Array[Color] = [Color(0.62, 0.26, 0.18), Color(0.48, 0.30, 0.20),
+		Color(0.70, 0.36, 0.20), Color(0.38, 0.34, 0.38)]
+	# Iteration (visual scan): ridge at z-196..-256 sat below
+	# the glide frame. The near plane the camera frames is the
+	# rev57 mound band (z~-388); foreground sits there, bigger.
+	var gidx := 0
+	for row in 3:
+		for col in 8:
+			var gx := -30.0 + float(col) * 46.0 + sin(float(gidx) * 2.1) * 6.0
+			var gz := -376.0 - float(row) * 18.0 + cos(float(gidx) * 1.6) * 4.0
+			gidx += 1
+			var gh := 24.0 + 6.0 * absf(sin(float(gidx) * 1.3))
+			if gidx % 3 == 0:
+				rev57_house(gx, gz, 2.05 + 0.3 * absf(sin(float(gidx))), walls[gidx % 4], roofs[gidx % 4], 0.7 + sin(float(gidx)) * 0.35, gh)
+				# rev57_house counts into rev57; mirror into rev58.
+				rev58_detail_count += 5
+			elif gidx % 3 == 1:
+				rev57_tree(gx, gz, 2.7 + 0.45 * absf(cos(float(gidx))), gidx, gh)
+				rev58_detail_count += 5
+			else:
+				rev57_tree(gx, gz, 2.0, gidx + 1, gh)
+				rev57_tree(gx + 15.0, gz + 5.0, 1.6, gidx + 2, gh - 2.0)
+				rev58_detail_count += 7
+	# Sail east-shore foreground trees, big, framing right edge.
+	for t in 6:
+		var tx := -288.0 + sin(float(t) * 2.6) * 6.0
+		var tz := 318.0 - float(t) * 17.0
+		if height_at(tx, tz) > 0.8:
+			rev57_tree(tx, tz, 2.0 + 0.35 * absf(sin(float(t) * 1.4)), t + 2)
+			rev58_detail_count += 5
+
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -5628,6 +5737,7 @@ func run_simtest() -> void:
 	check.call("rev55_outline_grade", env.environment.adjustment_contrast <= 1.20 and env.environment.adjustment_brightness >= 0.98 and env.environment.fog_light_color.r >= 0.50, "contrast=%.2f bright=%.2f fog_r=%.2f" % [env.environment.adjustment_contrast, env.environment.adjustment_brightness, env.environment.fog_light_color.r]) # rev55 sail bright again near rev50 proven point
 	check.call("rev56_background_density", rev56_detail_count >= 300, "detail=%d" % rev56_detail_count) # rev56 layered distant silhouettes behind sail+glide
 	check.call("rev57_midground_density", rev57_detail_count >= 220, "detail=%d" % rev57_detail_count) # rev57 readable medium houses/trees sail+glide, soft mounds
+	check.call("rev58_foreground_density", rev58_detail_count >= 120, "detail=%d" % rev58_detail_count) # rev58 foreground buoys/reefs sail + big ridge trees/houses glide
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
