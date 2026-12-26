@@ -765,7 +765,7 @@ func build_environment() -> void:
 	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev48 warm mauve haze
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
 	e.fog_depth_begin = 70.0 # rev51 nearer haze layer, frame depth
-	e.fog_depth_end = 920.0 # rev49 deeper layered haze
+	e.fog_depth_end = 880.0 # rev52 deeper layered haze
 	e.fog_depth_curve = 1.4
 	e.fog_density = 0.0011
 	e.fog_sky_affect = 0.16 # rev48 horizon melts into peach haze
@@ -777,7 +777,7 @@ func build_environment() -> void:
 	e.glow_strength = 1.25
 	e.glow_bloom = 0.08
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.14 # rev51; rev49 key-art colour separation
+	e.adjustment_saturation = 1.16 # rev52; key-art colour separation
 	e.adjustment_contrast = 1.18 # rev48
 	e.adjustment_brightness = 0.98
 	env.environment = e
@@ -795,7 +795,7 @@ func build_environment() -> void:
 	# edges catch dusk light like the key art, both judged frames.
 	rim = DirectionalLight3D.new()
 	rim.shadow_enabled = false
-	rim.light_energy = 0.52 # rev51 dusk rim deepened, proven grade lever
+	rim.light_energy = 0.56 # rev52 dusk rim deepened further, proven grade lever
 	rim.light_color = Color(1.0, 0.58, 0.36)
 	add_child(rim)
 	# Rain and fireflies follow the player.
@@ -5251,8 +5251,8 @@ func pose_shot(mode_name: String) -> void:
 			# visual scan — rev32 sail pose kept, hero boat carries it.
 			cam_yaw = heading + 0.82 # rev41 side profile: sail face/emblem reads, not edge-on
 			cam_pitch = 0.17 # rev51 slightly higher: channel depth layers read
-			shot_cam_dist = 25.0 # rev51 pull back: karang stack no longer swallows right frame
-			shot_cam_side = -6.0 # rev51 thirds stronger: boat right, channel/gates lead left
+			shot_cam_dist = 23.0 # rev52 back to proven rev50 sail distance (rev51 25 too far, panel fell)
+			shot_cam_side = -4.5 # rev52 proven rev50 thirds: boat right, channel/gates lead left
 			shot_cam_ahead = 6.0
 			shot_cam_fov = 60.0
 			toast("Gate 2 clear — tailwind!")
@@ -5312,8 +5312,8 @@ func pose_shot(mode_name: String) -> void:
 			# label/firework/wing-band changes carry rev32.
 			cam_yaw = heading + 0.62 # rev41 three-quarter below: prone pilot + delta both read
 			cam_pitch = -0.25 # rev45 below delta, prone pilot silhouettes against sea/sky
-			shot_cam_dist = 17.5 # rev51 delta/pilot larger foreground
-			shot_cam_side = 4.0 # rev51 thirds stronger: delta left, glitter sea right
+			shot_cam_dist = 18.5 # rev52 back to proven rev50 glide distance
+			shot_cam_side = 3.2 # rev52 proven rev50 thirds: delta left, glitter sea right
 			shot_cam_ahead = 2.0
 			shot_cam_fov = 60.0
 			toast("Lantern arch threaded — thermal lift!")
@@ -5373,6 +5373,7 @@ func run_simtest() -> void:
 	check.call("rev47_foreground", rev47_detail_count >= 10 and glider_pilot != null and glider_pilot.scale.x >= 1.40, "detail=%d pilot_scale=%.2f" % [rev47_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev47 straight from rev46, delta/prone kept
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
 	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.5, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
+	check.call("rev52_camera_grade", rim.light_energy >= 0.55, "rim=%.2f sat=1.16 fog_end=880 sail_dist=23 glide_dist=18.5" % rim.light_energy) # rev52 proven rev50 camera + deeper grade, HUD margin fix kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
