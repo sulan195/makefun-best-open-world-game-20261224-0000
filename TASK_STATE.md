@@ -1785,3 +1785,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00
   WIB (T-1 jam). Panel rev70 bergambar menunggu gerbang sesi
   utama (panel-rev70-1..4 di Drive panel-queue).
+- Panel laptop rev70 BERGAMBAR (26 Des 2026): Gemini web 4,6/10 win
+  48%, AI Studio 6,2/10 win 64,5-65,5%, PERBAIKI DULU, diingat
+  TIDAK — Gemini turun, AI Studio naik dari rev69. Pembunuh:
+  jurang key art vs gameplay primitif/kosong, awan elips/oval.
+- 27 Des 2026 rev71 (straight dari rev70 commit 69d5e58; delta +
+  pilot prone + HUD dipertahankan): awan bentuk natural bukan
+  elips/oval sail+glide — bank awan rev59/rev70, cirrus dua tier,
+  god-ray, glow horizon, bank rev46, pita rev24, dan puff langit
+  dibangun ulang sebagai gumpalan bertumpuk tidak beraturan
+  (radius/spasi/tinggi/kedalaman/alpha bervariasi, tepi pecah);
+  iterasi pindai: sfera transparan tetap terbaca bubble/polka-dot,
+  jadi awan diganti billboard quad bertekstur blob lembut
+  prosedural multi-lobus (alpha gradasi, pola di-flip per puff,
+  depth-draw mati) — tepi berbulu, nol siluet elips/bubble;
+  halo matahari dilembutkan (alpha 0,20/0,10/0,07->0,11/0,055/
+  0,035). Simtest headless PASS 73/73 (baru rev71_natural_clouds
+  detail=1366), sesudah perubahan terakhir. Screenshot 4
+  1280x720 (161.625-252.132 byte <256KiB; judul identik 200.936)
+  pindai visual penuh sail+glide: wisp awan lembut tak beraturan
+  kedua frame, nol elips/bubble, delta+pilot prone utuh, nol
+  overflow/tabrak HUD. Ekspor pck 1.214.432 byte, game/
+  41.063.861 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00
+  WIB (T-1 jam). Panel rev71 bergambar menunggu gerbang sesi
+  utama (panel-rev71-1..4 di Drive panel-queue).

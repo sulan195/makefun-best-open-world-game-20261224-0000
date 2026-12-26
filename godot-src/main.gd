@@ -181,6 +181,7 @@ var rev67_detail_count := 0 # rev67 contact shadows sail/glide, straight from re
 var rev67_glider_shadow: MeshInstance3D = null
 var rev68_detail_count := 0 # rev68 vivid water/vegetation sail/glide, straight from rev67
 var rev70_detail_count := 0 # rev70 stronger sunset sky sail/glide, straight from rev69
+var rev71_detail_count := 0 # rev71 natural irregular cloud clusters sail/glide, straight from rev70
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -657,6 +658,54 @@ func sphere(parent: Node, r: float, pos: Vector3, material: Material, squash := 
 	parent.add_child(mi)
 	return mi
 
+# rev71 soft cloud billboards: transparent sphere silhouettes read as
+# hard ellipse/bubble outlines (panel rev70). A procedural irregular
+# multi-lobe alpha texture on camera-facing quads gives broken,
+# feathered cloud edges instead.
+var _cloud_tex: ImageTexture = null
+func cloud_texture() -> ImageTexture:
+	if _cloud_tex != null:
+		return _cloud_tex
+	var img := Image.create(160, 96, false, Image.FORMAT_RGBA8)
+	var lobes := [[-0.48, 0.02, 0.40], [-0.18, -0.14, 0.54], [0.16, 0.06, 0.50],
+		[0.50, -0.04, 0.36], [-0.02, 0.30, 0.42], [-0.34, 0.26, 0.34],
+		[0.36, 0.26, 0.33], [0.02, -0.34, 0.44]]
+	for py in 96:
+		for px in 160:
+			var nx := float(px) / 159.0 * 2.0 - 1.0
+			var ny := 1.0 - float(py) / 95.0 * 2.0
+			var acc := 0.0
+			for lobe in lobes:
+				var dx: float = nx - float(lobe[0])
+				var dy: float = (ny - float(lobe[1])) * 1.45
+				var sig: float = float(lobe[2]) * 0.52
+				acc += exp(-(dx * dx + dy * dy) / (2.0 * sig * sig))
+			var a := smoothstep(0.22, 1.05, acc)
+			img.set_pixel(px, py, Color(1, 1, 1, a))
+	_cloud_tex = ImageTexture.create_from_image(img)
+	return _cloud_tex
+
+func cloud_puff(parent: Node, pos: Vector3, w: float, h: float, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(w, h)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.albedo_texture = cloud_texture()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.disable_fog = true
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	if detail_hash(int(pos.x), int(pos.z), 71) > 0.5:
+		m.uv1_scale = Vector3(-1, 1, 1) # flip lobe pattern per puff
+	quad.material = m
+	mi.mesh = quad
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
 func cone(parent: Node, r: float, h: float, pos: Vector3, material: Material) -> MeshInstance3D:
 	return cyl(parent, 0.05, r, h, pos, material, 12)
 
@@ -845,16 +894,19 @@ func build_environment() -> void:
 func build_sky_props() -> void:
 	# Low dusk clouds: flattened warm-lit puffs drifting over the atlas.
 	var cloud_mat := StandardMaterial3D.new()
-	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.035) # rev41 wisps, not translucent slabs
+	cloud_mat.albedo_color = Color(0.96, 0.72, 0.62, 0.022) # rev71 faint # rev41 wisps, not translucent slabs
 	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in 34:
 		var g := Node3D.new()
 		g.position = Vector3(rng.randf_range(-700, 700), rng.randf_range(88, 165), rng.randf_range(-700, 700))
 		add_child(g)
-		for k in 6:
-			var puff := sphere(g, rng.randf_range(11, 24), Vector3(float(k) * 15.0 - 37.0, rng.randf_range(-3, 4), rng.randf_range(-8, 8)), cloud_mat, 0.22) # rev31 flatter cloud strata
-			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var puff_x := -44.0
+		for k in 8: # rev71 irregular lumps, never a row of equal ellipses
+			puff_x += rng.randf_range(7.0, 19.0)
+			var pr := rng.randf_range(9, 24)
+			cloud_puff(g, Vector3(puff_x, rng.randf_range(-6, 7), rng.randf_range(-13, 13)), pr * rng.randf_range(2.6, 3.8), pr * rng.randf_range(1.1, 1.7), Color(0.96, 0.72, 0.62, 0.10))
+			rev71_detail_count += 1
 		clouds.append(g)
 	# rev24 sky depth: the dusk sky was a flat purple wash in both judged
 	# frames (panel rev23 sail/glide flat). Stars prick the zenith, a
@@ -883,11 +935,11 @@ func build_sky_props() -> void:
 	moon_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sky_depth_count += 2
 	var band_warm := StandardMaterial3D.new()
-	band_warm.albedo_color = Color(0.98, 0.62, 0.42, 0.08) # rev41
+	band_warm.albedo_color = Color(0.98, 0.62, 0.42, 0.045) # rev71 # rev41
 	band_warm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	band_warm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var band_dark := StandardMaterial3D.new()
-	band_dark.albedo_color = Color(0.24, 0.20, 0.38, 0.10) # rev41
+	band_dark.albedo_color = Color(0.24, 0.20, 0.38, 0.055) # rev71 # rev41
 	band_dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	band_dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for i in 18:
@@ -895,14 +947,16 @@ func build_sky_props() -> void:
 		var dist2 := rng.randf_range(620, 1050)
 		var centre2 := Vector3(cos(ang2) * dist2, rng.randf_range(120, 300), sin(ang2) * dist2)
 		var len2 := rng.randf_range(150, 320)
-		var warm := sphere(self, 26.0, centre2, band_warm, 0.08, 12)
-		warm.scale.x = len2 / 26.0
-		warm.rotation.y = -ang2 + rng.randf_range(-0.25, 0.25)
-		warm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var dark := sphere(self, 24.0, centre2 + Vector3(0, 6, 0), band_dark, 0.07, 12)
-		dark.scale.x = len2 / 24.0 * 0.92
-		dark.rotation.y = warm.rotation.y
-		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# rev71: broken lump chain along the band, no single ellipse slab
+		var tang2 := Vector3(-sin(ang2), 0, cos(ang2))
+		var lump_x := -len2 * 0.5
+		while lump_x < len2 * 0.5:
+			var lr := rng.randf_range(13.0, 30.0)
+			var lp := centre2 + tang2 * lump_x + Vector3(0, rng.randf_range(-7, 9), 0)
+			cloud_puff(self, lp, lr * rng.randf_range(2.8, 4.0), lr * rng.randf_range(1.1, 1.7), Color(0.98, 0.62, 0.42, 0.13))
+			cloud_puff(self, lp + Vector3(rng.randf_range(-6, 6), lr * 0.30, rng.randf_range(-6, 6)), lr * rng.randf_range(1.8, 2.8), lr * rng.randf_range(0.9, 1.4), Color(0.24, 0.20, 0.38, 0.15))
+			lump_x += lr * rng.randf_range(0.9, 1.7)
+			rev71_detail_count += 2
 		sky_depth_count += 2
 	# rev5: far islet silhouettes break the sea horizon line.
 	# rev16: each islet is a faceted karst cluster with a shoulder and a
@@ -3723,11 +3777,11 @@ func build_rev46_depth() -> void:
 	# Broad dusk cloud bands across the glide sky: layered flattened
 	# masses, peach underside over indigo top, composed not empty.
 	var cloud_top := StandardMaterial3D.new()
-	cloud_top.albedo_color = Color(0.30, 0.26, 0.48, 0.08)
+	cloud_top.albedo_color = Color(0.30, 0.26, 0.48, 0.045) # rev71
 	cloud_top.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_top.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var cloud_under := StandardMaterial3D.new()
-	cloud_under.albedo_color = Color(0.99, 0.62, 0.42, 0.07)
+	cloud_under.albedo_color = Color(0.99, 0.62, 0.42, 0.040) # rev71
 	cloud_under.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_under.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for spec4 in [[-160.0, 168.0, -430.0, 95.0], [60.0, 188.0, -470.0, 120.0],
@@ -3737,15 +3791,17 @@ func build_rev46_depth() -> void:
 		var by: float = spec4[1]
 		var bz: float = spec4[2]
 		var bw: float = spec4[3]
-		var under := sphere(self, bw * 0.5, Vector3(bx, by, bz), cloud_under, 0.16, 16)
-		under.scale = Vector3(1.0, 0.16, 0.34)
-		under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var top := sphere(self, bw * 0.44, Vector3(bx + bw * 0.08, by + bw * 0.07, bz), cloud_top, 0.18, 16)
-		top.scale = Vector3(1.0, 0.18, 0.34)
-		top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var puff := sphere(self, bw * 0.26, Vector3(bx - bw * 0.30, by + bw * 0.05, bz + 6.0), cloud_under, 0.22, 14)
-		puff.scale = Vector3(1.0, 0.22, 0.4)
-		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# rev71 irregular stacked lumps instead of three ellipse sheets
+		var lump_x := -bw * 0.52
+		var lump_i := 0
+		while lump_x < bw * 0.52:
+			var lr := bw * (0.10 + detail_hash(lump_i, int(bx), 71) * 0.11)
+			var lp := Vector3(bx + lump_x, by + (detail_hash(lump_i, int(bz), 72) - 0.5) * bw * 0.16, bz + (detail_hash(lump_i, int(by), 73) - 0.5) * 26.0)
+			cloud_puff(self, lp, lr * (2.8 + detail_hash(lump_i, 6, 71) * 1.2), lr * (1.1 + detail_hash(lump_i, 5, 71) * 0.7), Color(0.99, 0.62, 0.42, 0.12))
+			cloud_puff(self, lp + Vector3((detail_hash(lump_i, 9, 71) - 0.5) * lr, lr * 0.34, 0), lr * (1.9 + detail_hash(lump_i, 11, 71)), lr * (0.9 + detail_hash(lump_i, 10, 71) * 0.6), Color(0.30, 0.26, 0.48, 0.14))
+			lump_x += lr * (0.85 + detail_hash(lump_i, 13, 71) * 0.9)
+			lump_i += 1
+			rev71_detail_count += 2
 		rev46_detail_count += 3
 
 # rev23: flow ribbons — the crossing itself made visible (panel rev22:
@@ -5571,31 +5627,33 @@ func rev59_sky_mat(color: Color) -> StandardMaterial3D:
 	return m
 
 func rev59_cloud_bank(az: float, dist: float, y: float, width: float, idx: int) -> void:
-	# One layered sunset bank: peach-lit underside, mauve body,
-	# indigo top — the key art's cloud strata, readable in stills.
+	# rev71 natural bank (panel rev70: ellipse/oval clouds, Gemini
+	# 4.6/48): many irregular stacked lumps with broken edges —
+	# varied radius, spacing, height, depth, squash and alpha —
+	# peach undersides, mauve bodies, indigo tops intermingled,
+	# never five equal flattened ellipse sheets.
 	var centre := Vector3(sin(az) * dist, y, cos(az) * dist)
 	var tangent := Vector3(cos(az), 0, -sin(az))
-	var under := rev59_sky_mat(Color(0.98, 0.60, 0.42, 0.30))
-	var body := rev59_sky_mat(Color(0.50, 0.37, 0.52, 0.26))
-	var top := rev59_sky_mat(Color(0.18, 0.22, 0.44, 0.30))
-	for lobe in 5:
-		var t := (float(lobe) - 2.0) / 2.0
-		var wob := sin(float(idx * 7 + lobe * 3) * 1.7)
-		var p := centre + tangent * (t * width * 0.42) + Vector3(0, wob * 9.0, 0)
-		var r := width * (0.30 - absf(t) * 0.10)
-		var u := sphere(self, r, p + Vector3(0, -r * 0.10, 0), under, 0.13, 28)
-		u.scale.x = 2.15
-		u.rotation.y = -az
-		u.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var b := sphere(self, r * 0.92, p + Vector3(0, r * 0.10, 0), body, 0.16, 28)
-		b.scale.x = 2.05
-		b.rotation.y = -az
-		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var tp := sphere(self, r * 0.72, p + Vector3(0, r * 0.34, 0), top, 0.18, 24)
-		tp.scale.x = 1.9
-		tp.rotation.y = -az
-		tp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var radial := Vector3(sin(az), 0, cos(az))
+	var lump_x := -width * 0.54
+	var lump_i := 0
+	while lump_x < width * 0.54:
+		var h1 := detail_hash(lump_i, idx, 71)
+		var h2 := detail_hash(lump_i, idx, 72)
+		var h3 := detail_hash(lump_i, idx, 73)
+		var h4 := detail_hash(lump_i, idx, 74)
+		var taper := 1.0 - absf(lump_x) / (width * 0.62) # thinner at bank ends
+		var r := width * (0.075 + h1 * 0.095) * (0.60 + taper * 0.60)
+		var p := centre + tangent * lump_x + radial * ((h2 - 0.5) * 70.0) + Vector3(0, (h3 - 0.5) * width * 0.055, 0)
+		cloud_puff(self, p + Vector3(0, -r * 0.22, 0), r * (3.0 + h3 * 1.3), r * (1.25 + h2 * 0.65), Color(0.98, 0.60, 0.42, 0.15 + h4 * 0.16))
+		cloud_puff(self, p + tangent * ((h4 - 0.5) * r * 0.9) + Vector3(0, r * (0.16 + h1 * 0.22), 0), r * (2.6 + h2 * 1.2), r * (1.15 + h4 * 0.65), Color(0.50, 0.37, 0.52, 0.14 + h1 * 0.15))
+		if h4 > 0.38: # indigo caps only on some lumps: broken top edge
+			cloud_puff(self, p + tangent * ((h2 - 0.5) * r) + Vector3(0, r * (0.52 + h4 * 0.30), 0), r * (1.9 + h4 * 0.9), r * (0.95 + h1 * 0.55), Color(0.18, 0.22, 0.44, 0.15 + h2 * 0.15))
+			rev71_detail_count += 1
+		lump_x += r * (0.50 + h3 * 0.60)
+		lump_i += 1
 		rev59_detail_count += 3
+		rev71_detail_count += 2
 
 func build_rev59_depth() -> void:
 	# rev59 dramatic sunset sky (panel rev58 rose on Gemini
@@ -5610,9 +5668,9 @@ func build_rev59_depth() -> void:
 	# Delta, prone pilot and HUD untouched.
 	var sun_az := 3.52 # iteration: az 3.28 hid behind the karang stack in sail frame
 	var sun_pos := Vector3(sin(sun_az) * 1040.0, 195.0, cos(sun_az) * 1040.0)
-	var halo2 := sphere(self, 265.0, sun_pos, rev59_sky_mat(Color(1.0, 0.52, 0.28, 0.10)), 1.0, 32)
+	var halo2 := sphere(self, 265.0, sun_pos, rev59_sky_mat(Color(1.0, 0.52, 0.28, 0.055)), 1.0, 32) # rev71 softer halo edge
 	halo2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var halo := sphere(self, 175.0, sun_pos, rev59_sky_mat(Color(1.0, 0.56, 0.30, 0.20)), 1.0, 32)
+	var halo := sphere(self, 175.0, sun_pos, rev59_sky_mat(Color(1.0, 0.56, 0.30, 0.11)), 1.0, 32) # rev71
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var disc := sphere(self, 118.0, sun_pos, rev59_sky_mat(Color(1.0, 0.63, 0.31, 0.97)), 1.0, 36)
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -5620,11 +5678,13 @@ func build_rev59_depth() -> void:
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rev59_detail_count += 4
 	# Warm glow band hugging the northern horizon under the sun.
-	var glow := sphere(self, 130.0, Vector3(sin(sun_az) * 1000.0, 34.0, cos(sun_az) * 1000.0),
-		rev59_sky_mat(Color(1.0, 0.55, 0.30, 0.30)), 0.16, 24)
-	glow.scale.x = 4.2
-	glow.rotation.y = -sun_az
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# rev71 horizon glow as broken overlapping lumps, not one ellipse
+	for gi in 9:
+		var gt := (float(gi) - 4.0) / 4.0
+		var gp := Vector3(sin(sun_az + gt * 0.42) * 1000.0, 30.0 + detail_hash(gi, 3, 71) * 26.0, cos(sun_az + gt * 0.42) * 1000.0)
+		var gr := 62.0 + detail_hash(gi, 4, 71) * 55.0
+		cloud_puff(self, gp, gr * (2.6 + detail_hash(gi, 7, 71)), gr * (1.0 + detail_hash(gi, 6, 71) * 0.6), Color(1.0, 0.55, 0.30, 0.16 + detail_hash(gi, 5, 71) * 0.12))
+		rev71_detail_count += 1
 	rev59_detail_count += 1
 	# Layered banks across the northern arc both frames see.
 	# az, dist, y, width — lower banks partly veil the sun disc.
@@ -5643,10 +5703,13 @@ func build_rev59_depth() -> void:
 	for i in 9:
 		var az := 2.35 + float(i) * 0.24
 		var p := Vector3(sin(az) * 1020.0, 400.0 + sin(float(i) * 2.3) * 55.0, cos(az) * 1020.0)
-		var streak := sphere(self, 60.0, p, rev59_sky_mat(Color(0.99, 0.66, 0.52, 0.30)), 0.07, 16)
-		streak.scale.x = 3.6
-		streak.rotation.y = -az + 0.12
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# rev71 cirrus = chain of small broken wisps, not one streak ellipse
+		for wi in 6:
+			var wt := (float(wi) - 2.5) / 2.5
+			var wp := p + Vector3(cos(az), 0, -sin(az)) * (wt * 150.0 + (detail_hash(wi, i, 71) - 0.5) * 36.0) + Vector3(0, (detail_hash(wi, i, 72) - 0.5) * 22.0, 0)
+			var sr := 17.0 + detail_hash(wi, i, 73) * 22.0
+			cloud_puff(self, wp, sr * (3.2 + detail_hash(wi, i, 76) * 1.6), sr * (0.85 + detail_hash(wi, i, 75) * 0.6), Color(0.99, 0.66, 0.52, 0.12 + detail_hash(wi, i, 74) * 0.12))
+			rev71_detail_count += 1
 		rev59_detail_count += 1
 	# Distant birds crossing the dusk, dark silhouettes.
 	var bird_mat := rev59_sky_mat(Color(0.08, 0.09, 0.20, 0.85))
@@ -6252,20 +6315,20 @@ func build_rev70_depth() -> void:
 	# so it does not read wild like rev68. Delta/prone/HUD kept.
 	var sun_az := 3.52
 	var sun_pos := Vector3(sin(sun_az) * 1040.0, 195.0, cos(sun_az) * 1040.0)
-	var halo3 := sphere(self, 360.0, sun_pos, rev59_sky_mat(Color(1.0, 0.50, 0.27, 0.07)), 1.0, 32)
+	var halo3 := sphere(self, 360.0, sun_pos, rev59_sky_mat(Color(1.0, 0.50, 0.27, 0.035)), 1.0, 32) # rev71
 	halo3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rev70_detail_count += 1
 	# God-ray wedges: long thin warm slabs fanning up from sun.
-	var ray_mat := rev59_sky_mat(Color(1.0, 0.62, 0.36, 0.10))
+	# rev71 god rays broken into fading segments (rev70 slabs read
+	# as giant ellipse petals in the glide frame)
 	for i in 7:
 		var spread := (float(i) - 3.0) * 0.16
 		var az := sun_az + spread
-		var p := Vector3(sin(az) * 1010.0, 300.0 + absf(spread) * 160.0, cos(az) * 1010.0)
-		var ray := sphere(self, 46.0, p, ray_mat, 0.10, 20)
-		ray.scale = Vector3(4.6, 1.0, 1.0)
-		ray.rotation.y = -az
-		ray.rotation.z = spread * 1.6
-		ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for seg in 4:
+			var st := float(seg) / 3.0
+			var p := Vector3(sin(az + spread * st * 0.7) * 1010.0, 235.0 + st * 190.0 + absf(spread) * 120.0, cos(az + spread * st * 0.7) * 1010.0)
+			cloud_puff(self, p, (30.0 - st * 11.0) * (3.4 - st), (30.0 - st * 11.0) * 1.15, Color(1.0, 0.62, 0.36, 0.11 - st * 0.06))
+			rev71_detail_count += 1
 		rev70_detail_count += 1
 	# Low horizon banks across sail (NW) and glide (NE) arcs.
 	var low_banks := [
@@ -6281,17 +6344,20 @@ func build_rev70_depth() -> void:
 	for i in 11:
 		var az2 := 2.30 + float(i) * 0.22
 		var p2 := Vector3(sin(az2) * 1030.0, 500.0 + sin(float(i) * 1.9) * 48.0, cos(az2) * 1030.0)
-		var streak := sphere(self, 54.0, p2, rev59_sky_mat(Color(0.98, 0.62, 0.50, 0.24)), 0.06, 16)
-		streak.scale.x = 4.0
-		streak.rotation.y = -az2 + 0.10
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for wi2 in 6: # rev71 broken wisp chain
+			var wt2 := (float(wi2) - 2.5) / 2.5
+			var wp2 := p2 + Vector3(cos(az2), 0, -sin(az2)) * (wt2 * 140.0 + (detail_hash(wi2, i, 81) - 0.5) * 34.0) + Vector3(0, (detail_hash(wi2, i, 82) - 0.5) * 20.0, 0)
+			var sr2 := 15.0 + detail_hash(wi2, i, 83) * 20.0
+			cloud_puff(self, wp2, sr2 * (3.2 + detail_hash(wi2, i, 86) * 1.6), sr2 * (0.85 + detail_hash(wi2, i, 85) * 0.6), Color(0.98, 0.62, 0.50, 0.11 + detail_hash(wi2, i, 84) * 0.11))
+			rev71_detail_count += 1
 		rev70_detail_count += 1
 	# Warm horizon glow widened under the sun.
-	var glow2 := sphere(self, 150.0, Vector3(sin(sun_az) * 990.0, 26.0, cos(sun_az) * 990.0),
-		rev59_sky_mat(Color(1.0, 0.53, 0.28, 0.26)), 0.13, 24)
-	glow2.scale.x = 5.2
-	glow2.rotation.y = -sun_az
-	glow2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for gi2 in 9: # rev71 broken horizon glow lumps
+		var gt2 := (float(gi2) - 4.0) / 4.0
+		var gp2 := Vector3(sin(sun_az + gt2 * 0.48) * 990.0, 24.0 + detail_hash(gi2, 13, 71) * 24.0, cos(sun_az + gt2 * 0.48) * 990.0)
+		var gr2 := 58.0 + detail_hash(gi2, 14, 71) * 52.0
+		cloud_puff(self, gp2, gr2 * (2.6 + detail_hash(gi2, 17, 71)), gr2 * (1.0 + detail_hash(gi2, 16, 71) * 0.6), Color(1.0, 0.53, 0.28, 0.15 + detail_hash(gi2, 15, 71) * 0.11))
+		rev71_detail_count += 1
 	rev70_detail_count += 1
 
 func pose_shot(mode_name: String) -> void:
@@ -6562,6 +6628,7 @@ func run_simtest() -> void:
 	check.call("rev67_contact_shadows", rev67_detail_count >= 110 and rev67_glider_shadow != null and sun.shadow_opacity <= 0.75 and sun.shadow_blur <= 1.8 and glider_pilot != null, "detail=%d blur=%.1f opacity=%.2f" % [rev67_detail_count, sun.shadow_blur, sun.shadow_opacity]) # rev67 contact/blob shadows + tighter directional shadow sail/glide, delta/prone kept
 	check.call("rev69_saturation_tuned", rev68_detail_count >= 120 and C_PINE.g >= 0.40 and C_PINE.g <= 0.44 and C_SEA.g >= 0.32 and C_SEA.g <= 0.35 and env.environment.adjustment_saturation <= 1.09 and glider_pilot != null, "detail=%d pine_g=%.2f sea_g=%.2f sat=%.2f" % [rev68_detail_count, C_PINE.g, C_SEA.g, env.environment.adjustment_saturation]) # rev69 saturation pulled toward rev67 point straight from rev68, shrubs/reeds/delta/prone kept
 	check.call("rev70_sunset_sky", rev70_detail_count >= 80 and sky_mat.sky_curve >= 0.085 and sky_mat.sky_energy_multiplier >= 1.18 and glider_pilot != null, "detail=%d sky_curve=%.2f energy=%.2f" % [rev70_detail_count, sky_mat.sky_curve, sky_mat.sky_energy_multiplier]) # rev70 stronger sunset sky straight from rev69, delta/prone kept
+	check.call("rev71_natural_clouds", rev71_detail_count >= 400 and glider_pilot != null, "detail=%d" % rev71_detail_count) # rev71 irregular cloud lumps, no ellipse sheets sail/glide, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

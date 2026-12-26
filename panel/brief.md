@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev70 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev71 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -239,3 +239,19 @@ penuh sail+glide nol overflow/tabrak HUD. Ekspor pck
 jurang key art-gameplay belum tertutup; apakah langit senja
 lebih kuat ini mengangkat win dari ~53-64% menuju baseline
 72,19-73,67% adalah pertanyaan panel rev70.
+
+Panel rev70: Gemini 4,6/48% (awan elips), AI Studio
+6,2/64,5-65,5% — naik. Rev71 straight dari rev70: awan bentuk
+natural bukan elips/oval sail+glide — semua bank/cirrus/god-ray/
+glow/pita/puff jadi gumpalan bertumpuk tidak beraturan bertepi
+pecah; iterasi pindai sfera transparan terbaca bubble, diganti
+billboard quad bertekstur blob lembut prosedural multi-lobus
+(alpha gradasi, flip per puff), halo matahari dilembutkan.
+Delta + pilot prone + HUD utuh. Simtest PASS 73/73 detail=1366.
+Screenshot 161.625-252.132 byte <256KiB, pindai penuh sail+glide
+nol elips/bubble, nol overflow/tabrak HUD. Ekspor pck 1.214.432,
+game/ 41.063.861 byte (<48MiB). Submit final 27 Des 06.00 WIB.
+Sisa jujur: mesh tetap prosedural low-poly, jurang key
+art-gameplay belum tertutup; apakah awan natural ini mengangkat
+win dari 48-65,5% menuju baseline 72,19-73,67% adalah pertanyaan
+panel rev71.
