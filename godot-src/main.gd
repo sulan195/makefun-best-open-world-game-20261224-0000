@@ -764,7 +764,7 @@ func build_environment() -> void:
 	e.ambient_light_color = Color(0.30, 0.36, 0.52) # rev48 cool indigo shade fill
 	e.ambient_light_energy = 0.30 # rev49 deeper shade; rev48 modelled shade vs warm sun
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev48 warm mauve haze
+	e.fog_light_color = Color(0.42, 0.30, 0.34) # rev54 deeper haze, less mauve washout sail frame
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
 	e.fog_depth_begin = 90.0 # rev53 back to rev50 proven haze start (rev51/52 deeper grade, panel fell)
 	e.fog_depth_end = 920.0 # rev53 rev50 proven layered haze
@@ -780,8 +780,8 @@ func build_environment() -> void:
 	e.glow_bloom = 0.08
 	e.adjustment_enabled = true
 	e.adjustment_saturation = 1.12 # rev53 rev50 proven saturation
-	e.adjustment_contrast = 1.18 # rev48
-	e.adjustment_brightness = 0.98
+	e.adjustment_contrast = 1.24 # rev54 subject/background separation sail
+	e.adjustment_brightness = 0.96 # rev54
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -1501,12 +1501,12 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 		for pi in 3:
 			var panel_h := 6.65 - absf(float(pi) - 1.0) * 1.10 # rev40 taller sailcloth, hero sail carries frame
 			var panel_m := StandardMaterial3D.new() # rev47 sail panels shaded warm gradient, cloth not flat slab
-			panel_m.albedo_color = [Color(0.94, 0.72, 0.44), Color(0.99, 0.87, 0.62), Color(0.90, 0.64, 0.38)][pi]
+			panel_m.albedo_color = [Color(0.82, 0.52, 0.26), Color(0.92, 0.68, 0.38), Color(0.76, 0.44, 0.22)][pi] # rev54 deeper sailcloth, no pale washout vs karang (panel rev53 sail killer)
 			panel_m.roughness = 1.0
 			panel_m.metallic_specular = 0.0
 			panel_m.emission_enabled = true
 			panel_m.emission = panel_m.albedo_color
-			panel_m.emission_energy_multiplier = 0.20
+			panel_m.emission_energy_multiplier = 0.10 # rev54 less wash
 			var panel := box(g, Vector3(0.10, panel_h, 1.78), Vector3(0.62 - absf(float(pi) - 1.0) * 0.50, 5.45, 0.38 - float(pi) * 1.62), panel_m) # rev47 gradient bellied sail
 			rev47_detail_count += 1
 			panel.rotation.y = (float(pi) - 1.0) * 0.38 # rev39 deeper belly
@@ -1882,9 +1882,9 @@ func rock_blob(parent: Node, pos: Vector3, r: float, material: Material,
 	return b
 
 func build_karang_lantern() -> void:
-	var rock_a := mat("karang_rock", Color(0.64, 0.53, 0.42), 0.95) # rev35 sunlit strata, not black blob
-	var rock_b := mat("karang_rock_b", Color(0.80, 0.64, 0.46), 0.95) # rev35
-	var rock_c := mat("karang_rock_c", Color(0.52, 0.45, 0.40), 0.95) # rev35
+	var rock_a := mat("karang_rock", Color(0.42, 0.34, 0.30), 0.95) # rev54 dark karang silhouette, rim edge reads (panel rev53)
+	var rock_b := mat("karang_rock_b", Color(0.55, 0.42, 0.32), 0.95) # rev54
+	var rock_c := mat("karang_rock_c", Color(0.34, 0.30, 0.30), 0.95) # rev54
 	var moss := mat("karang_moss", Color(0.20, 0.38, 0.22), 1.0)
 	var glow := mat("cavern_glow", Color(1.0, 0.72, 0.30), 0.35, 2.8)
 	var glow_soft := mat("window_glow", Color(1.0, 0.80, 0.42), 0.35, 2.2)
@@ -5379,6 +5379,7 @@ func run_simtest() -> void:
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
 	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.4, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
 	check.call("rev53_surface_grade", rim.light_energy >= 0.44 and rim.light_energy <= 0.48 and env.environment.adjustment_saturation <= 1.13 and env.environment.fog_depth_end >= 900.0 and detail_textures.has("rock"), "rim=%.2f sat=%.2f fog_end=%.0f rock_detail=%s" % [rim.light_energy, env.environment.adjustment_saturation, env.environment.fog_depth_end, str(detail_textures.has("rock"))]) # rev53 grade softened to rev50 point + near-camera karang/water/ground pattern
+	check.call("rev54_sail_contrast", env.environment.adjustment_contrast >= 1.22 and env.environment.fog_light_color.r <= 0.45, "contrast=%.2f fog_r=%.2f" % [env.environment.adjustment_contrast, env.environment.fog_light_color.r]) # rev54 sail frame contrast, dark karang, deep sailcloth
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

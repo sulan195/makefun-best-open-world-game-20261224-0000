@@ -1385,3 +1385,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit final — submit final 27 Des 06.00 WIB (T-1 jam).
   Panel rev53 bergambar menunggu gerbang sesi utama
   (panel-rev53-1..4 di Drive panel-queue).
+- Panel laptop rev53 BERGAMBAR (26 Des 2026): Gemini web 4,6/10 win
+  46% (frame sail pembunuh), AI Studio 6,4/10 win 65,5-67% —
+  tekstur washout tak terbaca. Terbaik tetap rev50 5,4/55 +
+  6,5/66-67,5%.
+- 26 Des 2026 rev54 (straight dari rev53 commit 2596d90; delta +
+  pilot prone + HUD dipertahankan; serang frame SAIL khusus):
+  kain layar diperdalam (panel 0,82/0,52/0,26 - 0,92/0,68/0,38 -
+  0,76/0,44/0,22, emisi 0,20->0,10, bukan slab krem pucat);
+  karang digelapkan jadi siluet (0,42/0,34/0,30, 0,55/0,42/0,32,
+  0,34/0,30/0,30) tepi rim terbaca; fog mauve diperdalam
+  (0,55/0,38/0,36 -> 0,42/0,30/0,34), kontras 1,18->1,24,
+  brightness 0,98->0,96 — subjek perahu terpisah dari latar.
+  Simtest PASS 58/58 (baru rev54_sail_contrast contrast=1,24
+  fog_r=0,42), sesudah perubahan terakhir. Screenshot 4
+  1280x720 (162.007-234.292 byte <256KiB; judul identik
+  200.936) pindai visual penuh sail+glide: karang siluet gelap,
+  layar dalam, nol overflow/tabrak HUD. Ekspor pck 1.173.600
+  byte, game/ 41.022.990 byte (<48MiB), fileSizes diperbarui,
+  layout vendor dipertahankan. BELUM submit final — submit
+  final 27 Des 06.00 WIB (T-1 jam). Panel rev54 bergambar
+  menunggu gerbang sesi utama (panel-rev54-1..4 di Drive).
