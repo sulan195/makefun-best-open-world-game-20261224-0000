@@ -150,6 +150,7 @@ var route_beacons: Array = [] # rev21 {node,base,phase} lantern route markers
 var shore_detail_count := 0 # rev22 layered shore props sail/glide coasts
 var flow_ribbons: Array = [] # rev23 {node,a,b,u,speed} current + thermal chevrons
 var sky_depth_count := 0 # rev24 stars + moon + layered cloud bands
+var rev36_detail_count := 0 # rev36 layered reef pines, shore shrubs, tapered pilot
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
 var event_counts := {"whales": 0, "sky_lanterns": 0, "fireworks": 0}
 var mats := {}
@@ -936,7 +937,7 @@ void fragment() {
 	float hx = vnoise(p1 + vec2(e, 0.0)) * 0.65 + vnoise(p2 + vec2(e * 2.2, 0.0)) * 0.35;
 	float hz = vnoise(p1 + vec2(0.0, e)) * 0.65 + vnoise(p2 + vec2(0.0, e * 2.2)) * 0.35;
 	NORMAL_MAP = normalize(vec3((h - hx) * 0.45, (h - hz) * 0.45, 1.0)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 0.55;
+	NORMAL_MAP_DEPTH = 0.85;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep, shallow, h * 0.55);
 	col = mix(col, sky_tint, fres * 0.42);
@@ -945,8 +946,8 @@ void fragment() {
 	ROUGHNESS = 0.44;
 	SPECULAR = 0.16;
 	METALLIC = 0.0;
-	float glint = smoothstep(0.92, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
-	EMISSION = sparkle_tint * glint * (0.025 + fres * 0.08);
+	float glint = smoothstep(0.895, 0.995, vnoise(wpos * 0.55 + vec2(TIME * 0.30, -TIME * 0.24)));
+	EMISSION = sparkle_tint * glint * (0.05 + fres * 0.14);
 }
 """
 	var sm := ShaderMaterial.new()
@@ -1857,7 +1858,16 @@ func build_karang_lantern() -> void:
 			rock_blob(self, Vector3(stack[0] + sin(t * 5.0) * 1.6, 2.0 + t * stack[2],
 				stack[1] + cos(t * 4.0) * 1.4), lerpf(7.0, 3.2, t),
 				[rock_b, rock_a, rock_c][i % 3], 1.0, 1.3, 1.0)
-		cone(self, 2.6, 6.5, Vector3(stack[0], stack[2] + 7.5, stack[1]), mat("pine", C_PINE))
+		# rev36: layered reef pine (trunk + three tiers), not one cone;
+		# satellite boulders + moss cap break the smooth rock blob.
+		cyl(self, 0.28, 0.42, 2.6, Vector3(stack[0], stack[2] + 5.2, stack[1]), wood, 7)
+		cone(self, 2.7, 3.6, Vector3(stack[0], stack[2] + 7.6, stack[1]), mat("pine_skirt", C_PINE.darkened(0.10)))
+		cone(self, 2.0, 3.3, Vector3(stack[0] + 0.3, stack[2] + 9.6, stack[1]), mat("pine", C_PINE))
+		cone(self, 1.25, 2.9, Vector3(stack[0] + 0.55, stack[2] + 11.5, stack[1]), mat("pine_crown", C_PINE.lightened(0.22).lerp(Color(0.45, 0.38, 0.16), 0.35)))
+		rock_blob(self, Vector3(stack[0] + 5.6, 1.6, stack[1] + 3.8), 3.1, rock_c, 1.15, 0.72, 1.0)
+		rock_blob(self, Vector3(stack[0] - 5.2, 1.2, stack[1] - 3.4), 2.4, rock_b, 1.0, 0.66, 1.1)
+		rock_blob(self, Vector3(stack[0] + 1.8, stack[2] + 3.4, stack[1] - 1.6), 2.2, moss, 1.25, 0.42, 1.25)
+		rev36_detail_count += 7
 		sphere(self, 0.55, Vector3(stack[0] + 3.4, stack[2] * 0.55, stack[1] + 3.0), glow_soft)
 		var sring := cyl(self, 9.5, 11.0, 0.2, Vector3(stack[0], 0.18, stack[1]), foam_mat, 18)
 		sring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1872,6 +1882,20 @@ func build_karang_lantern() -> void:
 	make_boat(Vector3(-284, 0.35, 254), 0.6)
 	make_boat(Vector3(-326, 0.35, 224), -0.4)
 	make_boat(Vector3(-240, 0.35, 216), 1.1)
+	# rev36: shrub + flower drifts on the east channel shore so the
+	# sail frame's land is planted ground, not a flat yellow wash.
+	for i in 64:
+		var sx := rng.randf_range(-302.0, -248.0)
+		var sz := rng.randf_range(168.0, 312.0)
+		var sh := height_at(sx, sz)
+		if sh < 1.4 or sh > 26.0:
+			continue
+		var sr := rng.randf_range(0.9, 1.9)
+		sphere(self, sr, Vector3(sx, sh + sr * 0.55, sz), mat("leaf", Color(0.16, 0.34, 0.18)), 0.72, 8)
+		sphere(self, sr * 0.62, Vector3(sx + sr * 0.8, sh + sr * 0.85, sz + sr * 0.4), mat("leaf_sun", Color(0.42, 0.52, 0.20)), 0.8, 8)
+		if i % 3 == 0:
+			sphere(self, 0.24, Vector3(sx - sr * 0.5, sh + sr * 1.05, sz - sr * 0.3), mat("flower", Color(0.95, 0.45, 0.55), 0.5, 0.4), 0.8, 7)
+		rev36_detail_count += 2
 	# Terraced fisher houses climbing the lighthouse shore.
 	var lh: Vector2 = LANDMARKS[1]["pos"]
 	for i in 6:
@@ -2675,12 +2699,19 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	cocoon_m.emission_enabled = true
 	cocoon_m.emission = Color(0.85, 0.28, 0.12)
 	cocoon_m.emission_energy_multiplier = 0.62 # rev35
-	var cocoon := box(pilot, Vector3(1.08, 0.72, 2.35), Vector3(0, 1.96, -1.08), cocoon_m) # rev35 prone harness body reads
-	cocoon.rotation.x = 0.035
-	var cocoon_tail := box(pilot, Vector3(0.58, 0.40, 0.85), Vector3(0, 1.94, -2.28), mat("trousers", Color(0.30, 0.26, 0.30)))
-	cocoon_tail.rotation.x = 0.035
+	# rev36: tapered cocoon in three shrinking segments tucked under
+	# the trailing edge — one prone body, not a detached red slab.
+	var cocoon := box(pilot, Vector3(1.02, 0.68, 1.15), Vector3(0, 1.98, -0.62), cocoon_m)
+	cocoon.rotation.x = 0.03
+	var cocoon_mid := box(pilot, Vector3(0.82, 0.56, 0.95), Vector3(0, 1.96, -1.52), cocoon_m)
+	cocoon_mid.rotation.x = 0.03
+	var cocoon_tail := box(pilot, Vector3(0.54, 0.40, 0.80), Vector3(0, 1.94, -2.24), cocoon_m) # rev36 tail same harness cloth, no black tip
+	cocoon_tail.rotation.x = 0.03
 	for side in [-1.0, 1.0]:
-		box(pilot, Vector3(0.28, 0.20, 0.58), Vector3(side * 0.20, 1.92, -2.82), leather_m) # boots together aft
+		box(pilot, Vector3(0.24, 0.18, 0.46), Vector3(side * 0.16, 1.92, -2.78), leather_m) # boots together aft, tucked
+	# Bright hang straps keel->harness so pilot visibly hangs from wing.
+	for side in [-1.0, 1.0]:
+		beam_between(pilot, Vector3(side * 0.30, 2.18, -0.55), Vector3(0, 2.92, 0.02), 0.085, strap_m, 6)
 	# Torso prone, slightly head-up; head looking along flight path.
 	beam_between(pilot, Vector3(0, 2.02, -0.28), Vector3(0, 2.18, 0.72), 0.48, coat_m, 10) # rev34 torso reads prone
 	sphere(pilot, 0.38, Vector3(0, 2.30, 1.08), skin_m)
@@ -4570,6 +4601,7 @@ func run_simtest() -> void:
 	check.call("rev34_clean_glide", flow_ribbons.size() <= 30 and glider_pilot != null and sun.shadow_opacity <= 0.75, "ribbons=%d shadow_opacity=%.2f" % [flow_ribbons.size(), sun.shadow_opacity]) # rev34 straight from rev33, delta/prone kept
 	check.call("rev33_hero_subjects", boat_node.scale.x >= 1.44 and glider_node.scale.x >= 1.28 and quest_panel_ref.plate_alpha <= 0.60 and glider_pilot != null, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev33 straight from rev32, delta/prone kept
 	check.call("rev35_warm_subjects", glider_pilot != null and boat_node.scale.x >= 1.44 and C_PINE.g > 0.30, "pine_g=%.2f boat=%.2f" % [C_PINE.g, boat_node.scale.x]) # rev35 straight from rev34, delta/prone kept
+	check.call("rev36_crafted_detail", rev36_detail_count >= 60 and glider_pilot != null and glider_pilot.get_child_count() >= 24, "detail=%d pilot_parts=%d" % [rev36_detail_count, glider_pilot.get_child_count() if glider_pilot != null else 0]) # rev36 straight from rev35, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])

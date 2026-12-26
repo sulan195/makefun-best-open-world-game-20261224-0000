@@ -957,3 +957,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   vendor dipertahankan. BELUM submit — beku 27 Des 06.00, submit
   final 06.30 WIB. Panel rev35 bergambar menunggu gerbang sesi utama
   (panel-rev35-1..4 di Drive panel-queue).
+
+- Panel laptop rev35 BERGAMBAR (26 Des 2026): Gemini web 4,8/10 win
+  48%, AI Studio 6,3/10 win ±58%, PERBAIKI DULU. Pembunuh: gameplay
+  primitif.
+- 26 Des 2026 rev36 (straight dari rev35 commit a765708; hang glider
+  delta + pilot prone dipertahankan): cocoon pilot tapered tiga
+  segmen menyusut + ekor kain harness sama + strap hang terang
+  keel->harness — pilot prone satu badan menyatu di bawah delta,
+  bukan slab merah terpisah; pinus reef stack berlapis (batang +
+  tiga tier) menggantikan kerucut tunggal, satelit batu + moss cap
+  memecah blob karang; 64 rumpun semak/bunga di pantai timur kanal
+  supaya daratan frame sail tertanam, bukan wash kuning datar;
+  shader air: normal depth 0,55->0,85 + glitter matahari diperkuat.
+  Simtest PASS 41/41 (baru rev36_crafted_detail detail=146
+  pilot_parts=25), dijalankan sesudah perubahan terakhir (shader
+  sempat gagal compile karena komentar # di GLSL, diperbaiki dan
+  diverifikasi bersih). Screenshot 4 1280x720 (158.129-215.768 byte
+  <256KiB; judul identik) pindai visual penuh 4/4 nol
+  overflow/tabrak HUD. Ekspor pck 1.146.992 byte, game/ 40.996.421
+  byte (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
+  rev36 bergambar menunggu gerbang sesi utama (panel-rev36-1..4 di
+  Drive panel-queue).
