@@ -1235,3 +1235,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   layout vendor dipertahankan. BELUM submit final — submit final
   27 Des 06.00 WIB (T-1 jam). Panel rev46 bergambar menunggu
   gerbang sesi utama (panel-rev46-1..4 di Drive panel-queue).
+- Panel laptop rev46 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ~50% (turun dari rev45 5,1/~52%), AI Studio 6,4/10 win 62-65%
+  (turun dari 6,6), PERBAIKI DULU. Desa shrine + pulau gunung
+  rev46 TIDAK terbaca panel. Pembunuh: jurang key art vs gameplay
+  primitif/kosong.
+- 26 Des 2026 rev47 (straight dari rev46 commit 5111fa8; hang
+  glider delta + pilot prone dipertahankan): subjek FOREGROUND
+  besar, bukan prop latar — kamera sail 27->23, glide 20,5->18,5;
+  panel layar bergradasi hangat 3 panel, emblem sun-disc
+  diperbesar (torus 1,22/1,48), stripe lambung gold/teal lebar +
+  lentera haluan besar; pilot prone 1,32->1,45, underside delta
+  band vermilion/krem kontras dari kamera bawah, leading edge
+  tube gold tebal. Simtest PASS 52/52 (baru rev47_foreground
+  detail>=10 pilot_scale=1,45), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (158.184-220.298 byte <256KiB; judul
+  identik 200.936) pindai visual penuh 4/4 nol overflow/tabrak
+  HUD. Ekspor pck 1.170.576 byte, game/ 41.020.005 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev47 bergambar menunggu gerbang sesi utama
+  (panel-rev47-1..4 di Drive panel-queue).
