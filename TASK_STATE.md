@@ -933,3 +933,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   layout vendor dipertahankan. BELUM submit — beku 27 Des 06.00,
   submit final 06.30 WIB. Panel rev34 bergambar menunggu gerbang
   sesi utama (panel-rev34-1..4 di Drive panel-queue).
+
+- Panel laptop rev34 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ±51%, AI Studio 6,2/10 win ±56%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: gameplay primitif.
+- 26 Des 2026 rev35 (straight dari rev34 commit 2d06869; hang glider
+  delta + pilot prone dipertahankan): fill ambient senja dihangatkan/
+  dinaikkan (0,34->0,50) supaya batu karang/pinus/hull terbaca bentuk
+  bukan slab hitam; warna karang/pantai diterangkan strata hangat,
+  C_PINE diterangkan hijau terbaca; layar boat material kain hangat
+  sendiri (tanpa wash slab putih), belly lebih dalam, muka layar +
+  pita + emblem lentera diperbesar, hull kayu hangat; delta pita
+  kontras gold/vermilion/cream/vermilion + jahitan batten krem +
+  leading edge/base bar/downtube lebih tebal terang; pilot prone
+  cocoon lebih besar berpendar, coat hero oranye-vermilion + topi
+  emas terbaca horizontal di bawah delta. Iterasi pindai: glide
+  pertama pilot masih gelap, coat diterangkan dan diambil ulang.
+  Simtest PASS 40/40 (baru rev35_warm_subjects pine_g=0,37
+  boat=1,46), dijalankan sesudah perubahan terakhir. Screenshot 4
+  1280x720 (158.493-213.212 byte <256KiB; judul identik) pindai
+  visual penuh 4/4 nol overflow/tabrak HUD. Ekspor pck 1.145.712
+  byte, game/ 40.995.141 byte (<48MiB), fileSizes diperbarui, layout
+  vendor dipertahankan. BELUM submit — beku 27 Des 06.00, submit
+  final 06.30 WIB. Panel rev35 bergambar menunggu gerbang sesi utama
+  (panel-rev35-1..4 di Drive panel-queue).

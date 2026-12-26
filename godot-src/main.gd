@@ -16,7 +16,7 @@ const C_SEA := Color(0.05, 0.30, 0.36)
 const C_FOAM := Color(0.75, 0.91, 0.87)
 const C_GRASS := Color(0.27, 0.42, 0.18)
 const C_SAND := Color(0.88, 0.76, 0.52)
-const C_PINE := Color(0.10, 0.24, 0.18)
+const C_PINE := Color(0.15, 0.37, 0.24) # rev35 pines read green at dusk, not black cones
 const C_ROCK := Color(0.29, 0.25, 0.23)
 const C_LAVA := Color(1.0, 0.48, 0.18)
 const C_GOLD := Color(1.0, 0.78, 0.34)
@@ -1338,7 +1338,7 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	g.position = pos
 	g.rotation.y = rot_y
 	add_child(g)
-	var hull_m := mat("hull", Color(0.42, 0.26, 0.15))
+	var hull_m := mat("hull", Color(0.58, 0.38, 0.22)) # rev35 hull reads warm timber
 	var hull_dark := mat("hull_dark", Color(0.30, 0.18, 0.10))
 	var deck_m := mat("deck", Color(0.66, 0.50, 0.32))
 	box(g, Vector3(2.6, 1.1, 6.4), Vector3(0, 0.45, -0.4), hull_m)
@@ -1402,29 +1402,35 @@ func make_boat(pos: Vector3, rot_y: float, with_sail := true) -> Node3D:
 	var pennant := box(g, Vector3(0.07, 0.42, 1.7), Vector3(0, 9.25, -0.45), mat("gate_pennant", C_VERMILION))
 	pennant.rotation.x = 0.10
 	if with_sail:
-		var sail_m := mat("sail", Color(0.96, 0.90, 0.78))
+		var sail_m := StandardMaterial3D.new() # rev35 sailcloth own warm material, no white slab wash
+		sail_m.albedo_color = Color(0.98, 0.86, 0.64)
+		sail_m.roughness = 1.0
+		sail_m.metallic_specular = 0.0
+		sail_m.emission_enabled = true
+		sail_m.emission = Color(0.98, 0.80, 0.52)
+		sail_m.emission_energy_multiplier = 0.18
 		# Bellied sail: three panels angled to catch the light.
 		for pi in 3:
-			var panel := box(g, Vector3(0.10, 5.4, 1.35), Vector3(0.30 - absf(float(pi) - 1.0) * 0.30, 5.1, 0.05 - float(pi) * 1.28), sail_m)
-			panel.rotation.y = (float(pi) - 1.0) * 0.20
-		var stripe := box(g, Vector3(0.12, 1.05, 3.7), Vector3(0.16, 3.15, -1.2), mat("sail_stripe", C_VERMILION))
+			var panel := box(g, Vector3(0.10, 5.9, 1.55), Vector3(0.48 - absf(float(pi) - 1.0) * 0.42, 5.25, 0.25 - float(pi) * 1.48), sail_m) # rev35 deeper belly, larger sail face
+			panel.rotation.y = (float(pi) - 1.0) * 0.30 # rev35
+		var stripe := box(g, Vector3(0.12, 1.05, 4.5), Vector3(0.20, 3.05, -1.25), mat("sail_stripe", C_VERMILION)) # rev35
 		stripe.rotation.y = 0.0
 		# rev23 painted bands on both faces: the sail reads as cloth
 		# with a harbour livery from either quarter, not a white board.
-		for band_x in [0.20, -0.20]:
-			box(g, Vector3(0.10, 0.55, 3.7), Vector3(band_x, 6.95, -1.2), mat("sail_stripe", C_VERMILION))
-			box(g, Vector3(0.10, 0.40, 3.7), Vector3(band_x, 4.35, -1.2), mat("gate_flag", C_GOLD))
+		for band_x in [0.30, -0.30]: # rev35 bands proud of bellied sail
+			box(g, Vector3(0.10, 0.60, 4.5), Vector3(band_x, 7.15, -1.25), mat("sail_stripe", C_VERMILION))
+			box(g, Vector3(0.10, 0.45, 4.5), Vector3(band_x, 4.35, -1.25), mat("gate_flag", C_GOLD))
 		# Horizontal battens + reef lines over the woven cloth texture.
 		for batten_y in [3.95, 5.05, 6.15, 7.25]:
 			beam_between(g, Vector3(0.38, batten_y, 0.55), Vector3(0.38, batten_y, -2.95), 0.045, hull_dark, 5)
 		# Lantern emblem painted on the sail: gold ring, vermilion heart.
-		var emblem := torus(g, 0.78, 1.02, Vector3(0.42, 5.65, -1.2), mat("sail_stripe", C_VERMILION))
+		var emblem := torus(g, 1.02, 1.30, Vector3(0.52, 5.80, -1.25), mat("sail_stripe", C_VERMILION)) # rev35 emblem reads at contact-sheet size
 		emblem.rotation.y = PI / 2.0
-		var heart := cyl(g, 0.52, 0.52, 0.10, Vector3(0.42, 5.65, -1.2), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
+		var heart := cyl(g, 0.72, 0.72, 0.10, Vector3(0.52, 5.80, -1.25), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
 		heart.rotation.z = PI / 2.0
-		var emblem_back := torus(g, 0.78, 1.02, Vector3(-0.42, 5.65, -1.2), mat("sail_stripe", C_VERMILION)) # rev30 emblem reads either quarter
+		var emblem_back := torus(g, 1.02, 1.30, Vector3(-0.52, 5.80, -1.25), mat("sail_stripe", C_VERMILION)) # rev30 emblem reads either quarter
 		emblem_back.rotation.y = PI / 2.0
-		var heart_back := cyl(g, 0.52, 0.52, 0.10, Vector3(-0.42, 5.65, -1.2), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
+		var heart_back := cyl(g, 0.72, 0.72, 0.10, Vector3(-0.52, 5.80, -1.25), mat("lamp_glow", C_GOLD, 0.4, 1.5), 18)
 		heart_back.rotation.z = PI / 2.0
 		var yard := cyl(g, 0.07, 0.07, 4.4, Vector3(0, 7.95, -1.2), mat("mast", Color(0.35, 0.24, 0.14)), 6)
 		yard.rotation.x = PI / 2.0
@@ -1728,9 +1734,9 @@ func rock_blob(parent: Node, pos: Vector3, r: float, material: Material,
 	return b
 
 func build_karang_lantern() -> void:
-	var rock_a := mat("karang_rock", Color(0.50, 0.42, 0.36), 0.95) # rev30 warmer strata, less grey blob
-	var rock_b := mat("karang_rock_b", Color(0.66, 0.52, 0.38), 0.95) # rev30
-	var rock_c := mat("karang_rock_c", Color(0.38, 0.34, 0.34), 0.95) # rev30
+	var rock_a := mat("karang_rock", Color(0.64, 0.53, 0.42), 0.95) # rev35 sunlit strata, not black blob
+	var rock_b := mat("karang_rock_b", Color(0.80, 0.64, 0.46), 0.95) # rev35
+	var rock_c := mat("karang_rock_c", Color(0.52, 0.45, 0.40), 0.95) # rev35
 	var moss := mat("karang_moss", Color(0.20, 0.38, 0.22), 1.0)
 	var glow := mat("cavern_glow", Color(1.0, 0.72, 0.30), 0.35, 2.8)
 	var glow_soft := mat("window_glow", Color(1.0, 0.80, 0.42), 0.35, 2.2)
@@ -2610,7 +2616,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	sail_wing_m.emission_enabled = true
 	sail_wing_m.emission = sail_wing_m.albedo_color
 	sail_wing_m.emission_energy_multiplier = 0.30 # rev33 delta bands read by colour, not wash
-	var frame_m := mat("glider_frame", Color(0.30, 0.21, 0.13))
+	var frame_m := mat("glider_frame", Color(0.62, 0.46, 0.28)) # rev35 frame tubes read against delta/sea
 	var nose := Vector3(0, 3.02, 2.65)
 	var keel_rear := Vector3(0, 2.94, -2.55)
 	for side in [-1.0, 1.0]:
@@ -2618,15 +2624,15 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 		# Sail fan: nose to trailing-edge points, coloured bands.
 		var trail := [Vector3(side * 7.25, 3.38, -1.72), Vector3(side * 5.45, 3.24, -2.18),
 			Vector3(side * 3.55, 3.12, -2.42), Vector3(side * 1.75, 3.02, -2.52), keel_rear]
-		var band_cols := [sail_wing_m, gold_m, sail_wing_m, gold_m] # rev31 no washed cream band
+		var band_cols := [gold_m, sail_wing_m, cream_m, sail_wing_m] # rev35 band contrast across delta, not one red slab
 		for i in 4:
 			tri_panel(parent, nose, trail[i], trail[i + 1], band_cols[i])
 		# Firm leading edge + crossbar + battens following the sail.
-		beam_between(parent, nose, tip, 0.115, frame_m, 8)
+		beam_between(parent, nose, tip, 0.16, frame_m, 8) # rev35 leading edge
 		beam_between(parent, Vector3(0, 3.08, 0.28), Vector3(side * 4.55, 3.27, -0.62), 0.075, frame_m, 6)
 		for i in range(1, 4):
 			var bp: Vector3 = trail[i]
-			beam_between(parent, nose.lerp(bp, 0.22) + Vector3(0, 0.035, 0), bp + Vector3(0, 0.035, 0), 0.032, frame_m, 5)
+			beam_between(parent, nose.lerp(bp, 0.18) + Vector3(0, 0.05, 0), bp + Vector3(0, 0.05, 0), 0.055, cream_m, 5) # rev35 batten seams on sail
 		# Kingpost cables to tip and trailing edge.
 		beam_between(parent, Vector3(0, 4.28, -0.22), tip, 0.028, frame_m, 4)
 		beam_between(parent, Vector3(0, 4.28, -0.22), trail[2], 0.024, frame_m, 4)
@@ -2643,9 +2649,9 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	# Hang strap from keel hang point down to the pilot harness.
 	beam_between(parent, Vector3(0, 2.96, 0.18), Vector3(0, 2.28, 0.12), 0.075, mat("harness_strap", Color(0.78, 0.26, 0.17)), 6)
 	# Triangular control frame: apex at keel, downtubes to base bar.
-	beam_between(parent, Vector3(-1.08, 1.34, 1.06), Vector3(1.08, 1.34, 1.06), 0.075, frame_m, 6)
+	beam_between(parent, Vector3(-1.08, 1.34, 1.06), Vector3(1.08, 1.34, 1.06), 0.11, frame_m, 6) # rev35 base bar
 	for side in [-1.0, 1.0]:
-		beam_between(parent, Vector3(0, 2.88, 0.58), Vector3(side * 1.08, 1.34, 1.06), 0.075, frame_m, 6)
+		beam_between(parent, Vector3(0, 2.88, 0.58), Vector3(side * 1.08, 1.34, 1.06), 0.11, frame_m, 6) # rev35 downtubes
 		beam_between(parent, Vector3(side * 1.08, 1.34, 1.06), Vector3(side * 5.65, 3.22, -0.85), 0.024, frame_m, 4)
 	# Prone pilot: head/shoulders forward, hips and legs trailing in
 	# one horizontal line inside the harness cocoon.
@@ -2657,7 +2663,7 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	coat_m.roughness = 0.85
 	coat_m.emission_enabled = true
 	coat_m.emission = coat
-	coat_m.emission_energy_multiplier = 0.50 # rev34 prone pilot reads under delta
+	coat_m.emission_energy_multiplier = 0.68 # rev35 prone pilot reads under delta
 	var hat_m := mat("hat_" + str(hat.to_html()), hat)
 	var skin_m := mat("skin", Color(0.85, 0.62, 0.45))
 	var strap_m := mat("harness_strap", Color(0.78, 0.26, 0.17))
@@ -2668,8 +2674,8 @@ func make_hang_glider(parent: Node, wing_m: Material, coat: Color, hat: Color) -
 	cocoon_m.roughness = 0.8
 	cocoon_m.emission_enabled = true
 	cocoon_m.emission = Color(0.85, 0.28, 0.12)
-	cocoon_m.emission_energy_multiplier = 0.42
-	var cocoon := box(pilot, Vector3(0.92, 0.60, 2.15), Vector3(0, 1.98, -1.08), cocoon_m) # rev34 vermilion harness cocoon
+	cocoon_m.emission_energy_multiplier = 0.62 # rev35
+	var cocoon := box(pilot, Vector3(1.08, 0.72, 2.35), Vector3(0, 1.96, -1.08), cocoon_m) # rev35 prone harness body reads
 	cocoon.rotation.x = 0.035
 	var cocoon_tail := box(pilot, Vector3(0.58, 0.40, 0.85), Vector3(0, 1.94, -2.28), mat("trousers", Color(0.30, 0.26, 0.30)))
 	cocoon_tail.rotation.x = 0.035
@@ -2736,7 +2742,7 @@ func build_vehicles() -> void:
 	glider_node.scale = Vector3.ONE * 1.30 # rev33 hero delta straight from rev32
 	add_child(glider_node)
 	# rev30: delta hang glider, prone pilot (user reference anatomy).
-	glider_pilot = make_hang_glider(glider_node, mat("glider_wing", C_VERMILION), Color(0.16, 0.38, 0.42), C_VERMILION)
+	glider_pilot = make_hang_glider(glider_node, mat("glider_wing", C_VERMILION), Color(0.92, 0.38, 0.14), C_GOLD) # rev35 hero pilot coat/hat read prone under delta
 	glider_pilot.visible = false
 	for side in [-1.0, 1.0]: # wingtip streamers trailing the bank
 		for seg_i in 6:
@@ -2864,8 +2870,8 @@ func build_route_beacons() -> void:
 # the flat shore band into foreground/midground layers. Real world
 # props along the Karang channel east shore and the Sunyi coast.
 func build_shore_depth() -> void:
-	var rock_m := mat("rock_shore", Color(0.42, 0.40, 0.44), 0.95)
-	var rock_m2 := mat("rock_shore_warm", Color(0.55, 0.46, 0.40), 0.95)
+	var rock_m := mat("rock_shore", Color(0.58, 0.53, 0.50), 0.95) # rev35
+	var rock_m2 := mat("rock_shore_warm", Color(0.72, 0.60, 0.48), 0.95) # rev35
 	var grass_m := mat("foliage_dune", Color(0.36, 0.48, 0.24), 1.0)
 	var pool_m := StandardMaterial3D.new() # rev29 translucent glass, not solid discs
 	pool_m.albedo_color = Color(0.35, 0.72, 0.72, 0.38)
@@ -4099,8 +4105,8 @@ func update_world(delta: float) -> void:
 	if sun_h < 0.0:
 		sky_mat.sky_top_color = Color(0.03, 0.05, 0.13)
 		sky_mat.sky_horizon_color = Color(0.10, 0.13, 0.28)
-	env.environment.ambient_light_energy = 0.34 + clampf(sun_h, 0, 1) * 0.20 # rev27
-	env.environment.ambient_light_color = Color(0.30, 0.36, 0.58).lerp(Color(0.56, 0.52, 0.56), clampf(sun_h * 1.7, 0, 1))
+	env.environment.ambient_light_energy = 0.50 + clampf(sun_h, 0, 1) * 0.18 # rev35 warm fill: rock/pine/hull model, not black slabs
+	env.environment.ambient_light_color = Color(0.48, 0.42, 0.52).lerp(Color(0.62, 0.56, 0.56), clampf(sun_h * 1.7, 0, 1)) # rev35
 	fireflies.emitting = sun_h < 0.25 and started
 	fireflies.position = player.position + Vector3(0, 2.5, 0)
 	# Weather rotates; fog thickens in the pinewood mood, rain over all.
@@ -4563,6 +4569,7 @@ func run_simtest() -> void:
 	check.call("rev32_near_labels", vehicle_labels["boat"].visibility_range_end <= 60.0 and event_counts["fireworks"] == 3 and glider_pilot != null, "label_range=%.0f fireworks=%d" % [vehicle_labels["boat"].visibility_range_end, event_counts["fireworks"]]) # rev32 straight from rev31, delta/prone kept
 	check.call("rev34_clean_glide", flow_ribbons.size() <= 30 and glider_pilot != null and sun.shadow_opacity <= 0.75, "ribbons=%d shadow_opacity=%.2f" % [flow_ribbons.size(), sun.shadow_opacity]) # rev34 straight from rev33, delta/prone kept
 	check.call("rev33_hero_subjects", boat_node.scale.x >= 1.44 and glider_node.scale.x >= 1.28 and quest_panel_ref.plate_alpha <= 0.60 and glider_pilot != null, "boat=%.2f glider=%.2f hud_alpha=%.2f" % [boat_node.scale.x, glider_node.scale.x, quest_panel_ref.plate_alpha]) # rev33 straight from rev32, delta/prone kept
+	check.call("rev35_warm_subjects", glider_pilot != null and boat_node.scale.x >= 1.44 and C_PINE.g > 0.30, "pine_g=%.2f boat=%.2f" % [C_PINE.g, boat_node.scale.x]) # rev35 straight from rev34, delta/prone kept
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
 	check.call("detail_materials", detail_textures.size() >= 8 and detail_material_count >= 40,
 		"kinds=%d materials=%d" % [detail_textures.size(), detail_material_count])
