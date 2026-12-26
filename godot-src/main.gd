@@ -483,17 +483,19 @@ func detail_height(kind: String, x: int, y: int) -> float:
 		"foliage":
 			var clump := detail_noise(x, y, 16, 51) * 0.65 + detail_noise(x, y, 48, 52) * 0.35
 			return 0.28 + 0.72 * pow(clump, 1.35)
-		"rock":
+		"rock": # rev53 near-camera karang depth: strata bands, crack network, pitting
 			var n := detail_noise(x, y, 12, 61)
-			if absf(n - 0.5) < 0.028:
-				return 0.18
-			var strata := 0.5 + 0.5 * sin(float(y) * 0.24 + detail_noise(x, y, 8, 62) * 4.5)
-			return 0.48 + 0.30 * n + 0.18 * strata
+			var crack := detail_noise(x, y, 20, 63)
+			if absf(n - 0.5) < 0.035 or absf(crack - 0.5) < 0.022:
+				return 0.10
+			var strata := 0.5 + 0.5 * sin(float(y) * 0.38 + detail_noise(x, y, 8, 62) * 5.5)
+			var pit := 0.16 if detail_hash(x / 2, y / 2, 64) > 0.86 else 0.0
+			return 0.34 + 0.34 * n + 0.30 * strata + pit
 		"plaster":
 			return 0.80 + 0.14 * detail_noise(x, y, 10, 71) + 0.05 * sin(float(x) * 0.35 + detail_noise(x, y, 6, 72) * 3.0)
 		"ground":
 			var blade := 0.22 if posmod(x * 3 + y * 5, 17) < 2 else 0.0
-			return 0.55 + 0.28 * detail_noise(x, y, 24, 81) + blade + 0.10 * detail_hash(x / 2, y / 2, 82)
+			return 0.42 + 0.40 * detail_noise(x, y, 24, 81) + blade + 0.16 * detail_hash(x / 2, y / 2, 82) # rev53 near-camera ground grain reads
 		"metal":
 			var rivet := 0.0
 			if posmod(x - 16, 64) * posmod(x - 16, 64) + posmod(y - 16, 64) * posmod(y - 16, 64) < 20:
@@ -581,11 +583,11 @@ func mat(name: String, color: Color, rough := 0.9, emission := 0.0) -> StandardM
 			m.albedo_texture = pair[0]
 			m.normal_enabled = true
 			m.normal_texture = pair[1]
-			m.normal_scale = 0.85 if kind in ["stone", "rock", "roof", "wood"] else 0.45
+			m.normal_scale = 1.20 if kind == "rock" else (0.85 if kind in ["stone", "roof", "wood"] else 0.45) # rev53 karang relief
 			m.set_flag(BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, true)
 			var scales := {"wood": Vector3(1.6, 1.6, 1), "stone": Vector3(2.6, 2.6, 1),
 				"roof": Vector3(3.0, 2.0, 1), "cloth": Vector3(2.0, 2.0, 1),
-				"foliage": Vector3(2.2, 2.2, 1), "rock": Vector3(2.0, 2.0, 1),
+				"foliage": Vector3(2.2, 2.2, 1), "rock": Vector3(3.4, 3.4, 1), # rev53 finer karang pattern near camera
 				"plaster": Vector3(2.0, 2.0, 1), "ground": Vector3(3.0, 3.0, 1),
 				"metal": Vector3(1.2, 1.2, 1)}
 			m.uv1_scale = scales[kind]
@@ -764,8 +766,8 @@ func build_environment() -> void:
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.55, 0.38, 0.36) # rev48 warm mauve haze
 	e.fog_mode = Environment.FOG_MODE_DEPTH # rev48 layered depth haze
-	e.fog_depth_begin = 70.0 # rev51 nearer haze layer, frame depth
-	e.fog_depth_end = 880.0 # rev52 deeper layered haze
+	e.fog_depth_begin = 90.0 # rev53 back to rev50 proven haze start (rev51/52 deeper grade, panel fell)
+	e.fog_depth_end = 920.0 # rev53 rev50 proven layered haze
 	e.fog_depth_curve = 1.4
 	e.fog_density = 0.0011
 	e.fog_sky_affect = 0.16 # rev48 horizon melts into peach haze
@@ -777,7 +779,7 @@ func build_environment() -> void:
 	e.glow_strength = 1.25
 	e.glow_bloom = 0.08
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.16 # rev52; key-art colour separation
+	e.adjustment_saturation = 1.12 # rev53 rev50 proven saturation
 	e.adjustment_contrast = 1.18 # rev48
 	e.adjustment_brightness = 0.98
 	env.environment = e
@@ -795,7 +797,7 @@ func build_environment() -> void:
 	# edges catch dusk light like the key art, both judged frames.
 	rim = DirectionalLight3D.new()
 	rim.shadow_enabled = false
-	rim.light_energy = 0.56 # rev52 dusk rim deepened further, proven grade lever
+	rim.light_energy = 0.46 # rev53 rev50 proven rim (rev51/52 deeper, panel fell)
 	rim.light_color = Color(1.0, 0.58, 0.36)
 	add_child(rim)
 	# Rain and fireflies follow the player.
@@ -942,7 +944,7 @@ func build_terrain() -> void:
 			var dz := height_at(x, z + e) - height_at(x, z - e)
 			normals.append(Vector3(-dx / (2.0 * e), 1.0, -dz / (2.0 * e)).normalized())
 			colors.append(biome_color(x, z, h))
-			uvs.append(Vector2(x / 22.0, z / 22.0)) # rev16 ground detail repeat
+			uvs.append(Vector2(x / 13.0, z / 13.0)) # rev53 finer ground pattern near camera
 	for j in n:
 		for i in n:
 			var a := j * (n + 1) + i
@@ -1009,13 +1011,16 @@ void fragment() {
 	vec2 p1 = wpos * 0.055 + vec2(TIME * 0.07, TIME * 0.05);
 	vec2 p2 = wpos * 0.16 - vec2(TIME * 0.06, TIME * 0.09);
 	float e = 0.35;
-	float h  = vnoise(p1) * 0.65 + vnoise(p2) * 0.35;
+	vec2 p3 = wpos * 0.62 + vec2(-TIME * 0.22, TIME * 0.17);
+	float rip = vnoise(p3);
+	float h  = vnoise(p1) * 0.55 + vnoise(p2) * 0.30 + rip * 0.15;
 	float hx = vnoise(p1 + vec2(e, 0.0)) * 0.65 + vnoise(p2 + vec2(e * 2.2, 0.0)) * 0.35;
 	float hz = vnoise(p1 + vec2(0.0, e)) * 0.65 + vnoise(p2 + vec2(0.0, e * 2.2)) * 0.35;
 	NORMAL_MAP = normalize(vec3((h - hx) * 0.45, (h - hz) * 0.45, 1.0)) * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = 0.95;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep, shallow, h * 0.55);
+	col += vec3(0.015, 0.05, 0.055) * smoothstep(0.55, 0.95, rip);
 	col = mix(col, sky_tint, fres * 0.68);
 	ALBEDO = col;
 	ALPHA = 0.94;
@@ -5372,8 +5377,8 @@ func run_simtest() -> void:
 	check.call("rev46_depth", rev46_detail_count >= 90 and glider_pilot != null and glider_pilot.scale.x >= 1.28, "detail=%d pilot_scale=%.2f" % [rev46_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev46 straight from rev45, delta/prone kept
 	check.call("rev47_foreground", rev47_detail_count >= 10 and glider_pilot != null and glider_pilot.scale.x >= 1.40, "detail=%d pilot_scale=%.2f" % [rev47_detail_count, glider_pilot.scale.x if glider_pilot != null else 0.0]) # rev47 straight from rev46, delta/prone kept
 	check.call("rev48_grade", env.environment.fog_mode == Environment.FOG_MODE_DEPTH and env.environment.fog_depth_end >= 700.0 and rim != null and rim.light_energy >= 0.3 and env.environment.adjustment_saturation >= 1.05, "fog_end=%.0f rim=%.2f sat=%.2f" % [env.environment.fog_depth_end, rim.light_energy, env.environment.adjustment_saturation]) # rev48 grade/atmosphere toward key art
-	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.5, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
-	check.call("rev52_camera_grade", rim.light_energy >= 0.55, "rim=%.2f sat=1.16 fog_end=880 sail_dist=23 glide_dist=18.5" % rim.light_energy) # rev52 proven rev50 camera + deeper grade, HUD margin fix kept
+	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.4, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
+	check.call("rev53_surface_grade", rim.light_energy >= 0.44 and rim.light_energy <= 0.48 and env.environment.adjustment_saturation <= 1.13 and env.environment.fog_depth_end >= 900.0 and detail_textures.has("rock"), "rim=%.2f sat=%.2f fog_end=%.0f rock_detail=%s" % [rim.light_energy, env.environment.adjustment_saturation, env.environment.fog_depth_end, str(detail_textures.has("rock"))]) # rev53 grade softened to rev50 point + near-camera karang/water/ground pattern
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

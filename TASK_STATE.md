@@ -1362,3 +1362,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit final — submit final 27 Des 06.00 WIB (T-1 jam). Panel
   rev52 bergambar menunggu gerbang sesi utama (panel-rev52-1..4
   di Drive panel-queue).
+- Panel laptop rev52 BERGAMBAR (26 Des 2026): Gemini web 4,8/10 win
+  49%, AI Studio 6,3/10 win 65-66,5%, PERBAIKI DULU — TURUN lagi
+  meski kamera rev50 terbukti; varians panel + grade rev51/52
+  terlalu dalam mungkin penyebabnya. Terbaik tetap rev50
+  5,4/55 + 6,5/66-67,5%.
+- 26 Des 2026 rev53 (straight dari rev52 commit 149da8d; delta +
+  pilot prone + HUD dipertahankan): grade DILEMBUTKAN ke titik
+  rev50 terbukti — rim 0,56->0,46, saturasi 1,16->1,12, fog
+  begin 70->90/end 880->920; kedalaman permukaan gameplay
+  terbaca dekat kamera, bukan prop: tekstur karang strata
+  diperkuat + jaringan retak + pitting, normal_scale rock
+  0,85->1,20, repeat rock 2,0->3,4; grain tanah diperkuat,
+  UV terrain 22->13; shader air oktaf ketiga ripple halus
+  di normal+albedo. Simtest PASS 57/57 (baru rev53_surface_grade
+  rim=0,46 sat=1,12 fog_end=920), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.611-240.645 byte <256KiB; judul
+  identik 200.936) pindai visual penuh 4/4 nol overflow/tabrak
+  HUD — pola strata karang + ripple air terbaca frame sail.
+  Ekspor pck 1.173.584 byte, game/ 41.023.013 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM
+  submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev53 bergambar menunggu gerbang sesi utama
+  (panel-rev53-1..4 di Drive panel-queue).
