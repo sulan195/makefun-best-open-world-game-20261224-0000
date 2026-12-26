@@ -1597,3 +1597,24 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit final 27 Des 06.00 WIB (T-1 jam). Panel rev62 bergambar
   menunggu gerbang sesi utama (panel-rev62-1..4 di Drive
   panel-queue).
+- Panel laptop rev62 BERGAMBAR (26 Des 2026): Gemini web 5,4/10 win
+  55%, AI Studio 6,3/10 win 65-66,8%, PERBAIKI DULU, diingat TIDAK
+  — turun dari rev61 Gemini 5,6/57. Pembunuh: jurang key art vs
+  gameplay primitif/kosong, penyu tidak terbaca/mengubah daya tarik.
+- 26 Des 2026 rev63 (straight dari rev62 commit d60febd; delta +
+  pilot prone + HUD dipertahankan): kedua penyu dikecilkan/digeser
+  supaya tidak mendominasi + komposisi sail/glide dirapikan —
+  penyu laut skala 1,05->0,72 posisi rev62 terbukti (iterasi geser
+  -380,258 dan -356,308/-342,322 tenggelam/keluar frame, kembali
+  -368,278), penyu langit skala 1,5->0,95 digeser lebih
+  tinggi/jauh (228,84,-370 -> 202,98,-398) supaya delta tetap
+  subjek glide. Simtest PASS 66/66 (baru rev63_turtle_composition
+  scale_max=0,95), dijalankan ulang sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.250-249.319 byte <256KiB; judul
+  identik 200.936) pindai visual penuh sail+glide: perahu/delta
+  subjek utama, penyu kecil latar, nol overflow/tabrak HUD.
+  Ekspor pck 1.201.472 byte, game/ 41.050.901 byte (<48MiB),
+  fileSizes diperbarui, layout vendor dipertahankan. BELUM submit
+  final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev63
+  bergambar menunggu gerbang sesi utama (panel-rev63-1..4 di Drive
+  panel-queue).

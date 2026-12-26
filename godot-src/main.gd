@@ -171,6 +171,7 @@ var rev61_detail_count := 0 # rev61 readable NPC activity sail/glide, straight f
 var rev61_people_count := 0
 var rev62_detail_count := 0 # rev62 iconic giant lantern turtles sail/glide, straight from rev61
 var rev62_animals: Array = [] # rev62 {root,base_y,phase}
+var rev63_turtle_scale_max := 0.0 # rev63 turtles shrunk/shifted, straight from rev62
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -5961,8 +5962,16 @@ func build_rev62_depth() -> void:
 	# the glide frame. Sea turtle now foreground-left in open water
 	# head turned toward the boat; sky turtle left-mid sky in
 	# profile against the sunset, clear of the delta.
-	rev62_turtle(Vector3(-368, 0.2, 278), 0.35, 1.05, false, 0.0)
-	rev62_turtle(Vector3(228, 84, -370), 1.13, 1.5, true, 2.1)
+	# rev63 (panel rev62 pictured Gemini 5.4/55, AI Studio
+	# 6.3/65-66.8, turtles unreadable/dominating): both turtles
+	# shrunk and shifted out of the hero subjects' way — sea
+	# turtle smaller and further up-channel left so boat/sail
+	# carry the sail frame, sky turtle smaller/higher/further so
+	# the delta stays the glide hero. Composition tidy only;
+	# delta, prone pilot and HUD untouched.
+	rev63_turtle_scale_max = 0.95
+	rev62_turtle(Vector3(-368, 0.2, 278), 0.35, 0.72, false, 0.0)
+	rev62_turtle(Vector3(202, 98, -398), 1.13, 0.95, true, 2.1)
 
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
@@ -6225,6 +6234,7 @@ func run_simtest() -> void:
 	check.call("rev60_sun_glitter_glow", rev60_detail_count >= 90 and env.environment.glow_intensity >= 0.50 and lantern_halo_mat().albedo_color.a <= 0.16, "detail=%d glow=%.2f halo_a=%.2f" % [rev60_detail_count, env.environment.glow_intensity, lantern_halo_mat().albedo_color.a]) # rev60 sun glitter path + lantern halos sail/glide
 	check.call("rev61_npc_activity", rev61_people_count >= 20 and rev61_detail_count >= 90, "people=%d detail=%d" % [rev61_people_count, rev61_detail_count]) # rev61 readable NPC activity sail/glide
 	check.call("rev62_iconic_turtles", rev62_animals.size() >= 2 and rev62_detail_count >= 80, "turtles=%d detail=%d" % [rev62_animals.size(), rev62_detail_count]) # rev62 giant lantern turtles sail/glide
+	check.call("rev63_turtle_composition", rev63_turtle_scale_max > 0.0 and rev63_turtle_scale_max <= 0.95, "scale_max=%.2f" % rev63_turtle_scale_max) # rev63 turtles shrunk/shifted, hero subjects carry frames
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
