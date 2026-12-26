@@ -283,3 +283,22 @@ WIB. Sisa jujur: mesh tetap prosedural low-poly, jurang key
 art-gameplay belum tertutup; apakah noise terrain yang diredam
 ini mengangkat win dari 50-65% menuju baseline 72,19-73,67%
 adalah pertanyaan panel rev73.
+
+Panel rev73: Gemini 5,0/49-53%, AI Studio 6,2/64,5-65,5%.
+Rev74 straight dari rev73: landmark/hero prop sail+glide
+diperkuat fokus ikonik — sail Karang Crown shrine (plinth
+bertingkat, pilar vermilion, lentera pasang raksasa berbingkai
+brass, atap tiga tingkat, banner, tangga lentera) di stack
+karang barat laut dalam frame; glide pagoda lentera Last-Light
+di atas Sunyi Temple (tiang vermilion, cincin emas, lentera
+berbingkai raksasa, atap tiga tingkat, bendera doa ke sudut
+teras, patung penjaga berlentera). Iterasi pindai: posisi
+shrine sail dipindah sampai terbaca, pagoda digeser dari
+minimap. Delta + pilot prone + HUD utuh. Simtest PASS 76/76
+detail=167. Screenshot 161.464-253.561 byte <256KiB, pindai
+penuh sail+glide nol overflow/tabrak HUD. Ekspor pck
+1.224.400, game/ 41.073.829 (<48MiB). Submit final 27 Des
+06.00 WIB. Sisa jujur: mesh tetap prosedural low-poly, jurang
+key art-gameplay belum tertutup; apakah landmark ikonik ini
+mengangkat win dari 49-65,5% menuju baseline 72,19-73,67%
+adalah pertanyaan panel rev74.

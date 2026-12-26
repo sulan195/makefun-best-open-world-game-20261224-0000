@@ -1857,3 +1857,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00
   WIB (T-1 jam). Panel rev73 bergambar menunggu gerbang sesi
   utama (panel-rev73-1..4 di Drive panel-queue).
+- Panel laptop rev73 BERGAMBAR (27 Des 2026): Gemini web 5,0/10 win
+  49-53%, AI Studio 6,2/10 win 64,5-65,5%, PERBAIKI DULU, diingat
+  TIDAK. Pembunuh: jurang key art vs gameplay primitif/kosong,
+  noise yang diredam tidak menciptakan daya tarik.
+- 27 Des 2026 rev74 (straight dari rev73 commit 15f14fc; delta +
+  pilot prone + HUD dipertahankan): landmark/hero prop sail+glide
+  diperkuat fokus ikonik — sail: Karang Crown shrine di stack karang
+  barat laut yang masuk frame kamera (plinth bertingkat, 4 pilar
+  vermilion, lentera pasang raksasa berbingkai brass cincin+rib,
+  atap tiga tingkat, 5 banner identitas, tangga lentera dari kanal);
+  glide: pagoda lentera Last-Light di atas pendekatan Sunyi Temple
+  (4 tiang vermilion dari teras, 3 cincin emas, lentera berbingkai
+  raksasa, atap tiga tingkat, tali bendera doa ke 4 sudut teras,
+  4 patung penjaga berlentera). Iterasi pindai: shrine sail dua
+  posisi pertama tersembunyi/keluar frame atas, dipindah ke stack
+  (-354,208); pagoda glide digeser dari bawah minimap. Simtest
+  headless PASS 76/76 (baru rev74_landmark_heroes detail=167),
+  sesudah perubahan terakhir. Screenshot 4 1280x720
+  (161.464-253.561 byte <256KiB; judul identik 200.936) pindai
+  visual penuh sail+glide: shrine sail terbaca tengah-kanan frame
+  (atap+lentera+banner), pagoda glide terbaca kanan frame,
+  delta+pilot prone utuh, nol overflow/tabrak HUD. Ekspor pck
+  1.224.400 byte, game/ 41.073.829 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit final —
+  submit final 27 Des 06.00 WIB (T-1 jam). Panel rev74 bergambar
+  menunggu gerbang sesi utama (panel-rev74-1..4 di Drive
+  panel-queue).

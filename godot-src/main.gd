@@ -184,6 +184,7 @@ var rev70_detail_count := 0 # rev70 stronger sunset sky sail/glide, straight fro
 var rev71_detail_count := 0 # rev71 natural irregular cloud clusters sail/glide, straight from rev70
 var rev72_detail_count := 0 # rev72 terrain ground detail sail/glide, straight from rev71
 var rev73_noise_amp := 0.38 # rev73 terrain noise damped sail/glide, straight from rev72 (panel noise)
+var rev74_detail_count := 0 # rev74 iconic landmark hero props sail/glide, straight from rev73
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -828,6 +829,7 @@ func _ready() -> void:
 	build_rev68_depth()
 	build_rev70_depth()
 	build_rev72_depth()
+	build_rev74_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -6460,6 +6462,162 @@ func build_rev72_depth() -> void:
 				rev72_detail_count += 1
 
 
+# Rev74 iconic landmark / hero props (panel rev73 pictured Gemini
+# 5.0/49-53, AI Studio 6.2/64.5-65.5; baseline 72.19-73.67%).
+# Straight from rev73: the two judged destinations become readable
+# silhouettes, not scenery. Sail gets a monumental caged tide-lantern
+# shrine crowning the east-shore karang in frame, with tiered roof,
+# vermilion pillars, hanging banners and a lantern stair; glide gets
+# a last-light pagoda lantern rising over Sunyi Temple, prayer-flag
+# strings to the terrace corners and guardian lantern statues on the
+# approach. Structured cage/roof/pillar forms, not glowing blobs.
+# Delta + prone pilot + HUD untouched.
+func rev74_caged_lantern(centre: Vector3, r: float, yaw: float) -> void:
+	var brass_m := mat("rev74_brass", C_BRASS, 0.38)
+	var verm_m := mat("rev74_vermilion", C_VERMILION, 0.82)
+	var paper_m := mat("rev74_paper", Color(1.0, 0.58, 0.20), 0.42, 1.18)
+	var halo := sphere(self, r * 1.42, centre, lantern_halo_mat(), 0.84, 18)
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sphere(self, r, centre, paper_m, 0.84, 20)
+	# Horizontal cage rings following the lantern belly.
+	for ring_i in 5:
+		var t := -0.72 + float(ring_i) * 0.36
+		var rr := r * sqrt(maxf(0.12, 1.0 - t * t)) + 0.10
+		var ring := torus(self, rr - 0.09, rr + 0.09,
+			centre + Vector3(0, t * r * 0.84, 0), brass_m)
+		ring.rotation.x = PI / 2.0
+		rev74_detail_count += 1
+	# Vertical ribs, caps and tassel make the paper form crafted.
+	for rib_i in 8:
+		var ang := yaw + float(rib_i) / 8.0 * TAU
+		var top := centre + Vector3(sin(ang) * r * 0.48, r * 0.82, cos(ang) * r * 0.48)
+		var mid := centre + Vector3(sin(ang) * (r + 0.10), 0, cos(ang) * (r + 0.10))
+		var bot := centre + Vector3(sin(ang) * r * 0.48, -r * 0.82, cos(ang) * r * 0.48)
+		beam_between(self, top, mid, 0.11, brass_m, 6)
+		beam_between(self, mid, bot, 0.11, brass_m, 6)
+		rev74_detail_count += 2
+	cyl(self, r * 0.52, r * 0.62, r * 0.30, centre + Vector3(0, r * 0.94, 0), verm_m, 14)
+	cyl(self, r * 0.62, r * 0.52, r * 0.30, centre + Vector3(0, -r * 0.94, 0), verm_m, 14)
+	cone(self, r * 0.34, r * 0.95, centre + Vector3(0, -r * 1.52, 0), mat("rev74_tassel", C_GOLD, 0.7))
+	rev74_detail_count += 3
+
+func rev74_tiered_roof(centre: Vector3, w: float, yaw: float) -> void:
+	var roof_m := mat("rev74_roof", Color(0.48, 0.16, 0.13), 0.88)
+	var trim_m := mat("rev74_gold_trim", C_GOLD, 0.42, 0.28)
+	for tier in 3:
+		var tw := w * (1.0 - float(tier) * 0.24)
+		var ty := centre.y + float(tier) * w * 0.24
+		var roof := cyl(self, tw * 0.10, tw * 0.72, w * 0.30,
+			Vector3(centre.x, ty, centre.z), roof_m, 4)
+		roof.rotation.y = yaw + PI / 4.0
+		roof.scale = Vector3(1.22, 1.0, 0.92)
+		var eave := box(self, Vector3(tw * 1.48, 0.28, tw * 1.12),
+			Vector3(centre.x, ty - w * 0.16, centre.z), trim_m, yaw)
+		eave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev74_detail_count += 2
+	sphere(self, w * 0.10, centre + Vector3(0, w * 0.78, 0),
+		mat("rev74_finial", C_GOLD, 0.35, 1.5), 1.0, 12)
+	rev74_detail_count += 1
+
+func build_rev74_depth() -> void:
+	var stone_m := mat("rev74_stone", Color(0.56, 0.50, 0.44), 0.96)
+	var dark_m := mat("rev74_dark_wood", Color(0.30, 0.19, 0.12), 0.92)
+	var verm_m := mat("rev74_vermilion", C_VERMILION, 0.82)
+	var gold_m := mat("rev74_gold_trim", C_GOLD, 0.42, 0.28)
+	# --- Sail: Karang Crown shrine on the east-shore karang. ---
+	var sx := -354.0 # rev74 iteration: NW reef stack the sail camera actually frames
+	var sz := 208.0
+	var sh := 8.0 # rev74 iteration: shrine face mid-stack, roof inside frame
+	for tier in 3:
+		var tw := 17.0 - float(tier) * 3.6
+		var plinth := cyl(self, tw * 0.58, tw * 0.68, 1.25,
+			Vector3(sx, sh + 0.55 + float(tier) * 1.18, sz),
+			stone_m if tier % 2 == 0 else dark_m, 10)
+		plinth.scale = Vector3(1.18, 1.0, 0.88)
+		plinth.rotation.y = 0.45 + float(tier) * 0.18
+		rev74_detail_count += 1
+	var deck_y := sh + 4.15
+	for px in [-5.6, 5.6]:
+		for pz in [-4.4, 4.4]:
+			cyl(self, 0.48, 0.62, 13.5, Vector3(sx + px, deck_y + 6.75, sz + pz), verm_m, 10)
+			sphere(self, 0.72, Vector3(sx + px, deck_y + 13.9, sz + pz), gold_m, 1.0, 10)
+			rev74_detail_count += 2
+	# Cross beams + hanging identity banners on the channel face.
+	box(self, Vector3(13.2, 0.85, 0.85), Vector3(sx, deck_y + 12.7, sz - 4.4), verm_m)
+	box(self, Vector3(13.2, 0.85, 0.85), Vector3(sx, deck_y + 12.7, sz + 4.4), verm_m)
+	box(self, Vector3(0.85, 0.85, 10.4), Vector3(sx - 5.6, deck_y + 12.7, sz), verm_m)
+	box(self, Vector3(0.85, 0.85, 10.4), Vector3(sx + 5.6, deck_y + 12.7, sz), verm_m)
+	rev74_detail_count += 4
+	for bi in 5:
+		var bx := sx - 7.2 + float(bi) * 3.6
+		var banner := box(self, Vector3(1.85, 6.8, 0.18),
+			Vector3(bx, deck_y + 8.7, sz - 5.15),
+			mat("rev74_banner_%d" % (bi % 3),
+				[C_VERMILION, Color(0.10, 0.42, 0.44), C_GOLD][bi % 3], 0.9), 0.08)
+		banner.rotation.z = sin(float(bi) * 1.7) * 0.05
+		sphere(self, 0.42, Vector3(bx, deck_y + 12.25, sz - 5.25), gold_m, 1.0, 9)
+		rev74_detail_count += 2
+	rev74_caged_lantern(Vector3(sx, deck_y + 8.4, sz), 4.35, 0.45)
+	rev74_tiered_roof(Vector3(sx, deck_y + 14.7, sz), 9.6, 0.45)
+	# Lantern stair from the channel up to the shrine deck.
+	for step_i in 9:
+		var t := float(step_i) / 8.0
+		var px2 := lerpf(sx - 15.0, sx - 6.4, t)
+		var pz2 := lerpf(sz + 7.0, sz + 3.4, t)
+		box(self, Vector3(3.6, 0.55, 2.0),
+			Vector3(px2, lerpf(maxf(height_at(px2, pz2), 0.4), deck_y, t) + 0.25, pz2),
+			stone_m, -0.42)
+		if step_i % 2 == 0:
+			paper_lantern(self, Vector3(px2 - 2.0, lerpf(3.2, deck_y + 2.4, t), pz2 + 1.8), 0.78, step_i % 4 == 0)
+		rev74_detail_count += 1
+	# --- Glide: Last-Light pagoda lantern over Sunyi Temple. ---
+	var tp: Vector2 = LANDMARKS[6]["pos"] + Vector2(-16, 16) # rev74 iteration: crown in frame, not under minimap
+	var ty := height_at(300.0, -300.0)
+	# Four vermilion masts rise from the temple terraces to one crown.
+	for mx in [-10.5, 10.5]:
+		for mz in [-10.5, 10.5]:
+			beam_between(self, Vector3(tp.x + mx, ty + 8.0, tp.y + mz),
+				Vector3(tp.x + mx * 0.42, ty + 34.0, tp.y + mz * 0.42), 0.52, verm_m, 9)
+			sphere(self, 0.86, Vector3(tp.x + mx, ty + 8.4, tp.y + mz), gold_m, 1.0, 10)
+			rev74_detail_count += 2
+	for ring_i in 3:
+		var ry := ty + 17.0 + float(ring_i) * 8.0
+		var rr := lerpf(13.2, 7.4, float(ring_i) / 2.0)
+		var ring := torus(self, rr - 0.28, rr + 0.28, Vector3(tp.x, ry, tp.y), gold_m)
+		ring.rotation.x = PI / 2.0
+		rev74_detail_count += 1
+	rev74_caged_lantern(Vector3(tp.x, ty + 39.0, tp.y), 5.35, 0.78)
+	rev74_tiered_roof(Vector3(tp.x, ty + 46.4, tp.y), 11.8, 0.78)
+	# Prayer-flag strings from crown to terrace corners: destination
+	# geometry the glide line visibly terminates in.
+	for corner in [Vector2(-24, -24), Vector2(24, -24), Vector2(-24, 24), Vector2(24, 24)]:
+		var a := Vector3(tp.x, ty + 43.0, tp.y)
+		var b := Vector3(tp.x + corner.x, height_at(tp.x + corner.x, tp.y + corner.y) + 7.0, tp.y + corner.y)
+		beam_between(self, a, b, 0.10, dark_m, 6)
+		for fi in 9:
+			var ft := float(fi + 1) / 10.0
+			var fp := a.lerp(b, ft)
+			fp.y -= sin(ft * PI) * 3.0
+			var flag := box(self, Vector3(1.65, 1.12, 0.10), fp,
+				mat("rev74_flag_%d" % (fi % 4),
+					[C_VERMILION, C_GOLD, Color(0.12, 0.48, 0.50), C_CREAM][fi % 4], 0.92),
+				atan2(corner.x, corner.y))
+			flag.rotation.z = sin(float(fi) * 1.9) * 0.08
+			rev74_detail_count += 1
+		rev74_detail_count += 1
+	# Guardian lantern statues flanking the temple approach.
+	for spec in [[268.0, -268.0], [332.0, -268.0], [268.0, -332.0], [332.0, -332.0]]:
+		var gx: float = spec[0]
+		var gz: float = spec[1]
+		var gy := height_at(gx, gz)
+		cyl(self, 2.7, 3.5, 2.0, Vector3(gx, gy + 1.0, gz), stone_m, 10)
+		cyl(self, 1.15, 1.75, 6.8, Vector3(gx, gy + 5.3, gz), stone_m, 10)
+		sphere(self, 1.75, Vector3(gx, gy + 9.6, gz), stone_m, 0.92, 12)
+		paper_lantern(self, Vector3(gx, gy + 12.4, gz), 1.28, gx < 300.0)
+		cone(self, 2.15, 1.65, Vector3(gx, gy + 14.5, gz), verm_m)
+		rev74_detail_count += 5
+
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -6731,6 +6889,7 @@ func run_simtest() -> void:
 	check.call("rev71_natural_clouds", rev71_detail_count >= 400 and glider_pilot != null, "detail=%d" % rev71_detail_count) # rev71 irregular cloud lumps, no ellipse sheets sail/glide, delta/prone kept
 	check.call("rev72_terrain_detail", rev72_detail_count >= 300 and glider_pilot != null, "detail=%d" % rev72_detail_count) # rev72 contour strata + worn paths/terraces sail/glide, delta/prone kept
 	check.call("rev73_terrain_noise_damped", rev73_noise_amp <= 0.40 and rev72_detail_count >= 300 and glider_pilot != null, "noise_amp=%.2f detail=%d" % [rev73_noise_amp, rev72_detail_count]) # rev73 terrain noise damped sail/glide, delta/prone kept
+	check.call("rev74_landmark_heroes", rev74_detail_count >= 120 and glider_pilot != null, "detail=%d" % rev74_detail_count) # rev74 caged tide-lantern shrine sail + last-light pagoda glide, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
