@@ -1491,3 +1491,29 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit final — submit final 27 Des 06.00 WIB (T-1 jam).
   Panel rev58 bergambar menunggu gerbang sesi utama
   (panel-rev58-1..4 di Drive panel-queue).
+- Panel laptop rev58 BERGAMBAR (26 Des 2026): Gemini web 5,3/10 win
+  53%, AI Studio 6,3/10 win 64,5-66,3%, PERBAIKI DULU — Gemini naik
+  lagi mendekati rev50 5,4/55, AI Studio turun tipis. Terbaik tetap
+  rev50 5,4/55 + 6,5/66-67,5%.
+- 26 Des 2026 rev59 (straight dari rev58 commit 3d15c9b; delta +
+  pilot prone + HUD dipertahankan): langit senja dramatis sail+glide
+  mendekati key art — matahari besar rendah berhalo di horizon
+  utara-barat-laut (az 3,52, terbaca frame sail; halo di glide),
+  bank awan berlapis peach/mauve/indigo di busur utara penuh,
+  cirrus rose tinggi, pita glow horizon, burung jauh siluet;
+  gradien langit diperhangat (sky_curve 0,035->0,07, energi 1,15,
+  zenit navy tidak lagi nyaris hitam, horizon burnt-peach) —
+  awan lama alpha 0,035-0,10 tak terlihat digantikan strata
+  terbaca, material disable_fog supaya tidak tertelan fog_end.
+  Iterasi pindai dua putaran: awan pertama serpihan poligon +
+  langit terlalu terang, dilembutkan alpha/strata tipis horizontal.
+  Simtest PASS 62/62 (baru rev59_sunset_sky detail=207
+  sky_curve=0,07), sesudah perubahan terakhir. Screenshot 4
+  1280x720 (161.527-242.249 byte <256KiB; judul identik 200.936)
+  pindai visual penuh 4/4: sail matahari+halo di atas karang,
+  glide strata peach di bawah zenit navy, nol overflow/tabrak HUD,
+  delta+pilot utuh. Ekspor pck 1.189.248 byte, game/ 41.038.677
+  byte (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit final — submit final 27 Des 06.00 WIB (T-1 jam).
+  Panel rev59 bergambar menunggu gerbang sesi utama
+  (panel-rev59-1..4 di Drive panel-queue).
