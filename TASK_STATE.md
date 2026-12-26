@@ -1153,3 +1153,25 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   diperbarui, layout vendor dipertahankan. BELUM submit — beku
   27 Des 06.00, submit final 06.30 WIB. Panel rev43 bergambar
   menunggu gerbang sesi utama (panel-rev43-1..4 di Drive panel-queue).
+
+- Panel laptop rev43 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  ~50%, AI Studio 6,5/10 win 58-61%, PERBAIKI DULU, diingat TIDAK
+  (key art ya, gameplay tidak). Pembunuh: jurang key art vs gameplay
+  primitif/kosong.
+- 26 Des 2026 rev44 (straight dari rev43 commit 2eca32e; hang glider
+  delta + pilot prone dipertahankan): karang foreground pantai timur
+  kanal berteras strata (ledge sedimen/moss + pinus berlapis + lentera
+  shrine, bukan blob cokelat polos); perahu lentera jauh berlayar krem
+  + lane refleksi amber di horizon laut glide; boat crafted — batten
+  bambu muka jauh layar, ubin ridge atap kabin vermilion + trim emas;
+  dada krem pilot prone diperbesar terbaca di bawah delta; lentera
+  langit ascension diperbesar hangat (bukan confetti). Simtest PASS
+  49/49 (baru rev44_depth detail=388 pilot_scale=1,24), dijalankan
+  sesudah perubahan terakhir. Screenshot 4 1280x720
+  (158.206-217.079 byte <256KiB; judul identik 200.936) pindai visual
+  penuh 4/4 nol overflow/tabrak HUD, strata/pinus terbaca di karang
+  kanan frame sail. Ekspor pck 1.161.440 byte, game/ 41.010.869 byte
+  (<48MiB), fileSizes diperbarui, layout vendor dipertahankan. BELUM
+  submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel rev44
+  bergambar menunggu gerbang sesi utama (panel-rev44-1..4 di Drive
+  panel-queue).
