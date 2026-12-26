@@ -1130,3 +1130,26 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   fileSizes diperbarui, layout vendor dipertahankan. BELUM submit —
   beku 27 Des 06.00, submit final 06.30 WIB. Panel rev42 bergambar
   menunggu gerbang sesi utama (panel-rev42-1..4 di Drive panel-queue).
+
+- Panel laptop rev42 BERGAMBAR (26 Des 2026): Gemini web 5,0/10 win
+  50%, AI Studio 6,4/10 win 57-60%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: jurang key art vs gameplay primitif/kosong.
+- 26 Des 2026 rev43 (straight dari rev42 commit 5827667; hang glider
+  delta + pilot prone dipertahankan): papan kuning torii (slab plywood
+  di tiang gerbang) -> banner vertikal ramping gold + rumbai vermilion;
+  emblem layar orb dobel dihapus (satu heart, muka layar bersih
+  berpita/seam); streak refleksi + foam kanal dilembutkan
+  (alpha 0,30/0,38 -> 0,17/0,20, bukan slab solid); buoy lentera
+  foreground tepi kanal Karang + lentera batu bermoss-cap di teras
+  kuil bawah glide + batu pantai bermoss-cap (kedalaman terbaca);
+  kamera glide mundur 21,5->23 pitch -0,17 arch utuh di frame.
+  Iterasi pindai: buoy terdekat kamera crop foreground -> dilewati,
+  pose sail lebih jauh/utara terbukti torii foreground -> pose rev42
+  dipertahankan. Simtest PASS 48/48 (baru rev43_depth detail=106
+  pilot_scale=1,24), dijalankan sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (158.240-217.314 byte <256KiB; judul identik
+  200.936) pindai visual penuh 4/4 nol overflow/tabrak HUD. Ekspor
+  pck 1.158.624 byte, game/ 41.008.053 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit — beku
+  27 Des 06.00, submit final 06.30 WIB. Panel rev43 bergambar
+  menunggu gerbang sesi utama (panel-rev43-1..4 di Drive panel-queue).
