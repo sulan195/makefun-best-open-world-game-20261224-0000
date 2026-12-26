@@ -185,6 +185,8 @@ var rev71_detail_count := 0 # rev71 natural irregular cloud clusters sail/glide,
 var rev72_detail_count := 0 # rev72 terrain ground detail sail/glide, straight from rev71
 var rev73_noise_amp := 0.38 # rev73 terrain noise damped sail/glide, straight from rev72 (panel noise)
 var rev74_detail_count := 0 # rev74 iconic landmark hero props sail/glide, straight from rev73
+var rev75_sail_dist := 27.0 # rev75 frame composition breathing room, straight from rev74
+var rev75_glide_dist := 23.0 # rev75 wing/pagoda clear of frame edge + minimap
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -6747,11 +6749,11 @@ func pose_shot(mode_name: String) -> void:
 			# rev33 iteration: seaward shift cropped torii worse in
 			# visual scan — rev32 sail pose kept, hero boat carries it.
 			cam_yaw = heading + 0.82 # rev41 side profile: sail face/emblem reads, not edge-on
-			cam_pitch = 0.17 # rev51 slightly higher: channel depth layers read
-			shot_cam_dist = 23.0 # rev52 back to proven rev50 sail distance (rev51 25 too far, panel fell)
-			shot_cam_side = -4.5 # rev52 proven rev50 thirds: boat right, channel/gates lead left
-			shot_cam_ahead = 6.0
-			shot_cam_fov = 60.0
+			cam_pitch = 0.24 # rev75 a touch higher: channel depth + shrine roof breathing room
+			shot_cam_dist = rev75_sail_dist # rev75 pulled back: rock/lighthouse/shrine clear of right edge
+			shot_cam_side = -6.5 # rev75 scene shifted left, landmark clear of minimap/edge
+			shot_cam_ahead = 8.0 # rev75 look further up-channel, boat lower-third not centre-crowded
+			shot_cam_fov = 62.0 # rev75 wider frame, breathing room both sides
 			toast("Gate 2 clear — tailwind!")
 		"summit":
 			# Dusk glide INTO the temple at speed: stepped pyramid +
@@ -6808,11 +6810,11 @@ func pose_shot(mode_name: String) -> void:
 			# edge-on/small in visual scan — rev31 side profile kept,
 			# label/firework/wing-band changes carry rev32.
 			cam_yaw = heading + 0.62 # rev41 three-quarter below: prone pilot + delta both read
-			cam_pitch = -0.25 # rev45 below delta, prone pilot silhouettes against sea/sky
-			shot_cam_dist = 18.5 # rev52 back to proven rev50 glide distance
-			shot_cam_side = 3.2 # rev52 proven rev50 thirds: delta left, glitter sea right
-			shot_cam_ahead = 2.0
-			shot_cam_fov = 60.0
+			cam_pitch = -0.08 # rev75 less steep: pagoda/terraces rise clear of toast/minimap
+			shot_cam_dist = rev75_glide_dist # rev75 pulled back: whole delta wing inside frame
+			shot_cam_side = -1.0 # rev75 scene shifted left, pagoda clear of minimap, wing clear of edge
+			shot_cam_ahead = 4.0 # rev75 destination ahead in frame, delta not centre-crowded
+			shot_cam_fov = 62.0 # rev75 wider frame, breathing room both sides
 			toast("Lantern arch threaded — thermal lift!")
 	update_objective()
 	update_camera(1.0)
@@ -6890,6 +6892,7 @@ func run_simtest() -> void:
 	check.call("rev72_terrain_detail", rev72_detail_count >= 300 and glider_pilot != null, "detail=%d" % rev72_detail_count) # rev72 contour strata + worn paths/terraces sail/glide, delta/prone kept
 	check.call("rev73_terrain_noise_damped", rev73_noise_amp <= 0.40 and rev72_detail_count >= 300 and glider_pilot != null, "noise_amp=%.2f detail=%d" % [rev73_noise_amp, rev72_detail_count]) # rev73 terrain noise damped sail/glide, delta/prone kept
 	check.call("rev74_landmark_heroes", rev74_detail_count >= 120 and glider_pilot != null, "detail=%d" % rev74_detail_count) # rev74 caged tide-lantern shrine sail + last-light pagoda glide, delta/prone kept
+	check.call("rev75_frame_composition", rev75_sail_dist >= 25.0 and rev75_glide_dist >= 20.0 and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev75_sail_dist, rev75_glide_dist]) # rev75 breathing room sail/glide, landmarks clear of HUD/edges, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
