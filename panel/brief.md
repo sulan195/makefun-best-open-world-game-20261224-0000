@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev79 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev80 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -380,3 +380,18 @@ Ekspor pck 1.224.576, game/ 41.074.005 (<48MiB). Submit final
 key art-gameplay belum tertutup; apakah grade tenang ini memulihkan
 win dari 42-61,5% menuju baseline 72,19-73,67% adalah pertanyaan
 panel rev79.
+
+Panel rev79: Gemini 4,0/39-45%, AI Studio 5,6/61-62,5% — Gemini
+turun, AI Studio naik. Rev80 straight dari rev79: HUD/UI skin
+diperkuat sail+glide — wash indigo berlapis + bracket sudut emas +
+hairline vermilion di semua pelat AtlasPlate, lentera gantung
+diperkecil/dinaikkan (tidak lagi menelan glif judul quest/status),
+pelat quest 252->274px, status 238->256px content_left 24, label
+ATLAS-M 1196->1174 utuh dalam frame, pip lentera ber-tali.
+Delta + pilot prone + HUD utuh. Simtest PASS 81/81 rev80_hud_skin
+skin=9. Screenshot 161.248-261.505 byte <256KiB, pindai penuh
+sail+glide nol overflow/tabrak HUD. Ekspor pck 1.225.776, game/
+41.075.205 (<48MiB). Submit final 27 Des 06.00 WIB. Sisa jujur:
+mesh tetap prosedural low-poly, jurang key art-gameplay belum
+tertutup; apakah skin HUD ini mengangkat win dari 39-62,5% menuju
+baseline 72,19-73,67% adalah pertanyaan panel rev80.

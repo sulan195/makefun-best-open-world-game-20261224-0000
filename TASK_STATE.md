@@ -2006,3 +2006,28 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   vendor dipertahankan. BELUM submit final — submit final 27 Des
   06.00 WIB (T-1 jam). Panel rev79 bergambar menunggu gerbang sesi
   utama (panel-rev79-1..4 di Drive panel-queue).
+
+- Panel laptop rev79 BERGAMBAR (27 Des 2026): Gemini web 4,0/10 win
+  39-45%, AI Studio 5,6/10 win 61-62,5%, PERBAIKI DULU, diingat
+  TIDAK — Gemini turun, AI Studio naik dari rev78. Pembunuh: jurang
+  key art vs gameplay primitif/kosong, grade tenang lebih bersih
+  tetapi tidak menciptakan daya tarik.
+- 27 Des 2026 rev80 (straight dari rev79 commit 4457bc9; delta +
+  pilot prone + HUD dipertahankan): HUD/UI skin diperkuat sail+glide
+  — pelat AtlasPlate ber-wash indigo berlapis (terang atas, gelap
+  kaki), bracket sudut emas, hairline vermilion kaki; lentera
+  gantung sudut diperkecil/dinaikkan (rev79 menelan glif pertama/
+  terakhir judul quest + status); pelat quest 252->274px teks
+  208->230px, pelat status 238->256px content_left 24, label
+  ATLAS-M digeser 1196->1174 utuh di dalam frame; 8 pip lentera
+  ber-tali penghubung. Simtest headless PASS 81/81 (baru
+  rev80_hud_skin skin=9 quest_w=274 status_w=256 atlas_x=1174),
+  sesudah perubahan terakhir. Screenshot 4 1280x720
+  (161.248-261.505 byte <256KiB) pindai visual penuh sail+glide:
+  judul quest utuh, status utuh, ATLAS-M utuh, bracket terbaca,
+  delta+pilot prone utuh, nol overflow/tabrak HUD. Ekspor pck
+  1.225.776 byte, game/ 41.075.205 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit final —
+  submit final 27 Des 06.00 WIB (T-1 jam). Panel rev80 bergambar
+  menunggu gerbang sesi utama (panel-rev80-1..4 di Drive
+  panel-queue).

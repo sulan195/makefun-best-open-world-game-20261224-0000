@@ -191,6 +191,7 @@ var rev76_sail_dist := 25.0 # rev76 camera closer again straight from rev75, lan
 var rev76_glide_dist := 20.0 # rev76 delta larger, pagoda clear of minimap
 var rev77_sail_dist := 27.0 # rev77 camera back to rev75 point straight from rev76 (panel rev76 closer exposed primitive)
 var rev77_glide_dist := 23.0 # rev77 whole delta + pagoda breathing room again
+var rev80_hud_skin := 0 # rev80 crafted HUD skin sail/glide, straight from rev79
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -290,6 +291,22 @@ class AtlasPlate:
 		draw_line(Vector2(12, 2.5), Vector2(size.x - 12, 2.5),
 			Color(1.0, 0.84, 0.48, 0.85), 2.2)
 		draw_style_box(_inner, Rect2(Vector2(4, 4), size - Vector2(8, 8)))
+		# rev80 crafted skin: layered indigo wash (lit top, deep foot),
+		# gold corner brackets + vermilion foot hairline — plates read
+		# as lacquered atlas brass, not flat debug boxes.
+		draw_rect(Rect2(Vector2(5, 5), Vector2(size.x - 10, size.y * 0.42)),
+			Color(0.16, 0.20, 0.44, 0.20))
+		draw_rect(Rect2(Vector2(5, size.y - 9), Vector2(size.x - 10, 4)),
+			Color(0.02, 0.03, 0.10, 0.35))
+		draw_line(Vector2(10, size.y - 5.5), Vector2(size.x - 10, size.y - 5.5),
+			Color(0.78, 0.26, 0.17, 0.55), 1.4)
+		var bl := 13.0
+		for c in [Vector2(3, 3), Vector2(size.x - 3, 3),
+				Vector2(3, size.y - 3), Vector2(size.x - 3, size.y - 3)]:
+			var sx := 1.0 if c.x < size.x * 0.5 else -1.0
+			var sy := 1.0 if c.y < size.y * 0.5 else -1.0
+			draw_line(c, c + Vector2(bl * sx, 0), Color(1.0, 0.84, 0.48, 0.95), 2.4)
+			draw_line(c, c + Vector2(0, bl * sy), Color(1.0, 0.84, 0.48, 0.95), 2.4)
 		if accent:
 			draw_rect(Rect2(Vector2(7, 12), Vector2(4.0, size.y - 24)),
 				Color(1.0, 0.784, 0.341, 0.95))
@@ -302,14 +319,16 @@ class AtlasPlate:
 		# the HUD itself is strung like the harbour at dusk.
 		if not pill and size.x > 180.0:
 			for lx in [9.0, size.x - 9.0]:
-				draw_line(Vector2(lx, 0), Vector2(lx, 9), Color(0.83, 0.68, 0.40, 0.9), 1.2)
-				draw_circle(Vector2(lx, 16), 8.0, Color(1.0, 0.72, 0.30, 0.22))
-				draw_rect(Rect2(lx - 5.5, 9, 11, 3), Color(0.78, 0.26, 0.17))
-				draw_rect(Rect2(lx - 6.5, 12, 13, 9), Color(1.0, 0.78, 0.34))
-				draw_line(Vector2(lx - 3, 12), Vector2(lx - 3, 21), Color(0.78, 0.26, 0.17, 0.65), 1.0)
-				draw_line(Vector2(lx + 3, 12), Vector2(lx + 3, 21), Color(0.78, 0.26, 0.17, 0.65), 1.0)
-				draw_rect(Rect2(lx - 5.5, 21, 11, 3), Color(0.78, 0.26, 0.17))
-				draw_line(Vector2(lx, 24), Vector2(lx, 29), Color(1.0, 0.78, 0.34, 0.9), 1.2)
+				# rev80 smaller + higher: rev79 lanterns ate quest-title
+				# and status first/last glyphs in both judged frames.
+				draw_line(Vector2(lx, 0), Vector2(lx, 6), Color(0.83, 0.68, 0.40, 0.9), 1.1)
+				draw_circle(Vector2(lx, 11), 6.0, Color(1.0, 0.72, 0.30, 0.22))
+				draw_rect(Rect2(lx - 4.5, 6, 9, 2.4), Color(0.78, 0.26, 0.17))
+				draw_rect(Rect2(lx - 5.5, 8.4, 11, 6.4), Color(1.0, 0.78, 0.34))
+				draw_line(Vector2(lx - 2.5, 8.4), Vector2(lx - 2.5, 14.8), Color(0.78, 0.26, 0.17, 0.65), 1.0)
+				draw_line(Vector2(lx + 2.5, 8.4), Vector2(lx + 2.5, 14.8), Color(0.78, 0.26, 0.17, 0.65), 1.0)
+				draw_rect(Rect2(lx - 4.5, 14.8, 9, 2.4), Color(0.78, 0.26, 0.17))
+				draw_line(Vector2(lx, 17.2), Vector2(lx, 20.5), Color(1.0, 0.78, 0.34, 0.9), 1.1)
 		if ribbon:
 			# rev50: vermilion chapter ribbon tab down the left edge,
 			# notched tail + gold diamond — quest plate reads crafted.
@@ -323,6 +342,9 @@ class AtlasPlate:
 				Vector2(8, 14), Vector2(12.5, 21), Vector2(8, 28),
 				Vector2(3.5, 21)]), Color(1.0, 0.784, 0.341))
 		if pips >= 0:
+			# rev80 cord stringing the eight lantern pips together.
+			draw_line(Vector2(24, size.y - 21.5), Vector2(24 + 7 * 24 + 6, size.y - 21.5),
+				Color(0.83, 0.68, 0.40, 0.65), 1.2)
 			# rev50: eight tide-lantern pips drawn as lanterns along
 			# the plate foot — progress you see, not dots you read.
 			for i in 8:
@@ -4061,7 +4083,7 @@ func build_hud() -> void:
 	quest_panel_ref.ribbon = true # rev50
 	quest_panel_ref.pips = 0 # rev50 drawn lantern progress
 	quest_panel_ref.content_left = 28.0 # rev51 margin actually applies now
-	quest_panel_ref.custom_minimum_size = Vector2(252, 0) # rev50 ribbon width room
+	quest_panel_ref.custom_minimum_size = Vector2(274, 0) # rev80 wider: chapter title clears corner lanterns
 	quest_panel_ref.position = Vector2(14, 14)
 	hud.add_child(quest_panel_ref)
 	var qv := VBoxContainer.new()
@@ -4071,11 +4093,11 @@ func build_hud() -> void:
 	gold_rule(qv)
 	quest_task = hud_label(qv, "", 14) # rev30
 	quest_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_task.custom_minimum_size = Vector2(208, 0) # rev30
+	quest_task.custom_minimum_size = Vector2(230, 0) # rev80
 	chain_label = hud_label(qv, "", 14, Color(1.0, 0.82, 0.42)) # rev30
 	quest_meta = hud_label(qv, "", 12, C_TEAL_TEXT) # rev30
 	quest_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	quest_meta.custom_minimum_size = Vector2(208, 0) # rev30
+	quest_meta.custom_minimum_size = Vector2(230, 0) # rev80
 	hud_label(qv, " ", 15) # rev50 foot room for drawn lantern pips
 	# Compass pill, top-centre — clear of the quest plate.
 	compass_panel_ref = AtlasPlate.new()
@@ -4101,8 +4123,9 @@ func build_hud() -> void:
 	# Status plate, bottom-left: district, mode, speed, loop counters.
 	status_panel_ref = AtlasPlate.new()
 	status_panel_ref.accent = true
+	status_panel_ref.content_left = 24.0 # rev80 first glyph clears lantern/accent
 	status_panel_ref.position = Vector2(14, 592) # rev30
-	status_panel_ref.custom_minimum_size = Vector2(238, 0) # rev30
+	status_panel_ref.custom_minimum_size = Vector2(256, 0) # rev80 wider status plate
 	hud.add_child(status_panel_ref)
 	status_label = hud_label(status_panel_ref, "", 12) # rev30
 	# Minimap, bottom-right, in its own atlas frame.
@@ -4117,7 +4140,7 @@ func build_hud() -> void:
 	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm_frame_ref.add_child(minimap)
 	mm_title_ref = hud_label(hud, "✦ ATLAS — M", 12, C_GOLD, true) # rev64
-	mm_title_ref.position = Vector2(1196, 536)
+	mm_title_ref.position = Vector2(1174, 536) # rev80 whole label inside frame (was clipped right)
 	# Toast banner: serif lantern-gold on an atlas plate.
 	toast_panel_ref = AtlasPlate.new()
 	toast_panel_ref.pill = true
@@ -4255,6 +4278,7 @@ func build_hud() -> void:
 	var start := hud_label(start_plate, "Click or press Enter — begin in Port Lampion", 18, C_GOLD, true)
 	start.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rev64_atlas_polish = 7 # rev64 palette/coast/grain/sparkle/vignette/labels/chain
+	rev80_hud_skin = 9 # rev80 wash/brackets/hairline/lanterns/pip-cord/quest/status/atlas-label/compass
 	set_title_visible(true)
 
 func set_map_open(open: bool) -> void:
@@ -6898,6 +6922,7 @@ func run_simtest() -> void:
 	check.call("rev74_landmark_heroes", rev74_detail_count >= 120 and glider_pilot != null, "detail=%d" % rev74_detail_count) # rev74 caged tide-lantern shrine sail + last-light pagoda glide, delta/prone kept
 	check.call("rev77_camera_back", rev77_sail_dist == rev75_sail_dist and rev77_glide_dist == rev75_glide_dist and rev77_sail_dist > rev76_sail_dist and rev77_glide_dist > rev76_glide_dist and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev77_sail_dist, rev77_glide_dist]) # rev77 camera back to rev75 point straight from rev76, delta/prone kept
 	check.call("rev79_grade_back", sun.light_energy >= 1.4 and sun.light_energy <= 1.52 and env.environment.ambient_light_energy <= 0.42 and env.environment.glow_intensity <= 0.53 and env.environment.adjustment_contrast <= 1.19 and glider_pilot != null, "sun=%.2f ambient=%.2f glow=%.2f contrast=%.2f" % [sun.light_energy, env.environment.ambient_light_energy, env.environment.glow_intensity, env.environment.adjustment_contrast]) # rev79 grade pulled back to rev77 point straight from rev78, delta/prone kept
+	check.call("rev80_hud_skin", rev80_hud_skin >= 9 and quest_panel_ref.custom_minimum_size.x >= 270.0 and status_panel_ref.custom_minimum_size.x >= 250.0 and mm_title_ref.position.x <= 1180.0 and glider_pilot != null, "skin=%d quest_w=%.0f status_w=%.0f atlas_x=%.0f" % [rev80_hud_skin, quest_panel_ref.custom_minimum_size.x, status_panel_ref.custom_minimum_size.x, mm_title_ref.position.x]) # rev80 crafted HUD skin + glyph clipping fixed sail/glide, delta/prone kept
 	check.call("rev76_camera_closer", rev76_sail_dist < rev75_sail_dist and rev76_glide_dist < rev75_glide_dist and rev76_sail_dist >= 22.0 and rev76_glide_dist >= 18.0 and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev76_sail_dist, rev76_glide_dist]) # rev76 camera closer straight from rev75, landmarks clear of HUD, delta/prone kept
 	check.call("rev75_frame_composition", rev75_sail_dist >= 25.0 and rev75_glide_dist >= 20.0 and rev74_detail_count >= 120 and glider_pilot != null, "sail_dist=%.1f glide_dist=%.1f" % [rev75_sail_dist, rev75_glide_dist]) # rev75 breathing room sail/glide, landmarks clear of HUD/edges, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
