@@ -1540,3 +1540,33 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   layout vendor dipertahankan. BELUM submit final — submit final
   27 Des 06.00 WIB (T-1 jam). Panel rev60 bergambar menunggu
   gerbang sesi utama (panel-rev60-1..4 di Drive panel-queue).
+- Panel laptop rev60 BERGAMBAR (26 Des 2026): Gemini web 5,6/10 win
+  57% datar dari rev59, AI Studio 6,3/10 win 64,8-66,2%, PERBAIKI
+  DULU. Glitter/glow tidak menggerakkan; terbaik Gemini rev59 5,6/57,
+  terbaik gabungan rev50 5,4/55 + 6,5/66-67,5%.
+- 26 Des 2026 rev61 (straight dari rev60 commit 6ea0160; delta +
+  pilot prone + HUD dipertahankan): karakter/NPC beraktivitas
+  terbaca di sail+glide — rakit nelayan kanal menarik jaring
+  (6 orang condong menarik tali, jaring teal tembus cahaya +
+  pelampung gabus + ikan perak + peti tangkapan), rakit sortir
+  tangkapan foreground (joran/keranjang/lentera), awak kerja di
+  dek perahu hero (pengintai berjoran haluan, awak menarik tali,
+  pembawa lentera buritan); prosesi lentera di teras punggungan
+  NE arah Sunyi Temple bawah sayap glide (12 orang skala 2,05:
+  lentera terangkat/banner vermilion/drum, tiang lentera
+  berbaris). Iterasi pindai tiga putaran: rakit pertama 75m di
+  luar frame kiri belakang torii + dek prosesi pita bukit z-386
+  55 derajat dari sumbu kamera glide di bawah frame — rakit
+  digeser ke kanal depan-kiri + awak dek perahu hero sebagai
+  jaminan foreground, prosesi dipindah punggungan NE kuil.
+  Simtest PASS 64/64 (baru rev61_npc_activity people=24
+  detail=157), sesudah perubahan terakhir. Screenshot 4
+  1280x720 (161.250-248.431 byte <256KiB; judul identik
+  200.936) pindai visual penuh sail+glide+atlas: awak dek +
+  rakit terbaca sail, prosesi banner/drum terbaca bawah-tengah
+  glide, nol overflow/tabrak HUD, delta+pilot utuh. Ekspor pck
+  1.196.544 byte, game/ 41.045.973 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit final —
+  submit final 27 Des 06.00 WIB (T-1 jam). Panel rev61 bergambar
+  menunggu gerbang sesi utama (panel-rev61-1..4 di Drive
+  panel-queue).

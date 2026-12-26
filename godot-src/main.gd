@@ -167,6 +167,8 @@ var rev57_detail_count := 0 # rev57 midground density sail/glide, straight from 
 var rev58_detail_count := 0 # rev58 foreground density sail/glide, straight from rev57
 var rev59_detail_count := 0 # rev59 dramatic sunset sky sail/glide, straight from rev58
 var rev60_detail_count := 0 # rev60 sun glitter path + lantern glow sail/glide, straight from rev59
+var rev61_detail_count := 0 # rev61 readable NPC activity sail/glide, straight from rev60
+var rev61_people_count := 0
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -745,6 +747,7 @@ func _ready() -> void:
 	build_rev58_depth()
 	build_rev59_depth()
 	build_rev60_depth()
+	build_rev61_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -5670,6 +5673,152 @@ func build_rev60_depth() -> void:
 		rev60_detail_count += 1
 
 
+func rev61_figure(parent: Node, pos: Vector3, coat: Color, hat: Color, scale_f: float, yaw: float, pose: String) -> Node3D:
+	# rev61: a person whose ACTIVITY reads at screenshot distance —
+	# leaning into a net haul, fishing rod out, lantern raised,
+	# banner carried, drum beaten, catch basket shouldered.
+	var person := make_person(parent, coat, hat, scale_f)
+	person.position = pos
+	person.rotation.y = yaw
+	var wood := mat("rev61_wood", Color(0.34, 0.22, 0.13), 0.9)
+	if pose == "haul":
+		person.rotation.x = -0.38 # leaning back against the rope
+		var rope := cyl(person, 0.05, 0.05, 3.4, Vector3(0, 1.9, 1.7), mat("rev61_rope", Color(0.78, 0.66, 0.45), 0.95), 6)
+		rope.rotation.x = 1.15
+	elif pose == "rod":
+		var rod := cyl(person, 0.035, 0.06, 4.6, Vector3(0.55, 2.5, 1.5), wood, 6)
+		rod.rotation.x = 1.05
+		rod.rotation.z = -0.22
+		var line := cyl(person, 0.018, 0.018, 3.0, Vector3(0.95, 2.2, 3.55), mat("rev61_line", Color(0.92, 0.90, 0.82), 0.6), 4)
+		line.rotation.x = 0.12
+	elif pose == "lantern":
+		cyl(person, 0.05, 0.05, 2.6, Vector3(0.85, 2.6, 0.2), wood, 6)
+		paper_lantern(person, Vector3(0.85, 4.05, 0.2), 0.46)
+	elif pose == "banner":
+		cyl(person, 0.06, 0.06, 4.4, Vector3(0.8, 2.9, 0), wood, 6)
+		box(person, Vector3(0.10, 2.3, 1.25), Vector3(0.8, 3.9, 0.68), mat("rev61_banner_cloth", Color(0.78, 0.20, 0.13), 0.92))
+		box(person, Vector3(0.12, 0.55, 1.25), Vector3(0.8, 4.75, 0.68), mat("rev61_banner_gold", Color(0.96, 0.72, 0.24), 0.85))
+	elif pose == "drum":
+		var drum := cyl(person, 0.62, 0.62, 0.85, Vector3(0, 1.35, 0.85), mat("rev61_drum_red", Color(0.70, 0.18, 0.12), 0.85), 14)
+		drum.rotation.x = PI / 2.0
+		cyl(person, 0.58, 0.58, 0.10, Vector3(0, 1.35, 1.30), mat("rev61_drum_skin", Color(0.92, 0.84, 0.68), 0.9), 14).rotation.x = PI / 2.0
+		var stick := cyl(person, 0.04, 0.04, 1.3, Vector3(0.75, 2.3, 0.9), wood, 5)
+		stick.rotation.z = -0.7
+	elif pose == "basket":
+		cyl(person, 0.55, 0.40, 0.75, Vector3(0.95, 2.55, 0), mat("rev61_basket", Color(0.72, 0.54, 0.30), 0.95), 10)
+		sphere(person, 0.34, Vector3(0.95, 3.0, 0), mat("rev61_fish_silver", Color(0.78, 0.84, 0.88), 0.35), 0.55, 10)
+	rev61_people_count += 1
+	rev61_detail_count += 3
+	return person
+
+func build_rev61_depth() -> void:
+	# rev61 readable NPC activity (panel rev60 pictured: Gemini
+	# 5.6/57 flat, AI Studio 6.3/64.8-66.2; baseline top-50
+	# 72.19-73.67%). Straight from rev60: people DOING things at
+	# readable scale in both judged frames — fisherfolk hauling a
+	# net and sorting the catch on channel rafts (sail), a lantern
+	# procession with banners and a drum on the mound-band terrace
+	# under the wing (glide). Delta, prone pilot and HUD untouched.
+	var coats: Array[Color] = [Color(0.85, 0.32, 0.16), Color(0.14, 0.48, 0.52),
+		Color(0.92, 0.62, 0.20), Color(0.42, 0.30, 0.62), Color(0.24, 0.56, 0.34),
+		Color(0.88, 0.44, 0.52)]
+	var hats: Array[Color] = [Color(0.92, 0.76, 0.42), Color(0.78, 0.20, 0.13),
+		Color(0.30, 0.42, 0.62)]
+	var wood := mat("rev61_wood", Color(0.34, 0.22, 0.13), 0.9)
+	var plank := mat("rev61_plank_wood", Color(0.52, 0.36, 0.20), 0.92)
+	# --- Sail: net-hauling raft west channel, left-mid frame.
+	var raft := Node3D.new()
+	raft.position = Vector3(-356, 0.3, 264) # rev61 iteration: first raft sat 75m off-frame left behind torii
+	raft.rotation.y = 0.45
+	add_child(raft)
+	for i in 6:
+		box(raft, Vector3(1.7, 0.45, 13.0), Vector3(-4.4 + float(i) * 1.76, 0.55, 0), plank)
+		rev61_detail_count += 1
+	for fx in [-5.2, 5.2]:
+		var fl := cyl(raft, 0.75, 0.75, 12.5, Vector3(fx, 0.05, 0), wood, 9)
+		fl.rotation.x = PI / 2.0
+		rev61_detail_count += 1
+	# Net coming up over the channel side: translucent teal sheet
+	# angled into the water, cork floats along its top edge.
+	var net_mat := StandardMaterial3D.new()
+	net_mat.albedo_color = Color(0.35, 0.75, 0.72, 0.42)
+	net_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	net_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var net := box(raft, Vector3(0.12, 5.5, 11.0), Vector3(6.6, 1.4, 0), net_mat)
+	net.rotation.z = -0.55
+	net.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rev61_detail_count += 1
+	for i in 7:
+		sphere(raft, 0.42, Vector3(5.3, 3.6, -5.0 + float(i) * 1.65),
+			mat("rev61_cork", Color(0.95, 0.55, 0.22), 0.8), 0.9, 9)
+		sphere(raft, 0.36, Vector3(7.9, 0.35, -4.4 + float(i) * 1.5),
+			mat("rev61_fish_silver", Color(0.78, 0.84, 0.88), 0.35), 0.5, 9)
+		rev61_detail_count += 2
+	for i in 3:
+		rev61_figure(raft, Vector3(2.6, 0.8, -3.8 + float(i) * 3.8),
+			coats[i], hats[i % 3], 1.85, PI / 2.0, "haul")
+		rev61_figure(raft, Vector3(-3.4, 0.8, -2.0 + float(i) * 3.4),
+			coats[i + 3], hats[(i + 1) % 3], 1.7, PI / 2.0 + 0.5,
+			"basket" if i == 1 else "lantern")
+	for i in 4:
+		box(raft, Vector3(1.5, 1.1, 1.5), Vector3(-4.2 + float(i % 2) * 1.7, 1.35, 4.6 - float(i / 2) * 1.7), plank)
+		rev61_detail_count += 1
+	cyl(raft, 0.14, 0.18, 7.5, Vector3(-4.6, 4.4, -5.6), wood, 7)
+	paper_lantern(raft, Vector3(-4.6, 8.4, -5.6), 0.85)
+	rev61_detail_count += 2
+	# --- Sail foreground: catch-sorting raft, left-bottom frame.
+	var raft2 := Node3D.new()
+	raft2.position = Vector3(-353, 0.3, 308) # rev61 iteration: foreground raft into left-bottom frame
+	raft2.rotation.y = -0.35
+	add_child(raft2)
+	for i in 5:
+		box(raft2, Vector3(1.7, 0.45, 10.5), Vector3(-3.5 + float(i) * 1.76, 0.55, 0), plank)
+		rev61_detail_count += 1
+	rev61_figure(raft2, Vector3(1.8, 0.8, -2.6), coats[2], hats[0], 1.6, PI / 2.0, "rod")
+	rev61_figure(raft2, Vector3(-1.6, 0.8, 1.2), coats[0], hats[1], 1.5, PI / 2.0 - 0.6, "basket")
+	rev61_figure(raft2, Vector3(2.2, 0.8, 3.4), coats[4], hats[2], 1.5, -PI / 2.0, "lantern")
+	for i in 5:
+		box(raft2, Vector3(1.4, 1.0, 1.4), Vector3(-3.0 + float(i % 3) * 1.6, 1.3, -3.6 + float(i / 3) * 1.6), plank)
+		sphere(raft2, 0.4, Vector3(-3.0 + float(i % 3) * 1.6, 1.95, -3.6 + float(i / 3) * 1.6),
+			mat("rev61_fish_silver", Color(0.78, 0.84, 0.88), 0.35), 0.5, 9)
+		rev61_detail_count += 2
+	# --- Glide: lantern procession terrace on the mound band
+	# under the wing (rev58 near plane z~-388, base y 24-30).
+	# Iteration (visual scan): mound-band deck (z-386, x30-240)
+	# sat 55deg off the glide camera axis, below frame. The
+	# procession terrace now climbs the NE ridge toward Sunyi
+	# Temple, under the wing in the judged frame.
+	var deck_y := 36.0
+	for i in 9:
+		var dx := 252.0 + float(i) * 16.5
+		var dz := -348.0 - float(i) * 4.5
+		var seg := box(self, Vector3(19.0, 1.2, 9.5), Vector3(dx, deck_y + float(i) * 0.8, dz), plank)
+		seg.rotation.y = 0.27
+		for px in [-7.0, 7.0]:
+			cyl(self, 0.55, 0.7, 11.0, Vector3(dx + px, deck_y + float(i) * 0.8 - 5.5, dz), wood, 7)
+		rev61_detail_count += 3
+	var poses := ["lantern", "banner", "drum", "lantern", "banner", "lantern", "drum", "banner", "lantern", "lantern", "banner", "lantern"]
+	for i in 12:
+		var px2 := 258.0 + float(i) * 11.5
+		var pz := -350.0 - float(i) * 3.1 + (2.4 if i % 2 == 0 else -2.4)
+		rev61_figure(self, Vector3(px2, deck_y + 0.6 + float(i) * 0.55, pz),
+			coats[i % 6], hats[i % 3], 2.05, -0.7 + sin(float(i) * 1.7) * 0.3, poses[i])
+	for i in 7:
+		var lx := 262.0 + float(i) * 20.0
+		var lz := -344.0 - float(i) * 5.4
+		cyl(self, 0.16, 0.2, 8.5, Vector3(lx, deck_y + 4.6 + float(i) * 0.95, lz), wood, 7)
+		paper_lantern(self, Vector3(lx, deck_y + 9.4 + float(i) * 0.95, lz), 0.95, i % 2 == 0)
+		rev61_detail_count += 2
+
+
+	# --- Sail foreground guarantee: working crew on the hero
+	# boat's own deck (iteration: channel rafts read small behind
+	# the torii) — lookout fishing off the bow, deckhand hauling
+	# a rope aft, lantern-bearer at the stern rail.
+	rev61_figure(boat_node, Vector3(0.55, 1.26, 3.1), coats[1], hats[0], 0.95, 0.25, "rod")
+	rev61_figure(boat_node, Vector3(-0.65, 1.26, 0.7), coats[0], hats[1], 0.95, PI, "haul")
+	rev61_figure(boat_node, Vector3(0.65, 1.26, -3.1), coats[2], hats[2], 0.92, -0.5, "lantern")
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -5929,6 +6078,7 @@ func run_simtest() -> void:
 	check.call("rev58_foreground_density", rev58_detail_count >= 120, "detail=%d" % rev58_detail_count) # rev58 foreground buoys/reefs sail + big ridge trees/houses glide
 	check.call("rev59_sunset_sky", rev59_detail_count >= 80 and sky_mat.sky_curve >= 0.06, "detail=%d sky_curve=%.2f" % [rev59_detail_count, sky_mat.sky_curve]) # rev59 big low sun + layered cloud banks sail/glide
 	check.call("rev60_sun_glitter_glow", rev60_detail_count >= 90 and env.environment.glow_intensity >= 0.50 and lantern_halo_mat().albedo_color.a <= 0.16, "detail=%d glow=%.2f halo_a=%.2f" % [rev60_detail_count, env.environment.glow_intensity, lantern_halo_mat().albedo_color.a]) # rev60 sun glitter path + lantern halos sail/glide
+	check.call("rev61_npc_activity", rev61_people_count >= 20 and rev61_detail_count >= 90, "people=%d detail=%d" % [rev61_people_count, rev61_detail_count]) # rev61 readable NPC activity sail/glide
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
