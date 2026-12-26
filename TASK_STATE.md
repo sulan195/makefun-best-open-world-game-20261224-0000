@@ -1081,3 +1081,31 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit — beku 27 Des 06.00, submit final 06.30
   WIB. Panel rev40 bergambar menunggu gerbang sesi utama
   (panel-rev40-1..4 di Drive panel-queue).
+
+- Panel laptop rev40 BERGAMBAR (26 Des 2026): Gemini web 4,8/10 win
+  ±48%, AI Studio 6,2/10 win ±55%, PERBAIKI DULU, diingat TIDAK.
+  Pembunuh: jurang key art vs gameplay primitif/kosong; perubahan
+  rev40 tidak terbaca.
+- 26 Des 2026 rev41 (straight dari rev40 commit ce85665; hang glider
+  delta + pilot prone dipertahankan): subjek terbaca di contact
+  sheet — kamera sail profil samping (yaw +0,38->+0,82, dist
+  32->27) muka layar + emblem lentera terbaca, bukan edge-on;
+  kamera glide bawah delta (yaw +0,62, pitch -0,24, dist 23) pilot
+  prone terbaca; cocoon harness merah slab -> teal kontras delta
+  vermilion + lebih ramping, topi emas berpendar. Air/awan dilembutkan:
+  foam alpha 0,42->0,24 + foam collar/churn lebih kecil (bukan
+  stepping-stone dots), streak refleksi alpha 0,38->0,20 lebih
+  sempit (bukan papan kuning), awan alpha 0,11->0,035 + pita awan
+  ditipiskan (bukan slab transparan). Barisan tiang lentera
+  prosesi pantai timur kanal + dua baris lentera teras kuil bawah
+  jalur glide (kedalaman terbaca). Iterasi pindai: glide pertama
+  pilot hilang -> kamera didekatkan/diturunkan; pilot menyatu warna
+  delta -> cocoon teal, diambil ulang. Simtest PASS 46/46 (baru
+  rev41_subjects detail=64 pilot_scale=1,16), dijalankan sesudah
+  perubahan terakhir. Screenshot 4 1280x720 (158.130-215.581 byte
+  <256KiB; judul identik) pindai visual penuh 4/4 nol
+  overflow/tabrak HUD. Ekspor pck 1.155.008 byte, game/ 41.004.437
+  byte (<48MiB), fileSizes diperbarui, layout vendor dipertahankan.
+  BELUM submit — beku 27 Des 06.00, submit final 06.30 WIB. Panel
+  rev41 bergambar menunggu gerbang sesi utama (panel-rev41-1..4 di
+  Drive panel-queue).
