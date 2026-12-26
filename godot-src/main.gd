@@ -177,6 +177,8 @@ var rev65_detail_count := 0 # rev65 dusk petals + fireflies sail/glide, straight
 var rev65_particles: Array = [] # rev65 {node,base,phase,kind}
 var rev66_detail_count := 0 # rev66 softened particles + lantern path light, straight from rev65
 var rev66_petal_max := 0.0
+var rev67_detail_count := 0 # rev67 contact shadows sail/glide, straight from rev66
+var rev67_glider_shadow: MeshInstance3D = null
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -759,6 +761,7 @@ func _ready() -> void:
 	build_rev62_depth()
 	build_rev65_depth()
 	build_rev66_depth()
+	build_rev67_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -810,11 +813,13 @@ func build_environment() -> void:
 	add_child(env)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 420.0
-	sun.shadow_blur = 2.8 # rev34 softer dusk shadows, no hard stripes
-	sun.shadow_opacity = 0.74 # rev48 within rev34 soft-shadow bound
+	sun.directional_shadow_max_distance = 320.0 # rev67 tighter shadow camera, sharper contact
+	sun.shadow_blur = 1.7 # rev67 crisper contact edge (rev34 was 2.8, shadows washed out)
+	sun.shadow_opacity = 0.75 # rev67 deepest allowed by rev34 bound
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.light_energy = 1.48 # rev25: stronger key light + shadow modelling
+	sun.shadow_normal_bias = 0.35 # rev67 contact stays glued to bases
+	sun.directional_shadow_split_1 = 0.08 # rev67 near split dense around hero subjects
 	sun.light_color = Color(1.0, 0.74, 0.52)
 	add_child(sun)
 	# rev48: low peach rim from opposite the sun — sail/glider/rock
@@ -5063,6 +5068,12 @@ func update_world(delta: float) -> void:
 			rp["node"].position = rb2 + Vector3(sin(time_played * 0.9 + rp["phase"]) * 2.0, sin(time_played * 1.3 + rp["phase"] * 1.7) * 1.1, cos(time_played * 0.8 + rp["phase"]) * 2.0)
 			var pulse2 := 0.82 + 0.30 * (0.5 + 0.5 * sin(time_played * 2.2 + rp["phase"] * 2.0))
 			rp["node"].scale = Vector3.ONE * pulse2
+	if rev67_glider_shadow != null and glider_node != null: # rev67 delta shadow tracks ground below
+		var gp := glider_node.position
+		var gy2 := maxf(height_at(gp.x, gp.z), 0.0) + 0.16
+		rev67_glider_shadow.position = Vector3(gp.x + 4.0, gy2, gp.z + 1.5)
+		var alt := clampf((gp.y - gy2) / 60.0, 0.0, 1.0)
+		rev67_glider_shadow.scale = Vector3(9.0 + alt * 7.0, 1.0, 4.2 + alt * 3.0)
 	for sl in sky_lanterns:
 		var rise := fposmod(time_played * sl["speed"] + sl["phase"] * 3.0, 26.0)
 		var sb: Vector3 = sl["base"]
@@ -6108,6 +6119,69 @@ func build_rev66_depth() -> void:
 			core2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			rev66_detail_count += 2
 
+# Rev67 contact shadows (panel rev66 pictured Gemini 5.7/57.5,
+# AI Studio 6.2/64.5-66.5 flat; baseline 72.19-73.67%).
+# Straight from rev66: judged frames read flat partly because
+# nothing is grounded — GL Compatibility has no SSAO, so soft
+# layered blob shadows sit under the hero boat, channel buoys/
+# rafts, east-shore houses/trees, Sunyi terrace rows/houses,
+# and a ground shadow tracks the delta. Directional shadow
+# camera tightened above. Delta, prone pilot, HUD untouched.
+func rev67_contact(x: float, z: float, rx: float, rz: float, y: float, outer_m: Material, core_m: Material) -> void:
+	var outer := cyl(self, 1.0, 1.0, 0.07, Vector3(x + rx * 0.22, y, z + rz * 0.18), outer_m, 20)
+	outer.scale = Vector3(rx, 1.0, rz)
+	outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var core := cyl(self, 1.0, 1.0, 0.08, Vector3(x + rx * 0.12, y + 0.015, z + rz * 0.10), core_m, 18)
+	core.scale = Vector3(rx * 0.62, 1.0, rz * 0.62)
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rev67_detail_count += 2
+
+func build_rev67_depth() -> void:
+	var outer_m := StandardMaterial3D.new()
+	outer_m.albedo_color = Color(0.05, 0.07, 0.18, 0.26)
+	outer_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	outer_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var core_m := StandardMaterial3D.new()
+	core_m.albedo_color = Color(0.04, 0.05, 0.15, 0.38)
+	core_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	core_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Sail water: contact under channel buoys/rafts/reefs.
+	for i in 22:
+		var t := float(i) / 21.0
+		var z := lerpf(315.0, 140.0, t)
+		var x := -338.0 + sin(t * 6.0) * 26.0
+		rev67_contact(x, z, 3.4, 2.2, 0.20, outer_m, core_m)
+	# Sail east shore: grounding under houses/trees/posts line.
+	for i in 26:
+		var t2 := float(i) / 25.0
+		var z2 := lerpf(320.0, 135.0, t2)
+		var x2 := -288.0 + sin(t2 * 5.0) * 20.0 + float(i % 3) * 7.0
+		var h := height_at(x2, z2)
+		if h < 0.2 or h > 12.0:
+			continue
+		rev67_contact(x2, z2, 5.2, 3.6, h + 0.10, outer_m, core_m)
+	# Glide terraces: grounding under lantern rows + foothill houses.
+	for row in 3:
+		for i in 14:
+			var t3 := float(i) / 13.0
+			var x3 := lerpf(232.0, 338.0, t3) + float(row) * 13.0
+			var z3 := lerpf(-232.0, -338.0, t3) - float(row) * 9.0
+			var h3 := height_at(x3, z3)
+			if h3 < 0.5:
+				continue
+			rev67_contact(x3, z3, 5.6, 3.8, h3 + 0.10, outer_m, core_m)
+	# Hero boat hull contact (child, travels with the boat).
+	if boat_node != null:
+		var hull := cyl(boat_node, 1.0, 1.0, 0.06, Vector3(0.4, -0.10, 0.3), core_m, 20)
+		hull.scale = Vector3(5.4, 1.0, 2.0)
+		hull.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev67_detail_count += 1
+	# Delta ground shadow (tracked in update_world).
+	rev67_glider_shadow = cyl(self, 1.0, 1.0, 0.07, Vector3(244, 20, -264), outer_m, 22)
+	rev67_glider_shadow.scale = Vector3(11.0, 1.0, 5.2)
+	rev67_glider_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rev67_detail_count += 1
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -6373,6 +6447,7 @@ func run_simtest() -> void:
 	check.call("rev64_atlas_hud", rev64_atlas_polish >= 7 and map_backdrop.color.a >= 0.88 and glider_pilot != null, "polish=%d backdrop_a=%.2f" % [rev64_atlas_polish, map_backdrop.color.a]) # rev64 atlas dusk palette + label fixes + HUD polish, delta/prone kept
 	check.call("rev65_dusk_particles", rev65_detail_count >= 240 and rev65_particles.size() >= 240 and glider_pilot != null, "detail=%d particles=%d" % [rev65_detail_count, rev65_particles.size()]) # rev65 petals + fireflies sail/glide, delta/prone kept
 	check.call("rev66_soft_pathlight", rev66_detail_count >= 60 and rev66_petal_max > 0.0 and rev66_petal_max <= 0.34 and glider_pilot != null, "detail=%d petal_max=%.2f" % [rev66_detail_count, rev66_petal_max]) # rev66 particles softened + lantern path light sail/glide, delta/prone kept
+	check.call("rev67_contact_shadows", rev67_detail_count >= 110 and rev67_glider_shadow != null and sun.shadow_opacity <= 0.75 and sun.shadow_blur <= 1.8 and glider_pilot != null, "detail=%d blur=%.1f opacity=%.2f" % [rev67_detail_count, sun.shadow_blur, sun.shadow_opacity]) # rev67 contact/blob shadows + tighter directional shadow sail/glide, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

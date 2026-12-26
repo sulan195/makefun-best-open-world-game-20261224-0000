@@ -1687,3 +1687,27 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   final — submit final 27 Des 06.00 WIB (T-1 jam). Panel rev66
   bergambar menunggu gerbang sesi utama (panel-rev66-1..4 di Drive
   panel-queue).
+- Panel laptop rev66 BERGAMBAR (26 Des 2026): Gemini web 5,7/10 win
+  57,5%, AI Studio 6,2/10 win 64,5-66,5%, PERBAIKI DULU, diingat
+  TIDAK — datar dari rev65. Pembunuh: jurang key art vs gameplay
+  primitif/kosong, partikel/cahaya jalan tidak menciptakan daya tarik.
+- 26 Des 2026 rev67 (straight dari rev66 commit bb1d880; delta +
+  pilot prone + HUD dipertahankan): bayangan kontak/shadow
+  diperkuat sail+glide — GL Compatibility tanpa SSAO, jadi blob
+  shadow berlapis (outer alpha 0,26 + core 0,38, offset menjauhi
+  matahari) di bawah buoy/rakit kanal, rumah/pohon pantai timur
+  sail, barisan lentera + rumah foothill teras Sunyi glide, hull
+  perahu hero (child, ikut bergerak), bayangan tanah delta
+  mengikuti posisi glider di update_world (skala ikut ketinggian);
+  kamera shadow directional diperketat (max distance 420->320,
+  blur 2,8->1,7, opacity 0,74->0,75 batas rev34, normal_bias 0,35,
+  split_1 0,08). Simtest headless PASS 70/70 (baru
+  rev67_contact_shadows detail=154 blur=1,7 opacity=0,75).
+  Screenshot 4 1280x720 (160.057-251.420 byte <256KiB; judul
+  identik 200.936) pindai visual penuh sail+glide: kontak di bawah
+  perahu/buoy terbaca, pantai/teras lebih membumi, nol
+  overflow/tabrak HUD, delta+pilot utuh. Ekspor pck 1.208.544
+  byte, game/ 41.057.973 byte (<48MiB), fileSizes diperbarui,
+  layout vendor dipertahankan. BELUM submit final — submit final
+  27 Des 06.00 WIB (T-1 jam). Panel rev67 bergambar menunggu
+  gerbang sesi utama (panel-rev67-1..4 di Drive panel-queue).

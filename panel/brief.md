@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev66 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev67 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -184,3 +184,12 @@ barisan lentera jalan sail (pantai timur + streak kanal) dan glide
 (teras Sunyi). Simtest PASS 69/69. Screenshot 161.994-250.845 byte.
 Ekspor pck 1.206.464, game/ 41.055.893 (<48MiB). Submit final
 27 Des 06.00 WIB.
+
+Panel rev66: Gemini 5,7/57,5%, AI Studio 6,2/64,5-66,5% datar.
+Rev67 straight dari rev66: bayangan kontak berlapis sail+glide
+(buoy/rakit, pantai timur, teras Sunyi, hull perahu, bayangan
+tanah delta mengikuti glider) + shadow directional diperketat
+(blur 1,7, opacity 0,75, max distance 320). Simtest PASS 70/70.
+Screenshot 160.057-251.420 byte <256KiB, pindai penuh sail+glide
+nol overflow/tabrak HUD, delta+pilot utuh. Ekspor pck 1.208.544,
+game/ 41.057.973 byte (<48MiB). Submit final 27 Des 06.00 WIB.
