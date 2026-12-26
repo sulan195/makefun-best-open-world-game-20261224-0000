@@ -162,6 +162,7 @@ var rev43_detail_count := 0 # rev43 gate banners, single sail emblem, soft water
 var rev44_detail_count := 0 # rev44 terraced karang, distant lantern sails, crafted boat/pilot
 var rev45_detail_count := 0 # rev45 carved shore falls, horizon beacons, readable prone pilot
 var rev49_detail_count := 0 # rev49 sky lantern river + giant whale, straight from rev48
+var rev56_detail_count := 0 # rev56 layered background silhouettes sail/glide, straight from rev55
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -735,6 +736,7 @@ func _ready() -> void:
 	build_rev45_depth()
 	build_rev46_depth()
 	build_rev49_depth()
+	build_rev56_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -5126,6 +5128,96 @@ func build_rev49_depth() -> void:
 		rev49_detail_count += 1
 
 
+func build_rev56_depth() -> void:
+	# rev56 background density (panel rev55: gameplay frame empty
+	# behind the subject). Layered distant silhouettes — pine
+	# ridges, far village rooftops with lit windows, karst stacks —
+	# in three indigo depth planes behind BOTH judged frames, like
+	# the key art's painted backdrop. Distant only, no near props.
+	var planes: Array[Color] = [Color(0.16, 0.20, 0.34), Color(0.23, 0.24, 0.40),
+		Color(0.32, 0.29, 0.46)]
+	var sil: Array[Material] = []
+	for pi in 3:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = planes[pi]
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sil.append(m)
+	var pine_sil: Array[Material] = []
+	for pi in 3:
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = planes[pi].darkened(0.28)
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pine_sil.append(pm)
+	var lamp_m := mat("rev56_far_lamp", Color(1.0, 0.70, 0.30), 0.4, 1.5)
+	# Sail backdrop: ridges north of the Karang channel, three
+	# planes receding, pine rows on each crest, village lights
+	# scattered on the far east shore.
+	for plane in 3:
+		var rz := 96.0 - float(plane) * 74.0
+		var base_h := 26.0 + float(plane) * 15.0
+		for k in 9:
+			var rx := -580.0 + float(k) * 66.0 + float(plane) * 21.0
+			var rh := base_h * (0.78 + 0.34 * absf(sin(float(k) * 1.7 + float(plane))))
+			var ridge := cone(self, 52.0, rh, Vector3(rx, rh * 0.32, rz), sil[plane])
+			ridge.scale = Vector3(1.35, 1.0, 0.62)
+			ridge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev56_detail_count += 1
+			for t in 5:
+				var tx := rx - 34.0 + float(t) * 17.0
+				var th := 13.0 + 6.0 * absf(sin(float(t) * 2.3 + float(k)))
+				var pine := cone(self, 4.6, th,
+					Vector3(tx, rh * 0.52 + th * 0.30, rz + 6.0), pine_sil[plane])
+				pine.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				rev56_detail_count += 1
+	for v in 16:
+		var vx := -196.0 + float(v % 4) * 19.0 + sin(float(v) * 3.1) * 5.0
+		var vz := 148.0 - float(v / 4) * 26.0
+		var vy := 7.0 + float(v / 4) * 4.5
+		var roof := cone(self, 8.5, 5.5, Vector3(vx, vy + 4.5, vz), sil[0])
+		roof.scale = Vector3(1.25, 1.0, 0.95)
+		roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		box(self, Vector3(1.7, 1.7, 0.4), Vector3(vx - 2.4, vy + 1.4, vz + 5.2), lamp_m)
+		box(self, Vector3(1.7, 1.7, 0.4), Vector3(vx + 2.6, vy + 1.4, vz + 5.2), lamp_m)
+		rev56_detail_count += 3
+	# West sea karst stacks closing the sail horizon.
+	for s in 6:
+		var sx := -512.0 + float(s) * 30.0
+		var sh := 30.0 + 22.0 * absf(sin(float(s) * 1.9))
+		var stack := cyl(self, 6.0, 13.0, sh, Vector3(sx, sh * 0.30, 210.0 - float(s) * 26.0),
+			sil[1] if s % 2 == 0 else sil[2], 8)
+		stack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var cap := cone(self, 8.0, 9.0, Vector3(sx, sh * 0.80 + 4.0, 210.0 - float(s) * 26.0),
+			pine_sil[1])
+		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev56_detail_count += 2
+	# Glide backdrop: mountain bands beyond Sunyi Temple to the
+	# north-east, pine crests, village light dots on the slopes.
+	for plane in 3:
+		var gz := -448.0 - float(plane) * 82.0
+		var gbase := 52.0 + float(plane) * 26.0
+		for k in 8:
+			var gx := -60.0 + float(k) * 84.0 + float(plane) * 30.0
+			var gh := gbase * (0.80 + 0.36 * absf(sin(float(k) * 1.4 + float(plane) * 2.0)))
+			var peak := cone(self, 66.0, gh, Vector3(gx, gh * 0.30, gz), sil[plane])
+			peak.scale = Vector3(1.30, 1.0, 0.66)
+			peak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev56_detail_count += 1
+			for t in 4:
+				var tx2 := gx - 30.0 + float(t) * 20.0
+				var th2 := 15.0 + 7.0 * absf(sin(float(t) * 2.7 + float(k) * 1.3))
+				var pine2 := cone(self, 5.2, th2,
+					Vector3(tx2, gh * 0.50 + th2 * 0.30, gz + 8.0), pine_sil[plane])
+				pine2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				rev56_detail_count += 1
+	for v2 in 22:
+		var lx := 330.0 + float(v2 % 6) * 26.0 + sin(float(v2) * 2.9) * 6.0
+		var lz := -392.0 - float(v2 / 6) * 30.0
+		var ly := 16.0 + float(v2 / 6) * 9.0 + absf(sin(float(v2))) * 5.0
+		var dot := sphere(self, 1.55, Vector3(lx, ly, lz), lamp_m, 1.0, 8)
+		dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rev56_detail_count += 1
+
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -5380,6 +5472,7 @@ func run_simtest() -> void:
 	check.call("rev51_hud_subject", quest_panel_ref.content_left >= 28.0 and glider_pilot != null and glider_pilot.scale.x >= 1.55 and rim.light_energy >= 0.4, "content_left=%.0f pilot_scale=%.2f rim=%.2f" % [quest_panel_ref.content_left, glider_pilot.scale.x if glider_pilot != null else 0.0, rim.light_energy]) # rev51 HUD margin fix + subject/grade
 	check.call("rev53_surface_grade", rim.light_energy >= 0.44 and rim.light_energy <= 0.48 and env.environment.adjustment_saturation <= 1.13 and env.environment.fog_depth_end >= 900.0 and detail_textures.has("rock"), "rim=%.2f sat=%.2f fog_end=%.0f rock_detail=%s" % [rim.light_energy, env.environment.adjustment_saturation, env.environment.fog_depth_end, str(detail_textures.has("rock"))]) # rev53 grade softened to rev50 point + near-camera karang/water/ground pattern
 	check.call("rev55_outline_grade", env.environment.adjustment_contrast <= 1.20 and env.environment.adjustment_brightness >= 0.98 and env.environment.fog_light_color.r >= 0.50, "contrast=%.2f bright=%.2f fog_r=%.2f" % [env.environment.adjustment_contrast, env.environment.adjustment_brightness, env.environment.fog_light_color.r]) # rev55 sail bright again near rev50 proven point
+	check.call("rev56_background_density", rev56_detail_count >= 300, "detail=%d" % rev56_detail_count) # rev56 layered distant silhouettes behind sail+glide
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20
