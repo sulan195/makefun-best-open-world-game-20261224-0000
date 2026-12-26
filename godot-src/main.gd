@@ -182,6 +182,7 @@ var rev67_glider_shadow: MeshInstance3D = null
 var rev68_detail_count := 0 # rev68 vivid water/vegetation sail/glide, straight from rev67
 var rev70_detail_count := 0 # rev70 stronger sunset sky sail/glide, straight from rev69
 var rev71_detail_count := 0 # rev71 natural irregular cloud clusters sail/glide, straight from rev70
+var rev72_detail_count := 0 # rev72 terrain ground detail sail/glide, straight from rev71
 var rev46_detail_count := 0 # rev46 layered big subjects sail/glide, straight from rev45
 var rev47_detail_count := 0 # rev47 foreground hero subjects sail/glide, straight from rev46
 var vehicle_labels := {} # rev21 hidden while riding that vehicle
@@ -415,7 +416,8 @@ func biome_color(x: float, z: float, h: float) -> Color:
 	if h < 0.4:
 		return Color(0.56, 0.50, 0.34).lerp(Color(0.22, 0.60, 0.56), clampf((0.4 - h) / 3.0, 0.0, 1.0)) * (0.86 + 0.3 * n1) # rev69 shallows saturation toward rev67
 	if h < 1.9:
-		return C_SAND.lerp(Color(0.98, 0.82, 0.55), n2 * 0.5) * (0.82 + 0.3 * n1)
+		var ripple := 0.5 + 0.5 * sin((x * 0.7 + z * 1.15) + n2 * 4.0) # rev72 wind ripple stripes on sand
+		return C_SAND.lerp(Color(0.98, 0.82, 0.55), n2 * 0.5) * (0.78 + 0.3 * n1 + 0.10 * ripple)
 	var forest := exp(-(pow((x + 200.0) / 190.0, 2.0) + pow((z + 60.0) / 210.0, 2.0)))
 	var ember := exp(-(pow((x + 60.0) / 175.0, 2.0) + pow((z + 320.0) / 175.0, 2.0)))
 	var harbour := exp(-(pow(x / 95.0, 2.0) + pow((z - 245.0) / 85.0, 2.0)))
@@ -444,6 +446,15 @@ func biome_color(x: float, z: float, h: float) -> Color:
 		c = c.lerp(Color(0.92, 0.90, 0.88), clampf((h - 44.0) / 10.0, 0.0, 1.0))
 	var patch := 0.5 + 0.5 * sin(x * 0.045 + sin(z * 0.06) * 3.0) * cos(z * 0.05 - x * 0.02)
 	var n := 0.72 + 0.34 * n1 + 0.22 * patch # rev4: visible ground grain at screenshot scale
+	# rev72 terrain relief read: contour strata bands follow height so
+	# slopes/terraces show relief instead of one flat wash; fine
+	# cross-grain breaks the vertex grid at screenshot scale.
+	var contour := 0.5 + 0.5 * sin(h * 2.05 + patch * 1.6)
+	n *= 0.93 + 0.09 * contour
+	if h > 9.0:
+		n *= 0.94 + 0.08 * (0.5 + 0.5 * sin(h * 4.4 + n2 * 2.0)) # rock strata
+	var grain := 0.5 + 0.5 * sin(x * 0.85 + sin(z * 0.7) * 3.0) * cos(z * 0.8 - x * 0.3)
+	n *= 0.96 + 0.07 * grain
 	return Color(c.r * n, c.g * n, c.b * n)
 
 # ---------------------------------------------------------------- materials
@@ -815,6 +826,7 @@ func _ready() -> void:
 	build_rev67_depth()
 	build_rev68_depth()
 	build_rev70_depth()
+	build_rev72_depth()
 	build_player()
 	build_hud()
 	reset_to_start()
@@ -6360,6 +6372,93 @@ func build_rev70_depth() -> void:
 		rev71_detail_count += 1
 	rev70_detail_count += 1
 
+# Rev72 terrain ground detail (panel rev71 pictured Gemini
+# 5.2/51-54, AI Studio 6.2/64.5-65.5; baseline 72.19-73.67%).
+# Straight from rev71: the judged sail/glide ground gets readable
+# relief and wear — contour strata in biome_color plus, in frame,
+# worn earth patches, stepping-stone paths, tide-line pebble
+# bands and drift logs on the sail east shore, and terrace
+# retaining-stone rows, ploughed furrow ridges and a switchback
+# worn path on the Sunyi glide terraces. Delta/prone/HUD kept.
+func build_rev72_depth() -> void:
+	var path_m := mat("rev72_road_path", Color(0.74, 0.59, 0.38), 1.0)
+	var earth_m := mat("rev72_ground_earth", Color(0.42, 0.33, 0.22), 1.0)
+	var stone_m := mat("rev72_stone_step", Color(0.68, 0.64, 0.57), 0.95)
+	var rock_m := mat("rock_rev72", Color(0.40, 0.36, 0.33), 0.95)
+	var log_m := mat("rev72_wood_log", Color(0.45, 0.34, 0.24), 0.95)
+	var tuft_m := mat("rev72_leaf_tuft", Color(0.20, 0.44, 0.18), 0.95)
+	# Sail east shore: worn patches + stepping stones + pebbles.
+	for i in 28:
+		var t := float(i) / 27.0
+		var z := lerpf(322.0, 132.0, t)
+		var x := -284.0 + sin(t * 5.0) * 20.0 + float(i % 3) * 6.0
+		var h := height_at(x, z)
+		if h < 0.2 or h > 12.0:
+			continue
+		for k in 3: # irregular worn-earth patch, overlapping discs
+			var px := x + (detail_hash(i, k, 91) - 0.5) * 5.0
+			var pz := z + (detail_hash(i, k, 92) - 0.5) * 5.0
+			var disc := cyl(self, 1.0, 1.0, 0.10, Vector3(px, height_at(px, pz) + 0.06, pz), path_m if k == 0 else earth_m, 14)
+			disc.scale = Vector3(4.2 + detail_hash(i, k, 93) * 3.0, 1.0, 2.8 + detail_hash(i, k, 94) * 2.2)
+			disc.rotation.y = detail_hash(i, k, 95) * 3.1
+			disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev72_detail_count += 1
+		for k2 in 4: # stepping stones climbing from the waterline
+			var sx := x - 4.5 + float(k2) * 2.6 + (detail_hash(i, k2, 96) - 0.5) * 1.2
+			var sz := z + (detail_hash(i, k2, 97) - 0.5) * 3.0
+			var st := sphere(self, 1.25 + detail_hash(i, k2, 98) * 0.7, Vector3(sx, height_at(sx, sz) + 0.18, sz), stone_m, 0.38, 9)
+			st.rotation.y = detail_hash(i, k2, 99) * 3.1
+			rev72_detail_count += 1
+		for k3 in 5: # tide-line pebble band
+			var qx := x - 7.0 + (detail_hash(i, k3, 101) - 0.5) * 3.0
+			var qz := z + (detail_hash(i, k3, 102) - 0.5) * 6.0
+			sphere(self, 0.32 + detail_hash(i, k3, 103) * 0.3, Vector3(qx, maxf(height_at(qx, qz), 0.1) + 0.12, qz), rock_m, 0.55, 7)
+			rev72_detail_count += 1
+		for k4 in 3: # grass tufts anchoring the patch edges
+			var tx := x + (detail_hash(i, k4, 104) - 0.5) * 7.0
+			var tz := z + (detail_hash(i, k4, 105) - 0.5) * 7.0
+			cone(self, 0.55, 1.7, Vector3(tx, height_at(tx, tz) + 0.8, tz), tuft_m)
+			rev72_detail_count += 1
+		if i % 4 == 0: # drift log on the shore
+			var log := cyl(self, 0.42, 0.5, 5.2, Vector3(x - 3.0, maxf(h, 0.3) + 0.35, z + 2.0), log_m, 9)
+			log.rotation.z = PI * 0.5
+			log.rotation.y = detail_hash(i, 7, 106) * 2.4
+			rev72_detail_count += 1
+	# Glide Sunyi terraces: retaining rows, furrows, switchback.
+	for row in 4:
+		for i2 in 17:
+			var t2 := float(i2) / 16.0
+			var x2 := lerpf(228.0, 342.0, t2) + float(row) * 13.0
+			var z2 := lerpf(-228.0, -342.0, t2) - float(row) * 9.0
+			var h2 := height_at(x2, z2)
+			if h2 < 0.5:
+				continue
+			# Retaining-stone row along the terrace lip.
+			var wall := box(self, Vector3(8.2, 1.9, 1.5), Vector3(x2, h2 + 0.35, z2), stone_m, -0.785 + (detail_hash(i2, row, 107) - 0.5) * 0.14)
+			wall.rotation.x = (detail_hash(i2, row, 108) - 0.5) * 0.10
+			rev72_detail_count += 1
+			# Ploughed furrow ridge behind the lip.
+			var fur := box(self, Vector3(7.6, 0.65, 2.4), Vector3(x2 + 3.4, height_at(x2 + 3.4, z2 - 3.4) + 0.22, z2 - 3.4), earth_m, -0.785)
+			fur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev72_detail_count += 1
+			# Worn switchback tread discs zig-zagging the slope.
+			var wx := x2 + sin(t2 * 18.0 + float(row) * 2.0) * 5.0
+			var wz := z2 + cos(t2 * 18.0 + float(row) * 2.0) * 5.0
+			var tread := cyl(self, 1.0, 1.0, 0.10, Vector3(wx, height_at(wx, wz) + 0.07, wz), path_m, 14)
+			tread.scale = Vector3(4.6, 1.0, 3.1)
+			tread.rotation.y = t2 * 6.28
+			tread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rev72_detail_count += 1
+			for k5 in 2:
+				var gx := x2 + (detail_hash(i2, k5 + row * 3, 109) - 0.5) * 8.0
+				var gz := z2 + (detail_hash(i2, k5 + row * 3, 110) - 0.5) * 8.0
+				cone(self, 0.6, 1.9, Vector3(gx, height_at(gx, gz) + 0.9, gz), tuft_m)
+				rev72_detail_count += 1
+			if i2 % 3 == 0: # scattered terrace boulder
+				sphere(self, 1.0 + detail_hash(i2, row, 111) * 0.7, Vector3(x2 - 4.0, height_at(x2 - 4.0, z2 + 3.0) + 0.4, z2 + 3.0), rock_m, 0.62, 8)
+				rev72_detail_count += 1
+
+
 func pose_shot(mode_name: String) -> void:
 	# Rev3 staging (panel laptop rev2): every shot is a DIFFERENT honest
 	# mid-game state — lanterns partly lit, pearls/lore/deeds collected,
@@ -6629,6 +6728,7 @@ func run_simtest() -> void:
 	check.call("rev69_saturation_tuned", rev68_detail_count >= 120 and C_PINE.g >= 0.40 and C_PINE.g <= 0.44 and C_SEA.g >= 0.32 and C_SEA.g <= 0.35 and env.environment.adjustment_saturation <= 1.09 and glider_pilot != null, "detail=%d pine_g=%.2f sea_g=%.2f sat=%.2f" % [rev68_detail_count, C_PINE.g, C_SEA.g, env.environment.adjustment_saturation]) # rev69 saturation pulled toward rev67 point straight from rev68, shrubs/reeds/delta/prone kept
 	check.call("rev70_sunset_sky", rev70_detail_count >= 80 and sky_mat.sky_curve >= 0.085 and sky_mat.sky_energy_multiplier >= 1.18 and glider_pilot != null, "detail=%d sky_curve=%.2f energy=%.2f" % [rev70_detail_count, sky_mat.sky_curve, sky_mat.sky_energy_multiplier]) # rev70 stronger sunset sky straight from rev69, delta/prone kept
 	check.call("rev71_natural_clouds", rev71_detail_count >= 400 and glider_pilot != null, "detail=%d" % rev71_detail_count) # rev71 irregular cloud lumps, no ellipse sheets sail/glide, delta/prone kept
+	check.call("rev72_terrain_detail", rev72_detail_count >= 300 and glider_pilot != null, "detail=%d" % rev72_detail_count) # rev72 contour strata + worn paths/terraces sail/glide, delta/prone kept
 	check.call("rev50_hud_thirds", quest_panel_ref.ribbon and quest_panel_ref.pips >= 0 and toast_panel_ref.toast_lanterns, "ribbon=%s pips=%d" % [str(quest_panel_ref.ribbon), quest_panel_ref.pips]) # rev50 crafted HUD + thirds composition
 	check.call("rev49_memory", rev49_detail_count >= 60 and tide_whales.size() >= 2 and env.environment.glow_intensity >= 0.44, "detail=%d whales=%d glow=%.2f" % [rev49_detail_count, tide_whales.size(), env.environment.glow_intensity]) # rev49 memorable sky river + whale breach
 	check.call("dossier_systems", LANDMARKS.size() == 10 and QUESTS.size() == 8 and trial_gates.size() == 12 and activity_nodes.size() == 5, "10 landmarks/8 chapters/12 gates/5 deeds") # rev20

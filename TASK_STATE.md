@@ -1810,3 +1810,29 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   dipertahankan. BELUM submit final — submit final 27 Des 06.00
   WIB (T-1 jam). Panel rev71 bergambar menunggu gerbang sesi
   utama (panel-rev71-1..4 di Drive panel-queue).
+- Panel laptop rev71 BERGAMBAR (27 Des 2026): Gemini web 5,2/10 win
+  51-54%, AI Studio 6,2/10 win 64,5-65,5%, PERBAIKI DULU, diingat
+  TIDAK — Gemini pulih dari rev70 4,6/48%, AI Studio datar.
+  Pembunuh: jurang key art vs gameplay primitif/kosong, awan
+  natural tidak menciptakan daya tarik.
+- 27 Des 2026 rev72 (straight dari rev71 commit 2df3993; delta +
+  pilot prone + HUD dipertahankan): detail tanah/terrain
+  sail+glide — kontur strata mengikuti ketinggian + strata batu
+  h>9 + cross-grain di biome_color, ripple angin di pasir;
+  pantai timur sail: patch tanah aus tumpang-tindih, stepping
+  stones dari garis air, pita kerikil garis pasang, rumpun
+  rumput, kayu apung; teras Sunyi glide: baris batu penahan
+  bibir teras (4 baris), alur bajak, tread jalur switchback,
+  rumpun + bongkahan. Iterasi pindai: putaran pertama detail
+  terlalu kecil/tersembunyi, diperbesar/diterangkan + baris
+  teras keempat. Simtest headless PASS 74/74 (baru
+  rev72_terrain_detail detail=578), sesudah perubahan terakhir.
+  Screenshot 4 1280x720 (161.521-252.056 byte <256KiB; judul
+  identik 200.936) pindai visual penuh sail+glide: patch aus +
+  stepping stones terbaca pantai sail, tread/batu penahan
+  terbaca bawah frame glide, nol overflow/tabrak HUD,
+  delta+pilot utuh. Ekspor pck 1.218.608 byte, game/
+  41.068.037 byte (<48MiB), fileSizes diperbarui, layout vendor
+  dipertahankan. BELUM submit final — submit final 27 Des 06.00
+  WIB (T-1 jam). Panel rev72 bergambar menunggu gerbang sesi
+  utama (panel-rev72-1..4 di Drive panel-queue).
