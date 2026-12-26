@@ -71,7 +71,10 @@ six-minute day–night cycle with fireflies, and rotating clear/fog/rain.
   the giant porous karst arch-tower from the key art: burning caverns,
   lit windows, a spiral stair, rope bridges, a lantern-buoy channel and
   reef stacks on the sail in. A tide-whale with paper lanterns strung
-  along its back breaches beside the gate lane with its calf; over
+  along its back breaches beside the gate lane with its calf, and a
+  giant lantern turtle surfaces beside the courier boat, paper
+  lanterns ringing its shell; its sky-swimming kin carries a lantern
+  tree and a tiny shrine over Sunyi Temple on the glide line. Over
   Sunyi Temple the Lantern Ascension sends 80 paper lanterns spiralling
   through the glide line under three firework bursts. Both are charted
   on the atlas. Thirty-two lantern route beacons mark the way you

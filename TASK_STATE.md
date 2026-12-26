@@ -1570,3 +1570,30 @@ quest chain 8 bab; 40 mutiara pasang; 12 batu lore; 3 kendaraan
   submit final 27 Des 06.00 WIB (T-1 jam). Panel rev61 bergambar
   menunggu gerbang sesi utama (panel-rev61-1..4 di Drive
   panel-queue).
+- Panel laptop rev61 BERGAMBAR (26 Des 2026): Gemini web 5,6/10 win
+  57%, AI Studio 6,3/10 win 65-66,5%, PERBAIKI DULU, diingat TIDAK
+  — datar dari rev60. Pembunuh: jurang key art vs gameplay
+  primitif/kosong, NPC tidak terbaca/mengubah daya tarik.
+- 26 Des 2026 rev62 (straight dari rev61 commit 4e6556b; delta +
+  pilot prone + HUD dipertahankan): satwa ikonik besar di kedua
+  frame terjuri — penyu lentera raksasa muncul di kanal Karang
+  kiri perahu hero (cangkang berkubah berpelat scute, kepala
+  terangkat bermata emas, sirip lebar, cincin 10 lentera kertas
+  di tepi cangkang, kerah busa) + kerabatnya berenang di langit
+  atas Sunyi Temple membawa pohon lentera + kuil kecil di
+  cangkangnya, profil kiri frame glide melawan senja. Keduanya
+  berayun/berenang pelan di update_world. Iterasi pindai lima
+  putaran: penyu laut pertama terbaca bukit teal di belakang
+  torii kepala tersembunyi, penyu langit pertama di luar frame —
+  digeser sampai kepala/cangkang/sirip terbaca sail dan siluet
+  penyu+pohon terbaca glide. Simtest PASS 65/65 (baru
+  rev62_iconic_turtles turtles=2 detail=170), dijalankan ulang
+  sesudah perubahan terakhir. Screenshot 4 1280x720
+  (161.250-247.841 byte <256KiB; judul identik 200.936) pindai
+  visual penuh sail+glide: penyu raksasa terbaca kedua frame,
+  nol overflow/tabrak HUD, delta+pilot utuh. Ekspor pck
+  1.201.296 byte, game/ 41.050.725 byte (<48MiB), fileSizes
+  diperbarui, layout vendor dipertahankan. BELUM submit final —
+  submit final 27 Des 06.00 WIB (T-1 jam). Panel rev62 bergambar
+  menunggu gerbang sesi utama (panel-rev62-1..4 di Drive
+  panel-queue).

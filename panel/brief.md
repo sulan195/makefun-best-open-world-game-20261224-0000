@@ -1,4 +1,4 @@
-# Panel brief — TIDEWALKER rev61 (best-open-world-game-20261224-0000)
+# Panel brief — TIDEWALKER rev62 (best-open-world-game-20261224-0000)
 
 Repo: https://github.com/sulan195/makefun-best-open-world-game-20261224-0000
 Deadline final 27 Des 2026 07.00 WIB. Pool $175 top-50. Rev3 tersubmit
@@ -126,10 +126,22 @@ prosesi di luar frame dipindah masuk frame terjuri. Simtest PASS
 64/64 people=24 detail=157. Screenshot 161.250-248.431 byte,
 pindai penuh sail+glide+atlas nol overflow. Ekspor pck 1.196.544,
 game/ 41.045.973 (<48MiB).
+Panel rev61: Gemini 5,6/57, AI Studio 6,3/65-66,5% — datar,
+NPC tidak mengubah daya tarik. Rev62 straight rev61: satwa
+ikonik besar kedua frame — penyu lentera raksasa muncul di kanal
+Karang kiri perahu hero (cangkang berpelat, kepala terangkat
+bermata emas, sirip lebar, cincin lentera kertas, kerah busa) +
+penyu langit membawa pohon lentera + kuil kecil di cangkangnya
+profil kiri frame glide melawan senja; keduanya berayun pelan
+di update_world, delta/pilot/HUD tetap. Iterasi pindai lima
+putaran posisi sampai terbaca kedua frame. Simtest PASS 65/65
+turtles=2 detail=170. Screenshot 161.250-247.841 byte, pindai
+penuh sail+glide nol overflow. Ekspor pck 1.201.296, game/
+41.050.725 (<48MiB).
 Sisa jujur: mesh tetap prosedural low-poly, jurang key art-gameplay
-belum tertutup; apakah NPC beraktivitas rev61 mengangkat win dari
-57-66,2% melewati rev50 55-67,5% menuju 72,19-73,67% adalah
-pertanyaan panel rev61.
+belum tertutup; apakah penyu ikonik rev62 mengangkat win dari
+57-66,5% melewati rev50 55-67,5% menuju 72,19-73,67% adalah
+pertanyaan panel rev62.
 
 Baseline zona: batas top-50 edisi sejenis flight 73.67%. escape-room
 72.19%. Pertanyaan wajib panel: diingat besok? Skor /10 + win% +
